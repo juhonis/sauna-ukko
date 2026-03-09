@@ -1,0 +1,1 @@
+# How React and Phaser communicate
