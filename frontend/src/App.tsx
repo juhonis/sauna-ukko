@@ -3,7 +3,7 @@ import { useGameStore } from './store/useGameStore';
 import './App.css';
 
 function App() {
-    const { loyly, sisu, ukkos, saunas, tick, throwWater, recruitUkko } = useGameStore();
+    const { loyly, sisu, ukkos, saunas, tick, throwWater, recruitUkko, updateUkko } = useGameStore();
 
     // THE GAME LOOP
     useEffect(() => {
@@ -100,7 +100,18 @@ function App() {
 									Age: {ukko.ageInTicks}s | Status: {ukko.status}
 								</div>
 
-								{ukko.status !== 'dead' && (
+								<div className="ukko-info">
+									Löyly Generated: {Math.floor(ukko.totalLoylyGenerated)}
+								</div>
+
+								{ukko.status == 'dead' ? (
+									<button 
+										className="claim-btn"
+										onClick={() => useGameStore.getState().removeUkko(ukko.id)}
+									>
+										Bury Ukko (Clear Slot)
+									</button>
+								) : (
 									<button onClick={() => useGameStore.getState().updateUkko(ukko.id, { 
 										status: ukko.status === 'in_sauna' ? 'idle' : 'in_sauna',
 										locationId: ukko.status === 'in_sauna' ? null : saunas[0].id
@@ -115,7 +126,7 @@ function App() {
 				</section>
 
 			</main>
-		</div>
+		</div>	
     );
 }
 

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Sauna } from '../types/game';
+import { calculateSisuReward } from '../engine/calculations';
 
 interface GameState {
 	// Currencies
@@ -19,6 +20,7 @@ interface GameState {
 	updateSauna: (id: string, updates: Partial<Sauna>) => void;
 	setSaunaHeat: (id: string, heat: number) => void;
 	throwWater: (saunaId: string) => void;
+	removeUkko: (id: string) => void;
 	tick: () => void; // This will be called by the Game Loop
 }
 
@@ -90,15 +92,21 @@ export const useGameStore = create<GameState>((set) => ({
 		// 1. Calculate the Burst
 		// Multiplier = Heat / 50 (e.g., 100 degrees = 2x multiplier)
 		const heatMultiplier = sauna.currentHeat / 50;
-		const ukkoCount = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna').length;
+		const activeUkkos = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna');
 		
 		// No Ukkos, no löyly?  Let's say Ukkos are required.
-		if (ukkoCount === 0) return state;
+		if (activeUkkos.length === 0) return state;
 
-		const burstAmount = 3 * heatMultiplier * ukkoCount;
+		const burstAmount = 3 * heatMultiplier * activeUkkos.length;
+		const perUkkoBurst = 3 * heatMultiplier;
 
 		return {
 			loyly: state.loyly + burstAmount,
+			ukkos: state.ukkos.map(u => 
+				u.locationId === saunaId && u.status === 'in_sauna' 
+				? { ...u, totalLoylyGenerated: u.totalLoylyGenerated + perUkkoBurst }
+				: u
+			),
 			saunas: state.saunas.map(s => s.id === saunaId ? { 
 				...s, 
 				lastWaterThrownAt: now,
@@ -107,49 +115,116 @@ export const useGameStore = create<GameState>((set) => ({
 		};
 	}),
 
+	removeUkko: (id: string) => set((state) => ({
+		ukkos: state.ukkos.filter(u => u.id !== id)
+	})),
+
 	// THE GAME TICK
 	// This is where all the math happens every second
 	tick: () => set((state) => {
 		let extraLoyly = 0;
+		let sisuGainedThisTick = 0;
 
+		// 1. PRE-CALCULATE LÖYLY GENERATION
+		// We do this first so totalLoylyGenerated is up-to-date for Sisu calculation if an Ukko dies this tick.
+		const ukkoLoylyIncrements: Record<string, number> = {};
+		
 		const updatedSaunas = state.saunas.map(sauna => {
 			if (sauna.loylyTicksLeft > 0) {
-				const ukkoCount = state.ukkos.filter(u => u.locationId === sauna.id && u.status === 'in_sauna').length;
+				const activeUkkos = state.ukkos.filter(u => 
+					u.locationId === sauna.id && 
+					u.status === 'in_sauna'
+				);
+
 				const heatMultiplier = sauna.currentHeat / 50;
-				
-				extraLoyly += (1 * heatMultiplier * ukkoCount);
+				const tickLoyly = (1 * heatMultiplier * activeUkkos.length);
+				extraLoyly += tickLoyly;
+
+				if (activeUkkos.length > 0) {
+					const perUkko = 1 * heatMultiplier;
+					activeUkkos.forEach(u => {
+						ukkoLoylyIncrements[u.id] = (ukkoLoylyIncrements[u.id] || 0) + perUkko;
+					});
+				}
+
 				return { ...sauna, loylyTicksLeft: sauna.loylyTicksLeft - 1 };
 			}
 			return sauna;
 		});
 
+		// 2. UPDATE UKKOS (Health, Stamina, Aging, Sisu)
 		const updatedUkkos = state.ukkos.map(ukko => {
 			if (ukko.status === 'dead') return ukko;
 
 			const sauna = state.saunas.find(s => s.id === ukko.locationId);
-			let { currentHealth, currentStamina, ageInTicks, status } = ukko;
+			let { currentHealth, currentStamina, ageInTicks, status, totalLoylyGenerated } = ukko;
 			
-			ageInTicks += 1;
+			// Add any Löyly generated in this tick
+			if (ukkoLoylyIncrements[ukko.id]) {
+				totalLoylyGenerated += ukkoLoylyIncrements[ukko.id];
+				// console.log(`Ukko ${ukko.name} +${ukkoLoylyIncrements[ukko.id].toFixed(2)} Löyly (Total: ${totalLoylyGenerated.toFixed(2)})`);
+			}
 
-			if (status === 'in_sauna' && sauna) {
-				currentStamina -= 1;
-				// High heat damage
+			ageInTicks += 1;
+			const agingFactor = ageInTicks / ukko.lifeExpectancy;
+
+			// Stamina Drain / Recovery
+			if (status === 'in_sauna') {
+				currentStamina = Math.max(0, currentStamina - 1);
+			} else if (status === 'cooling_off') {
+				currentStamina = Math.min(ukko.maxStamina, currentStamina + 5); // Base regen
+			}
+
+			// Fainting Logic
+			if (currentStamina <= 0 && status === 'in_sauna') {
+				status = 'fainted';
+			}
+
+			// Damage Logic
+			if (sauna && (status === 'in_sauna' || status === 'fainted')) {
 				if (sauna.currentHeat > 70) {
-				const damage = (sauna.currentHeat * 0.02) * (1 - ukko.heatResist);
-				currentHealth -= damage;
+					let damage = (sauna.currentHeat * 0.02) * (1 - ukko.heatResist);
+					
+					// Fainted Ukkos take double damage!
+					if (status === 'fainted') {
+						damage *= 2;
+					}
+					// Old age as penalty
+					if (agingFactor > 1.0) {
+						damage *= 2;
+					}
+					
+					currentHealth -= damage;
 				}
 			}
 
-			if (currentHealth <= 0 || ageInTicks > ukko.lifeExpectancy * 1.15) {
+			// Death & Sisu Calculation
+      		let causeOfDeath: 'heat' | 'age' | null = null;
+
+			if (currentHealth <= 0) {
+				causeOfDeath = 'heat';
 				status = 'dead';
-				// Logic for SISU gain would trigger here
+			} else if (agingFactor > 1.15) {
+				causeOfDeath = 'age';
+				status = 'dead';
 			}
 
-			return { ...ukko, currentHealth, currentStamina, ageInTicks, status };
+			if (status === 'dead' && causeOfDeath) {
+				const sisuReward = calculateSisuReward({ ...ukko, totalLoylyGenerated }, causeOfDeath);
+				console.log(`Ukko ${ukko.name} died from ${causeOfDeath}. Sisu reward: ${sisuReward}. Total Löyly: ${totalLoylyGenerated}`);
+				sisuGainedThisTick += sisuReward;
+			}
+
+			return { ...ukko, currentHealth, currentStamina, ageInTicks, status, totalLoylyGenerated };
 		});
+
+		if (sisuGainedThisTick > 0) {
+			console.log(`Total Sisu gained this tick: ${sisuGainedThisTick}`);
+		}
 
 		return {
 			loyly: state.loyly + extraLoyly,
+			sisu: state.sisu + sisuGainedThisTick,
 			saunas: updatedSaunas, 
 			ukkos: updatedUkkos
 		};
