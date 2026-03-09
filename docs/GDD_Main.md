@@ -84,3 +84,22 @@ To keep this manageable, we will separate the "Logic" from the "Visuals."
 
 3.  **The UI (React):**
     *   The buttons for "Buy Beer," "Upgrade Sauna," and the "Public Sauna" draft board.
+
+
+4.  **Structure:**
+```bash
+src/
+├── engine/                # Logic (The "Brain")
+│   ├── useGameLoop.ts     # The main setInterval / requestAnimationFrame
+│   ├── calculations.ts    # Math for Heat, Löyly, and Death
+│   └── store.ts           # Zustand GameState
+├── components/            # UI (React)
+│   ├── PublicSauna.tsx    # The Draft Board
+│   ├── SaunaView.tsx      # Stats for current Saunas
+│   └── HUD.tsx            # Currencies and Top Bar
+├── phaser/                # Visuals (The "Body")
+│   ├── SaunaScene.ts      # Rendering the Ukkos and Steam
+│   └── sprites/           # Pixel art assets
+└── types/
+    └── game.d.ts          # Our data models
+```

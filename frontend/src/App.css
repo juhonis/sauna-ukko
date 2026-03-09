@@ -1,0 +1,78 @@
+.game-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Courier New', Courier, monospace;
+  background-color: #2c1e14;
+  color: #f5e6d3;
+  min-height: 100vh;
+}
+
+.hud {
+  display: flex;
+  gap: 40px;
+  font-size: 24px;
+  background: #1a110a;
+  padding: 20px;
+  border-radius: 8px;
+  border-bottom: 4px solid #5d4037;
+  margin-bottom: 20px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px;
+}
+
+.sauna-card, .ukko-card {
+  background: #3e2723;
+  padding: 15px;
+  border-radius: 5px;
+  border: 2px solid #5d4037;
+  margin-bottom: 10px;
+}
+
+.ukko-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.stat-bar {
+  background: #1a110a;
+  height: 20px;
+  position: relative;
+  margin: 5px 0;
+  font-size: 12px;
+  text-align: center;
+  z-index: 1;
+}
+
+.bar-fill {
+  position: absolute;
+  top: 0; left: 0; height: 100%;
+  z-index: -1;
+  transition: width 0.3s ease;
+}
+
+.hp { background: #c62828; }
+.stamina { background: #2e7d32; }
+
+.status-dead {
+  opacity: 0.5;
+  background: #212121;
+}
+
+.rarity-legendary { color: #ffab00; font-weight: bold; }
+
+button {
+  background: #795548;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button:hover { background: #8d6e63; }
