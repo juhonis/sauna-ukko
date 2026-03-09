@@ -4,7 +4,9 @@ import { UkkoCard } from './UkkoCard';
 
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
 	const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
-	const ukkosInSauna = ukkos.filter(u => u.locationId === sauna.id);
+	
+	const ukkosInHeat = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted'));
+	const ukkosCooling = ukkos.filter(u => u.locationId === sauna.id && u.status === 'cooling_off');
 
 	const now = Date.now();
 	const timeSinceLast = now - sauna.lastWaterThrownAt;
@@ -40,36 +42,82 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 				/>
 			</div>
 
-			{/* Slots */}
-			<div className="grid grid-cols-3 gap-3">
-				{Array.from({ length: sauna.slots }).map((_, i) => {
-					const ukko = ukkosInSauna[i];
-					return (
-						<div key={i} className="min-h-[140px] flex">
-							{ukko ? (
-								<div className="w-full flex">
-									<UkkoCard 
-										ukko={ukko} 
-										actions={
-											<button 
-												className="w-full mt-2 py-1 text-[10px] font-black uppercase bg-stone-700 hover:bg-stone-600 text-white rounded transition-colors"
-												onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
-											>
-												Leave
-											</button>
-										}
-									/>
-								</div>
-							) : (
-								<div className="flex-1 border-2 border-dashed border-stone-800 rounded-lg flex flex-col items-center justify-center text-stone-700 p-2">
-									<span className="text-2xl mb-1 opacity-20">🧖</span>
-									<span className="text-[8px] font-black uppercase tracking-widest opacity-40">Empty Slot</span>
-								</div>
-							)}
-						</div>
-					);
-				})}
-			</div>
+			{/* HOT SLOTS (SWEAT AREA) */}
+			<div className="space-y-2">
+                <h4 className="text-[10px] font-black text-orange-500 uppercase tracking-widest">
+					Hot Sweat Area (Löyly)
+				</h4>
+				<div className="grid grid-cols-3 gap-3">
+					{Array.from({ length: sauna.slots }).map((_, i) => {
+                        const ukko = ukkosInHeat[i];
+                        return (
+                            <div key={i} className="min-h-[140px] flex">
+                                {ukko ? (
+                                    <UkkoCard 
+                                        ukko={ukko} 
+                                        actions={
+                                            <button 
+                                                className="w-full mt-2 py-1 text-[10px] font-black uppercase bg-blue-700 hover:bg-blue-600 text-white rounded"
+                                                onClick={() => updateUkko(ukko.id, { status: 'cooling_off' })}
+                                            >
+                                                Cool Off 🧊
+                                            </button>
+                                        }
+                                    />
+                                ) : (
+                                    <div className="flex-1 border-2 border-dashed border-stone-800 rounded-lg flex items-center justify-center text-stone-700">
+                                        <span className="text-[8px] font-black uppercase">Empty</span>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+			{/* COOLING SLOTS (PORCH/BENCH) */}
+            {sauna.coolingSlots > 0 && (
+                <div className="space-y-2 pt-4 border-t border-stone-800">
+                    <div className="flex justify-between items-center">
+                        <h4 className="text-[10px] font-black text-cyan-500 uppercase tracking-widest">Cooling Bench</h4>
+                        <span className="text-[9px] text-cyan-900 font-bold uppercase">Stamina +{sauna.staminaRegen}/s</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                        {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
+                            const ukko = ukkosCooling[i];
+                            return (
+                                <div key={i} className="min-h-[120px] flex">
+                                    {ukko ? (
+                                        <UkkoCard 
+                                            ukko={ukko} 
+                                            actions={
+                                                <div className="flex gap-1 mt-2">
+                                                    <button 
+                                                        className="flex-1 py-1 text-[10px] font-black uppercase bg-orange-700 hover:bg-orange-600 text-white rounded"
+                                                        onClick={() => updateUkko(ukko.id, { status: 'in_sauna' })}
+                                                    >
+                                                        Heat
+                                                    </button>
+                                                    <button 
+                                                        className="flex-1 py-1 text-[10px] font-black uppercase bg-stone-700 text-white rounded"
+                                                        onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
+                                                    >
+                                                        X
+                                                    </button>
+                                                </div>
+                                            }
+                                        />
+                                    ) : (
+                                        <div className="flex-1 border-2 border-dashed border-cyan-950 rounded-lg flex items-center justify-center text-cyan-950">
+                                            <span className="text-[8px] font-black uppercase">Chill Slot</span>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
 
 			{/* Water Controls */}
 			<div className="pt-2">

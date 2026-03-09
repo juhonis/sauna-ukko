@@ -37,9 +37,23 @@ export interface Sauna {
     type: 'Electric' | 'Wood' | 'Smoke' | 'Barrel';
     level: number;
     slots: number;
+
+    coolingSlots: number;
+    staminaRegen: number;
+    healthRegen: number;   
+
     currentHeat: number; // The manual setting (30-200)
     insulation: number;
     loylyMultiplier: number;
     loylyTicksLeft: number;    // How many +1 ticks are remaining
     lastWaterThrownAt: number; // Timestamp for cooldown
+}
+
+export interface CoolingZone {
+    id: string;
+    name: string;
+    type: 'shower' | 'lake' | 'avanto';
+    slots: number;
+    staminaRegen: number;
+    healthRegen: number;
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
-import { type Ukko, type Sauna } from '../types/game';
+import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
 import { calculateSisuReward } from '../engine/calculations';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 
@@ -25,6 +25,7 @@ interface GameState {
 	draftBoard: Ukko[];
 	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend') => void;
 	claimDraftUkko: (index: number) => void;
+	coolingZones: CoolingZone[];
 
 	tick: () => void; // This will be called by the Game Loop
 }
@@ -40,6 +41,9 @@ export const useGameStore = create<GameState>((set) => ({
 			type: 'Electric',
 			level: 1,
 			slots: 3,
+			coolingSlots: 1,
+			staminaRegen: 3,
+			healthRegen: 1,
 			currentHeat: 20,
 			insulation: 0.95,
 			loylyMultiplier: 1,
@@ -73,6 +77,18 @@ export const useGameStore = create<GameState>((set) => ({
 			...newUkko
 		}]
 	})),
+
+	coolingZones: [
+        {
+            id: 'basic-shower',
+            name: 'Cold Shower',
+            type: 'shower',
+            slots: 2,
+            staminaRegen: 10, // Recovers 10 stamina per tick
+            healthRegen: 1,   // Recovers 1 HP per tick
+        }
+    ],
+
 
 	updateUkko: (id, updates) => set((state) => ({
 		ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)
@@ -187,8 +203,25 @@ export const useGameStore = create<GameState>((set) => ({
 		const updatedUkkos = state.ukkos.map(ukko => {
 			if (ukko.status === 'dead') return ukko;
 
+			let { currentHealth, currentStamina, ageInTicks, status, totalLoylyGenerated, maxHealth, maxStamina } = ukko;
 			const sauna = state.saunas.find(s => s.id === ukko.locationId);
-			let { currentHealth, currentStamina, ageInTicks, status, totalLoylyGenerated } = ukko;
+
+			if (sauna) {
+				// RECOVERY LOGIC (Cooling Off)
+				if (status === 'cooling_off') {
+					currentStamina = Math.min(maxStamina, currentStamina + sauna.staminaRegen);
+					currentHealth = Math.min(maxHealth, currentHealth +sauna.healthRegen);
+					
+				} else {
+					currentStamina = Math.max(0, currentStamina - 1);
+					if (sauna.currentHeat > 70) {
+						let damage = (sauna.currentHeat * 0.02) * (1 - ukko.heatResist);
+						if (status === 'fainted') damage *= 2;
+						currentHealth -= damage;
+					}
+				}
+			}
+			
 			
 			// Add any Löyly generated in this tick
 			if (ukkoLoylyIncrements[ukko.id]) {
