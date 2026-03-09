@@ -1,0 +1,86 @@
+# SAUNA-UKKO: Project Blueprint
+
+## 1. The Core Game Loop
+1.  **Draft:** Get a Sauna-Ukko from the Public Sauna.
+2.  **Heat:** Assign Ukko to a Sauna. Throw water (Löyly) to increase temperature.
+3.  **Manage:** Balance Heat vs. Health. Use Items (Beer/Sausage) or Cool-off (Ice bath) to keep them alive.
+4.  **Produce:** Higher heat + More Ukkos = Massive Löyly generation.
+5.  **Prestige:** When an Ukko dies or is "Retired," gain **Sisu**.
+6.  **Empower:** Use Sisu to buy permanent upgrades and better Ukko drafts.
+
+---
+
+## 2. Entity: The Sauna-Ukko
+Each Ukko is a unique object with generated stats.
+
+| Stat | Description | Effect |
+| :--- | :--- | :--- |
+| **Max Health** | Life expectancy | Total time the Ukko can exist. |
+| **Heat Resistance** | Pain tolerance | Reduces the "Health damage" taken from high temperatures. |
+| **Stamina** | "Steam Capacity" | How long they can stay in the sauna before *needing* to cool off. |
+| **Thirst/Hunger** | Buff Capacity | Higher "Alcoholism" allows more beer buffs before getting "Sick." |
+| **Sisu Multiplier** | Prestige factor | Rare Ukkos generate more Sisu upon death. |
+
+**Automation Toggles (Unlockable):**
+*   *Auto-Drink:* Consumes alcohol when Heat Resistance drops below X%.
+*   *Auto-Chill:* Moves Ukko to the cooling zone when Stamina is 0.
+*   *Force-Stay:* Keeps them in the heat even if they are dying (High risk/High reward).
+
+---
+
+## 3. Entity: The Public Sauna (Draft System)
+This is where you "recruit" your workers.
+*   **The Board:** 3 slots. Each slot shows a random Ukko.
+*   **The Refresh:** Automatically refreshes every 10 minutes (real-time) OR instant refresh using **Sisu**.
+*   **Tiers:** 
+    *   *Tier 1 (Free):* Basic stats, high chance of "Weak" traits.
+    *   *Tier 2 (Sisu cost):* Guaranteed one "Veteran" trait.
+    *   *Tier 3 (High Sisu cost):* "Legendary" Ukkos (High Sisu Multiplier).
+
+---
+
+## 4. Entity: Saunas & Zones
+The game world is divided into "Lots." You buy a Lot and build a Sauna on it.
+
+| Sauna Type | Base Heat Cap | Special Perk |
+| :--- | :--- | :--- |
+| **Electric** | Low | Very stable, low death risk. |
+| **Wood-Burn** | Medium | Higher Löyly, requires "Firewood" management. |
+| **Smoke (Savusauna)** | Extreme | Highest Löyly, but causes "Choke" damage to Ukkos. |
+| **Barrel** | Small | Fits 1 Ukko, but massive buffs for that one Ukko. |
+
+**Zones (The Map):**
+*   **Lake-side:** Better "Cool-off" rate (faster Stamina recovery).
+*   **Snow-field:** Lower base heat (harder to keep sauna hot), but "Avanto" (Ice hole) provides massive Sisu boosts.
+
+---
+
+## 5. The "Sisu" Prestige System
+Sisu is the permanent currency. You don't lose it when you "reset" or when Ukkos die.
+*   **How to get it:** 
+    *   When an Ukko dies of old age.
+    *   When an Ukko dies of heatstroke
+    *   When an Ukko performs a "Heroic Sit" (surviving 100°C for X minutes).
+*   **Sisu Shop Upgrades:**
+    *   *Thicker Walls:* Saunas retain heat longer.
+    *   *Better Ladles:* +% Löyly per click.
+    *   *Gene Editing:* New Ukkos have +10% base stats.
+    *   *Unlocked Slots:* Increase the number of Ukkos you can have at once.
+
+---
+
+## 6. Technical Architecture (React + Phaser)
+
+To keep this manageable, we will separate the "Logic" from the "Visuals."
+
+1.  **The State (React/Zustand):**
+    *   This holds the "Truth." `loylyCount: 500`, `ukkos: [...]`, `inventory: [...]`.
+    *   A `useEffect` hook runs a "Game Tick" (e.g., every 100ms) to calculate heat damage and löyly production.
+
+2.  **The View (Phaser):**
+    *   Phaser listens to the React State.
+    *   If `ukko[0].status == 'in_sauna'`, Phaser plays the "Sitting in Steam" animation at the correct coordinates.
+    *   Phaser handles the "Juice": Steam particles, screen shake when it gets too hot, and Ukkos turning red.
+
+3.  **The UI (React):**
+    *   The buttons for "Buy Beer," "Upgrade Sauna," and the "Public Sauna" draft board.
