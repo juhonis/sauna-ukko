@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Sauna } from '../types/game';
 import { calculateSisuReward } from '../engine/calculations';
+import { generateRandomUkko } from '../engine/ukkoGenerator';
 
 interface GameState {
 	// Currencies
@@ -21,6 +22,10 @@ interface GameState {
 	setSaunaHeat: (id: string, heat: number) => void;
 	throwWater: (saunaId: string) => void;
 	removeUkko: (id: string) => void;
+	draftBoard: Ukko[];
+	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend') => void;
+	claimDraftUkko: (index: number) => void;
+
 	tick: () => void; // This will be called by the Game Loop
 }
 
@@ -118,6 +123,32 @@ export const useGameStore = create<GameState>((set) => ({
 	removeUkko: (id: string) => set((state) => ({
 		ukkos: state.ukkos.filter(u => u.id !== id)
 	})),
+
+	draftBoard: [],
+
+	refreshDraft: (tier) => set((state) => {
+		const cost = tier === 'Hero' ? 5 : tier === 'Legend' ? 50 : 0;
+		if (state.sisu < cost) return state;
+
+		return {
+		sisu: state.sisu - cost,
+		draftBoard: [
+			generateRandomUkko(tier),
+			generateRandomUkko(tier),
+			generateRandomUkko(tier)
+		]
+		};
+	}),
+
+	claimDraftUkko: (index) => set((state) => {
+		const ukko = state.draftBoard[index];
+		if (!ukko) return state;
+
+		return {
+		ukkos: [...state.ukkos, ukko],
+		draftBoard: state.draftBoard.map((u, i) => i === index ? null : u).filter(Boolean) as Ukko[]
+		};
+	}),
 
 	// THE GAME TICK
 	// This is where all the math happens every second
