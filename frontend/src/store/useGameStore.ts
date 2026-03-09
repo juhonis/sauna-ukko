@@ -34,7 +34,7 @@ export const useGameStore = create<GameState>((set) => ({
 			name: 'Old Electric Sauna',
 			type: 'Electric',
 			level: 1,
-			slots: 2,
+			slots: 3,
 			currentHeat: 20,
 			insulation: 0.95,
 			loylyMultiplier: 1,
