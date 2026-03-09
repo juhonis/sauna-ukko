@@ -29,14 +29,41 @@ function App() {
 					<h2>Your Saunas</h2>
 					{saunas.map(sauna => (
 						<div key={sauna.id} className="sauna-card">
-							<h3>{sauna.name} ({sauna.type})</h3>
-							<div className="heat-display">Temp: {Math.floor(sauna.currentHeat)}°C</div>
-							<button 
-								className="action-btn"
-								onClick={() => throwWater(sauna.id)}
-							>
-							Throw Water 💧
-							</button>
+							<h3>{sauna.name}</h3>
+							
+							{/* Temperature Slider */}
+							<div className="temp-control">
+								<label>Temperature: {Math.floor(sauna.currentHeat)}°C</label>
+								<input 
+									type="range" 
+									min="30" 
+									max="200" 
+									value={sauna.currentHeat} 
+									onChange={(e) => useGameStore.getState().setSaunaHeat(sauna.id, parseInt(e.target.value))}
+								/>
+							</div>
+
+							{/* Cooldown Visual */}
+							{(() => {
+								const now = Date.now();
+								const timeSinceLast = now - sauna.lastWaterThrownAt;
+								const cooldownLeft = Math.max(0, (5000 - timeSinceLast) / 1000);
+								const isReady = cooldownLeft === 0;
+
+								return (
+								<button 
+									className={`action-btn ${!isReady ? 'disabled' : ''}`}
+									disabled={!isReady}
+									onClick={() => throwWater(sauna.id)}
+								>
+									{isReady ? 'Throw Water 💧' : `Waiting... (${cooldownLeft.toFixed(1)}s)`}
+								</button>
+								);
+							})()}
+							
+							{sauna.loylyTicksLeft > 0 && (
+								<div className="steam-indicator">💨 Steam Active! ({sauna.loylyTicksLeft})</div>
+							)}
 						</div>
 					))}
 

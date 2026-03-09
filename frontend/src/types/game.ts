@@ -1,10 +1,13 @@
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
+export type UkkoTrait = 'HeatLover' | 'HeavyDrinker' | 'SisuSpirit' | 'Fragile' | 'SisuVessel';
 
 export interface Ukko {
     id: string;
     name: string;
     rarity: Rarity;
+    archetype?: string;
+    traits: UkkoTrait[];
     
     // Health & Life
     lifeExpectancy: number; // Ticks until "natural" death
@@ -34,7 +37,9 @@ export interface Sauna {
     type: 'Electric' | 'Wood' | 'Smoke' | 'Barrel';
     level: number;
     slots: number;
-    currentHeat: number;
+    currentHeat: number; // The manual setting (30-200)
     insulation: number;
     loylyMultiplier: number;
+    loylyTicksLeft: number;    // How many +1 ticks are remaining
+    lastWaterThrownAt: number; // Timestamp for cooldown
 }

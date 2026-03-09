@@ -17,6 +17,8 @@ interface GameState {
 	recruitUkko: (ukko: Partial<Ukko>) => void;
 	updateUkko: (id: string, updates: Partial<Ukko>) => void;
 	updateSauna: (id: string, updates: Partial<Sauna>) => void;
+	setSaunaHeat: (id: string, heat: number) => void;
+	throwWater: (saunaId: string) => void;
 	tick: () => void; // This will be called by the Game Loop
 }
 
@@ -34,6 +36,8 @@ export const useGameStore = create<GameState>((set) => ({
 			currentHeat: 20,
 			insulation: 0.95,
 			loylyMultiplier: 1,
+			loylyTicksLeft: 0,
+			lastWaterThrownAt: 0
 		}
 	],
 
@@ -45,6 +49,7 @@ export const useGameStore = create<GameState>((set) => ({
 			id: uuidv4(),
 			name: 'New Ukko',
 			rarity: 'Common',
+			traits: [],
 			lifeExpectancy: 1000,
 			maxHealth: 100,
 			currentHealth: 100,
@@ -70,54 +75,83 @@ export const useGameStore = create<GameState>((set) => ({
 		saunas: state.saunas.map(s => s.id === id ? { ...s, ...updates } : s)
 	})),
 
-	throwWater: (saunaId: string) => set((state) => ({
-		saunas: state.saunas.map(s => 
-			s.id === saunaId ? { ...s, currentHeat: Math.min(s.currentHeat + 10, 120) } : s
-		)
+	setSaunaHeat: (id, heat) => set((state) => ({
+		saunas: state.saunas.map(s => s.id === id ? { ...s, currentHeat: heat } : s)
 	})),
+
+	throwWater: (saunaId) => set((state) => {
+		const sauna = state.saunas.find(s => s.id === saunaId);
+		if (!sauna) return state;
+
+		const now = Date.now();
+		const cooldownMs = 5000;
+		if (now - sauna.lastWaterThrownAt < cooldownMs) return state; // Still on cooldown
+
+		// 1. Calculate the Burst
+		// Multiplier = Heat / 50 (e.g., 100 degrees = 2x multiplier)
+		const heatMultiplier = sauna.currentHeat / 50;
+		const ukkoCount = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna').length;
+		
+		// No Ukkos, no löyly?  Let's say Ukkos are required.
+		if (ukkoCount === 0) return state;
+
+		const burstAmount = 3 * heatMultiplier * ukkoCount;
+
+		return {
+			loyly: state.loyly + burstAmount,
+			saunas: state.saunas.map(s => s.id === saunaId ? { 
+				...s, 
+				lastWaterThrownAt: now,
+				loylyTicksLeft: 3 // Set up the next 3 seconds of +1
+			} : s)
+		};
+	}),
 
 	// THE GAME TICK
 	// This is where all the math happens every second
 	tick: () => set((state) => {
-		let newLoyly = state.loyly;
-		
+		let extraLoyly = 0;
+
+		const updatedSaunas = state.saunas.map(sauna => {
+			if (sauna.loylyTicksLeft > 0) {
+				const ukkoCount = state.ukkos.filter(u => u.locationId === sauna.id && u.status === 'in_sauna').length;
+				const heatMultiplier = sauna.currentHeat / 50;
+				
+				extraLoyly += (1 * heatMultiplier * ukkoCount);
+				return { ...sauna, loylyTicksLeft: sauna.loylyTicksLeft - 1 };
+			}
+			return sauna;
+		});
+
 		const updatedUkkos = state.ukkos.map(ukko => {
 			if (ukko.status === 'dead') return ukko;
 
+			const sauna = state.saunas.find(s => s.id === ukko.locationId);
 			let { currentHealth, currentStamina, ageInTicks, status } = ukko;
 			
-			// 1. Handle Aging
 			ageInTicks += 1;
 
-			// 2. Logic if in Sauna
-			if (status === 'in_sauna') {
-				const sauna = state.saunas.find(s => s.id === ukko.locationId);
-				if (sauna) {
-					// Generate Loyly based on Heat
-					newLoyly += (sauna.currentHeat * 0.1) * sauna.loylyMultiplier;
-					
-					// Lose Stamina
-					currentStamina -= 1;
-					
-					// Take Damage if too hot
-					if (sauna.currentHeat > 70) {
-						currentHealth -= (sauna.currentHeat * 0.01) * (1 - ukko.heatResist);
-					}
+			if (status === 'in_sauna' && sauna) {
+				currentStamina -= 1;
+				// High heat damage
+				if (sauna.currentHeat > 70) {
+				const damage = (sauna.currentHeat * 0.02) * (1 - ukko.heatResist);
+				currentHealth -= damage;
 				}
 			}
 
-			// 3. Death Checks
 			if (currentHealth <= 0 || ageInTicks > ukko.lifeExpectancy * 1.15) {
 				status = 'dead';
-				// We would handle SISU gain here in the next step!
+				// Logic for SISU gain would trigger here
 			}
 
 			return { ...ukko, currentHealth, currentStamina, ageInTicks, status };
 		});
 
 		return {
-			loyly: newLoyly,
+			loyly: state.loyly + extraLoyly,
+			saunas: updatedSaunas, 
 			ukkos: updatedUkkos
 		};
 	})
-}));
+}))
