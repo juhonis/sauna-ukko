@@ -52,6 +52,7 @@ export const runGameTick = (state: GameState) => {
             // Scale stats based on blueprints (assuming Starter for now)
             const bp = SAUNA_BLUEPRINTS.STARTER_ELECTRIC;
             s.baseLoylyBurst = bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
+            s.maxTemp = bp.baseMaxTemp + (newLevel - 1) * bp.tempPerLevel;
         }
 
         return s;

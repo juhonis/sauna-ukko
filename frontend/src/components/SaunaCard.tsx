@@ -18,12 +18,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 	const isReady = cooldownLeft === 0;
 
      // Calculate XP Progress
-    // If level is 5 (max), we just use the max threshold to keep the bar full
     const currentLevelIndex = sauna.level - 1;
     const nextThreshold = SAUNA_XP_THRESHOLDS[sauna.level] || SAUNA_XP_THRESHOLDS[currentLevelIndex];
     const prevThreshold = SAUNA_XP_THRESHOLDS[currentLevelIndex] || 0;
     
-    // This makes the progress bar represent the progress WITHIN the current level
     const progressInLevel = sauna.lifetimeLoyly - prevThreshold;
     const goalInLevel = nextThreshold - prevThreshold;
     const progressPercent = Math.min(100, (progressInLevel / goalInLevel) * 100);
@@ -37,93 +35,101 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     });
 
     return (
-        <div className="relative p-8 bg-stone-900 border-4 border-amber-900/20 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="relative p-6 bg-stone-900 border-2 border-amber-900/30 rounded-2xl overflow-hidden shadow-2xl">
             {/* Background Wood Pattern */}
             <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #000, #000 10px, #222 10px, #222 20px)' }} />
 
-            <div className="flex gap-8 items-start relative z-10">
-                
-                {/* Left Side: The Thermometer */}
-                <SaunaThermometer 
-                    current={sauna.currentTemp} 
-                    target={sauna.targetTemp} 
-                    onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
-                />
-
-                {/* Center: The Isometric Room */}
-                <div className="relative w-[400px] h-[300px] perspective-[1000px]">
+            <div className="relative z-10">
+                {/* Main Visual Area */}
+                <div className="flex items-center">
                     
-                    {/* The Floor */}
-                    <div className="absolute inset-0 bg-stone-800 border-2 border-stone-700 shadow-inner rounded-lg"
-                         style={{ transform: 'rotateX(60deg) rotateZ(-45deg)' }}>
-                        
-                        {/* Bench 1 (Hot Area) */}
-                        <div 
-                            ref={setHotRef}
-                            className={`absolute top-4 left-4 right-12 h-32 border-4 border-stone-600 bg-stone-700 shadow-[10px_10px_0_rgba(0,0,0,0.3)] flex gap-2 p-2 transition-colors
-                            ${isHotOver ? 'border-orange-500 bg-orange-900/40' : ''}`}
-                        >
-                            {Array.from({ length: sauna.slots }).map((_, i) => {
-                                const ukko = ukkosInHeat[i];
-                                return (
-                                    <div key={i} className="flex-1 border border-stone-800/50 bg-black/20 rounded flex items-center justify-center relative">
-                                        {ukko ? (
-                                            <div className="scale-75 origin-center" style={{ transform: 'rotateX(-60deg) rotateZ(45deg)' }}>
-                                                <DraggableUkko 
-                                                    ukko={ukko} 
-                                                    actions={
-                                                        <button 
-                                                            className="w-full mt-2 py-0.5 text-[8px] font-black uppercase bg-blue-700 text-white rounded"
-                                                            onClick={() => updateUkko(ukko.id, { status: 'cooling_off' })}
-                                                        >
-                                                            Cool 🧊
-                                                        </button>
-                                                    }
-                                                />
+                    {/* Center: The Isometric Room (Flex-1 to take space and center its content) */}
+                    <div className="flex-1 flex justify-center pl-12">
+                        <div className="relative w-[400px] h-[280px] perspective-[1000px]">
+                            {/* The Floor Group */}
+                            <div className="absolute inset-0 bg-stone-800 border-2 border-stone-700 shadow-inner rounded-lg"
+                                style={{ transform: 'rotateX(60deg) rotateZ(-45deg)' }}>
+                                
+                                {/* Bench 1 (Hot Area) */}
+                                <div 
+                                    ref={setHotRef}
+                                    className={`absolute top-4 left-4 right-12 h-32 border-4 border-stone-600 bg-stone-700 shadow-[10px_10px_0_rgba(0,0,0,0.3)] flex gap-2 p-2 transition-colors
+                                    ${isHotOver ? 'border-orange-500 bg-orange-900/40' : ''}`}
+                                >
+                                    {Array.from({ length: sauna.slots }).map((_, i) => {
+                                        const ukko = ukkosInHeat[i];
+                                        return (
+                                            <div key={i} className="flex-1 border border-stone-800/50 bg-black/20 rounded flex items-center justify-center relative">
+                                                {ukko ? (
+                                                    <div className="scale-75 origin-center" style={{ transform: 'rotateX(-60deg) rotateZ(45deg)' }}>
+                                                        <DraggableUkko 
+                                                            ukko={ukko} 
+                                                            actions={
+                                                                <button 
+                                                                    className="w-full mt-2 py-0.5 text-[8px] font-black uppercase bg-blue-700 text-white rounded"
+                                                                    onClick={() => updateUkko(ukko.id, { status: 'cooling_off' })}
+                                                                >
+                                                                    Cool 🧊
+                                                                </button>
+                                                            }
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-[8px] text-stone-800 font-black uppercase">Slot</span>
+                                                )}
                                             </div>
-                                        ) : (
-                                            <span className="text-[8px] text-stone-800 font-black uppercase">Slot</span>
-                                        )}
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Bench 2 (Cooling Porch) */}
+                                {sauna.coolingSlots > 0 && (
+                                    <div 
+                                        ref={setCoolRef}
+                                        className={`absolute bottom-4 left-4 right-20 h-20 border-4 border-cyan-900 bg-stone-800 shadow-[5px_5px_0_rgba(0,0,0,0.3)] flex gap-2 p-2 transition-colors
+                                        ${isCoolOver ? 'border-cyan-400 bg-cyan-900/20' : ''}`}
+                                    >
+                                        {/* Cooling slots logic here */}
                                     </div>
-                                );
-                            })}
-                        </div>
+                                )}
 
-                        {/* Bench 2 (Cooling Porch) - Lower down */}
-                        {sauna.coolingSlots > 0 && (
-                            <div 
-                                ref={setCoolRef}
-                                className={`absolute bottom-4 left-4 right-20 h-20 border-4 border-cyan-900 bg-stone-800 shadow-[5px_5px_0_rgba(0,0,0,0.3)] flex gap-2 p-2
-                                ${isCoolOver ? 'border-cyan-400 bg-cyan-900/20' : ''}`}
-                            >
-                                {/* Cooling Slots here */}
+                                {/* The Kiuas */}
+                                <div className="absolute right-4 top-4" style={{ transform: 'rotateZ(45deg) rotateX(-20deg)' }}>
+                                    <Kiuas 
+                                        isReady={isReady} 
+                                        cooldownPercent={(timeSinceLast / 5000) * 100} 
+                                        onClick={() => throwWater(sauna.id)} 
+                                    />
+                                </div>
                             </div>
-                        )}
-
-                        {/* The Kiuas (Placed on the floor) */}
-                        <div className="absolute right-4 top-4" style={{ transform: 'rotateZ(45deg) rotateX(-20deg)' }}>
-                            <Kiuas 
-                                isReady={isReady} 
-                                cooldownPercent={(timeSinceLast / 5000) * 100} 
-                                onClick={() => throwWater(sauna.id)} 
-                            />
                         </div>
+                    </div>
+
+                    {/* Right: The Thermometer */}
+                    <div className="flex-shrink-0 pr-4">
+                        <SaunaThermometer 
+                            current={sauna.currentTemp} 
+                            target={sauna.targetTemp} 
+                            maxTemp={sauna.maxTemp}
+                            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
+                        />
                     </div>
                 </div>
 
-                {/* Right Side: Sauna Info */}
-                <div className="flex-1 space-y-4">
-                    <div>
-                        <h2 className="text-2xl font-black italic text-amber-50 uppercase">{sauna.name}</h2>
-                        <div className="text-xs font-bold text-stone-500 uppercase tracking-widest">{sauna.type} Sauna • LVL {sauna.level}</div>
+                {/* Bottom Side: Sauna Info (Compact Footer) */}
+                <div className="mt-6 pt-3 border-t border-stone-800/50 flex items-center justify-between text-[10px] uppercase font-black tracking-widest">
+                    <div className="flex gap-4 items-center">
+                        <span className="text-amber-50 text-xs italic">{sauna.name}</span>
+                        <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
                     </div>
                     
-                    <div className="p-4 bg-black/40 rounded border border-stone-800">
-                        <div className="text-[10px] text-stone-500 uppercase mb-1">Lifetime Löyly (XP)</div>
-                        <div className="text-lg font-mono text-amber-500">{Math.floor(sauna.lifetimeLoyly)}</div>
-                        {/* XP Progress Bar */}
-                        <div className="h-1 bg-stone-900 rounded-full mt-2 overflow-hidden">
-                            <div className="h-full bg-amber-600" style={{ width: `${(sauna.lifetimeLoyly / nextThreshold) * 100}%` }} />
+                    <div className="flex gap-4 items-center flex-1 max-w-[250px] ml-8">
+                        <span className="text-stone-500 whitespace-nowrap">XP: {Math.floor(sauna.lifetimeLoyly)}</span>
+                        <div className="h-1.5 bg-stone-950 rounded-full flex-1 overflow-hidden border border-stone-800">
+                            <div 
+                                className="h-full bg-amber-600 shadow-[0_0_8px_rgba(217,119,6,0.5)] transition-all duration-500" 
+                                style={{ width: `${progressPercent}%` }} 
+                            />
                         </div>
                     </div>
                 </div>

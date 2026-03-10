@@ -71,6 +71,8 @@ export interface Sauna {
     gridX: number;
     gridY: number;
 
+    maxTemp: number;
+
     upgrades: SaunaUpgrades;
 }
 

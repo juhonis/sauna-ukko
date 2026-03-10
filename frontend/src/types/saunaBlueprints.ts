@@ -85,6 +85,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         lastWaterThrownAt: 0,
         gridX: 0,
         gridY: 0,
+        maxTemp: bp.baseMaxTemp,
         upgrades: {
             benchLevel: 0,
             porchLevel: 0,
