@@ -55,6 +55,12 @@ export interface Sauna {
     staminaRegen: number;
     healthRegen: number;   
 
+    // Limits
+    maxSlots: number;
+    maxCoolingSlots: number;
+    maxStoneQuality: number;
+    maxInsulationLevel: number;
+
     // Temperature Logic
     targetTemp: number;      // Where the slider is set
     currentTemp: number;     // The actual heat (moves via heatingSpeed)

@@ -202,19 +202,22 @@ export const useGameStore = create<GameState>((set, get) => ({
 				const up = { ...s.upgrades };
 				let { slots, coolingSlots, loylyDecay } = s;
 
-				if (upgradeType === 'bench') {
+				if (upgradeType === 'bench' && s.slots < s.maxSlots) {
 					up.benchLevel += 1;
 					slots += 1;
-				} else if (upgradeType === 'porch') {
+				} else if (upgradeType === 'porch' && s.coolingSlots < s.maxCoolingSlots) {
 					up.porchLevel += 1;
 					coolingSlots += 1;
 				} else if (upgradeType === 'autoBucket') {
 					up.hasAutoBucket = true;
-				} else if (upgradeType === 'stone') {
+				} else if (upgradeType === 'stone' && up.stoneQuality < s.maxStoneQuality) {
 					up.stoneQuality += 1;
 					loylyDecay += 1;
-				} else if (upgradeType === 'insulation') {
+				} else if (upgradeType === 'insulation' && up.insulationLevel < s.maxInsulationLevel) {
 					up.insulationLevel += 1;
+				} else {
+					// If limit reached, refund the cost (or just don't subtract in the first place)
+					return s; 
 				}
 
 				return { ...s, upgrades: up, slots, coolingSlots, loylyDecay };

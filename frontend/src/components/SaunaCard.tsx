@@ -6,9 +6,11 @@ import { useDroppable } from '@dnd-kit/core';
 import { Kiuas } from './Kiuas';
 import { SaunaThermometer } from './SaunaThermometer';
 import { SAUNA_XP_THRESHOLDS } from '../types/saunaBlueprints';
+import { SaunaUpgradePanel } from './SaunaUpgradePanel';
 
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const [isIsometric, setIsIsometric] = useState(true);
+    const [showUpgrades, setShowUpgrades] = useState(false);
 	const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
 	
 	const ukkosInHeat = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
@@ -42,7 +44,28 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const kiuasTransform = isIsometric ? 'rotateZ(45deg) rotateX(-20deg)' : 'none';
 
     return (
-        <div className="relative p-6 bg-stone-950 border-2 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
+        <div className="relative p-6 pl-14 bg-stone-950 border-2 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
+            {/* Upgrade Sidebar Trigger */}
+            <button 
+                onClick={() => setShowUpgrades(true)}
+                className="absolute left-0 top-0 bottom-0 w-10 bg-amber-900/10 hover:bg-amber-700/20 border-r border-amber-900/20 flex items-center justify-center transition-all group z-20"
+                title="Open Upgrades"
+            >
+                <div className="flex flex-col items-center gap-4">
+                    <span className="text-lg group-hover:scale-110 transition-transform">🛠️</span>
+                    <span className="[writing-mode:vertical-lr] rotate-180 text-[9px] font-black uppercase tracking-[0.3em] text-amber-900/60 group-hover:text-amber-600 transition-colors">
+                        Upgrades
+                    </span>
+                </div>
+            </button>
+
+            {showUpgrades && (
+                <SaunaUpgradePanel 
+                    sauna={sauna} 
+                    onClose={() => setShowUpgrades(false)} 
+                />
+            )}
+
             {/* Background Wood Pattern */}
             <div className="absolute inset-0 opacity-20 pointer-events-none" 
                  style={{ 

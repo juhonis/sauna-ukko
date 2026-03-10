@@ -4,11 +4,24 @@ export interface SaunaBlueprint {
     name: string;
     type: Sauna['type'];
     tier: number;
+    // base Capacity
+    baseSlots: number;          // Hot slots
+    baseCoolingSlots: number;   // Porch slots
+
+    // Limits
+    limitSlots: number;         // Absolute max hot slots
+    limitCoolingSlots: number;  // Absolute max cooling slots
+    limitStoneQuality: number;  // Absolute max stone level
+    limitInsulation: number;    // Absolute max insulation level
+
+    // Temperature
     baseMaxTemp: number;
     tempPerLevel: number;
+    heatingSpeed: number;
+    // Production
     baseBurst: number;
     burstPerLevel: number;
-    heatingSpeed: number;
+    // Recovery
     staminaRegen: number;
     healthRegen: number;
 }
@@ -18,6 +31,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         name: 'Old Rusty Electric',
         type: 'Electric',
         tier: 1,
+        baseSlots: 2,           // Standard apartment size
+        baseCoolingSlots: 0,    // No porch by default
+
+        limitSlots: 3,
+        limitCoolingSlots: 1,
+        limitStoneQuality: 3,
+        limitInsulation: 1,
         baseMaxTemp: 40,
         tempPerLevel: 5,
         baseBurst: 3,
@@ -30,11 +50,19 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         name: 'Classic Wood-Fired',
         type: 'Wood',
         tier: 1,
+        baseSlots: 3,           // Slightly larger
+        baseCoolingSlots: 1,    // Small bench outside
+
+        limitSlots: 5,
+        limitCoolingSlots: 3,
+        limitStoneQuality: 10,
+        limitInsulation: 5,
+
         baseMaxTemp: 150,
         tempPerLevel: 8,
         baseBurst: 6,
         burstPerLevel: 4,
-        heatingSpeed: 5,
+        heatingSpeed: 5.0,
         staminaRegen: 3,
         healthRegen: 0.8,
     },
@@ -42,17 +70,24 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         name: 'Traditional Savu',
         type: 'Smoke',
         tier: 2,
+        baseSlots: 6,           // High capacity
+        baseCoolingSlots: 3,    // Large porch area
+
+        limitSlots: 12,
+        limitCoolingSlots: 8,
+        limitStoneQuality: 20,
+        limitInsulation: 10,
+
         baseMaxTemp: 120,
         tempPerLevel: 10,
         baseBurst: 12,
         burstPerLevel: 8,
-        heatingSpeed: 0.2,
-        staminaRegen: 1,
-        healthRegen: 1.2,
+        heatingSpeed: 0.2,      // Very slow to heat!
+        staminaRegen: 1,        // Relaxing but low stamina recovery
+        healthRegen: 1.5,       // High health/spiritual recovery
     }
 };
 
-// Leveling thresholds defined in GDD
 export const SAUNA_XP_THRESHOLDS = [0, 500, 2500, 10000, 50000];
 
 export const calculateSaunaLevel = (xp: number): number => {
@@ -62,9 +97,10 @@ export const calculateSaunaLevel = (xp: number): number => {
     return 1;
 };
 
-// Helper to create a new sauna object from a blueprint
 export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Sauna => {
     const bp = SAUNA_BLUEPRINTS[blueprintKey];
+    if (!bp) throw new Error(`Blueprint ${blueprintKey} not found`);
+
     return {
         id,
         name: bp.name,
@@ -72,8 +108,15 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         tier: bp.tier,
         level: 1,
         lifetimeLoyly: 0,
-        slots: 1,
-        coolingSlots: 0,
+        // Using Blueprint values here:
+        slots: bp.baseSlots,
+        coolingSlots: bp.baseCoolingSlots,
+
+        maxSlots: bp.limitSlots,
+        maxCoolingSlots: bp.limitCoolingSlots,
+        maxStoneQuality: bp.limitStoneQuality,
+        maxInsulationLevel: bp.limitInsulation,
+        
         staminaRegen: bp.staminaRegen,
         healthRegen: bp.healthRegen,
         targetTemp: 30,
