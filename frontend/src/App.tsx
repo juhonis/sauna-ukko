@@ -1,4 +1,14 @@
 import { useEffect } from 'react';
+import { 
+    DndContext, 
+    type DragEndEvent, 
+    useSensor, 
+    useSensors, 
+    PointerSensor, 
+    DragOverlay,
+    defaultDropAnimationSideEffects,
+    type DropAnimation
+} from '@dnd-kit/core';
 import { useGameStore } from './store/useGameStore';
 import { HUD } from './components/HUD';
 import { SaunaCard } from './components/SaunaCard';
@@ -6,13 +16,49 @@ import { PublicSauna } from './components/PublicSauna';
 import { VillageMap } from './components/VillageMap';
 import { UkkoCard } from './components/UkkoCard';
 
+const dropAnimation: DropAnimation = {
+    sideEffects: defaultDropAnimationSideEffects({
+        styles: {
+            active: {
+                opacity: '0.5',
+            },
+        },
+    }),
+};
+
 function App() {
-	const { tick, saunas, selectedSaunaId, ukkos } = useGameStore();
+	const { tick, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 8,
+            },
+        })
+    );
 
 	useEffect(() => {
 		const interval = setInterval(() => tick(), 1000);
 		return () => clearInterval(interval);
 	}, [tick]);
+
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        
+        if (!over) return;
+
+        const ukkoId = active.id as string;
+        const destination = over.id as string;
+
+        // Destination format: "yard" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+        if (destination === 'yard') {
+            updateUkko(ukkoId, { status: 'idle', locationId: null });
+        } else if (destination.startsWith('sauna:')) {
+            const [, saunaId, type] = destination.split(':');
+            const status = type === 'hot' ? 'in_sauna' : 'cooling_off';
+            updateUkko(ukkoId, { status, locationId: saunaId });
+        }
+    };
 
     const selectedSauna = saunas.find(s => s.id === selectedSaunaId);
 
@@ -30,69 +76,74 @@ function App() {
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <HUD />
                 
-                <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-2 p-2 min-h-0">
-                    {/* (Q1) SELECTED SAUNA */}
-                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
-                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
-                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Focus View</h2>
-                            {selectedSauna && <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{selectedSauna.type} • LVL {selectedSauna.level}</span>}
-                        </div>
-                        {selectedSauna ? (
-                            <div className="scale-90 origin-top">
-                                <SaunaCard sauna={selectedSauna} />
+                <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+                    <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-2 p-2 min-h-0">
+                        {/* (Q1) SELECTED SAUNA */}
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
+                            <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Focus View</h2>
+                                {selectedSauna && <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{selectedSauna.type} • LVL {selectedSauna.level}</span>}
                             </div>
-                        ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-stone-700 text-center p-8">
-                                <span className="text-4xl mb-4 opacity-20">🧖‍♂️</span>
-                                <h3 className="font-black uppercase text-xs mb-1">No Sauna Selected</h3>
-                                <p className="text-[10px] uppercase font-bold opacity-50 max-w-[200px]">Select a sauna from the Village Map to manage its heat and Ukkos.</p>
-                            </div>
-                        )}
-                    </section>
-
-                    {/* (Q3) UKKO ROSTER */}
-                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
-                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
-                            <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{ukkos.length} Total</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-1 pr-1">
-                            {ukkos.map(ukko => (
-                                <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8">
-                                    <UkkoCard ukko={ukko} />
+                            {selectedSauna ? (
+                                <div className="scale-90 origin-top">
+                                    <SaunaCard sauna={selectedSauna} />
                                 </div>
-                            ))}
-                        </div>
-                    </section>
+                            ) : (
+                                <div className="h-full flex flex-col items-center justify-center text-stone-700 text-center p-8">
+                                    <span className="text-4xl mb-4 opacity-20">🧖‍♂️</span>
+                                    <h3 className="font-black uppercase text-xs mb-1">No Sauna Selected</h3>
+                                    <p className="text-[10px] uppercase font-bold opacity-50 max-w-[200px]">Select a sauna from the Village Map to manage its heat and Ukkos.</p>
+                                </div>
+                            )}
+                        </section>
 
-                    {/* (Q2) THE VILLAGE MAP */}
-                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
-                        <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
-                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
-                            <span className="text-[9px] text-stone-500 uppercase font-bold">15x15 GRID</span>
-                        </div>
-                        <div className="flex-1 min-h-0">
-                            <VillageMap />
-                        </div>
-                    </section>
+                        {/* (Q3) UKKO ROSTER */}
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
+                            <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
+                                <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{ukkos.length} Total</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-1 pr-1">
+                                {ukkos.map(ukko => (
+                                    <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8">
+                                        <UkkoCard ukko={ukko} />
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
 
-                    {/* (Q4) COMMERCE HUB */}
-                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
-                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Commerce Hub</h2>
-                        </div>
-                        <div className="space-y-2">
-                            <div className="flex border-b border-stone-800 gap-3 mb-2 px-1">
-                                <button className="pb-1 border-b-2 border-amber-500 text-[9px] font-black uppercase tracking-widest">Draft Board</button>
-                                <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Item Shop</button>
-                                <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Sisu Tree</button>
+                        {/* (Q2) THE VILLAGE MAP */}
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
+                            <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
+                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
+                                <span className="text-[9px] text-stone-500 uppercase font-bold">15x15 GRID</span>
                             </div>
-                            <div className="scale-90 origin-top">
-                                <PublicSauna />
+                            <div className="flex-1 min-h-0">
+                                <VillageMap />
                             </div>
-                        </div>
-                    </section>
-                </main>
+                        </section>
+
+                        {/* (Q4) COMMERCE HUB */}
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
+                            <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Commerce Hub</h2>
+                            </div>
+                            <div className="space-y-2">
+                                <div className="flex border-b border-stone-800 gap-3 mb-2 px-1">
+                                    <button className="pb-1 border-b-2 border-amber-500 text-[9px] font-black uppercase tracking-widest">Draft Board</button>
+                                    <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Item Shop</button>
+                                    <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Sisu Tree</button>
+                                </div>
+                                <div className="scale-90 origin-top">
+                                    <PublicSauna />
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <DragOverlay dropAnimation={dropAnimation}>
+                        {/* We'll handle the overlay later if needed, for now just a placeholder */}
+                    </DragOverlay>
+                </DndContext>
             </div>
 
 			{/* Background Decor */}

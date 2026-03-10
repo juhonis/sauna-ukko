@@ -15,7 +15,7 @@ export function VillageMap() {
                 <div 
                     className="grid gap-0.5" 
                     style={{ 
-                        gridTemplateColumns: `repeat(${gridSize}, minmax(32px, 1fr))`,
+                        gridTemplateColumns: `repeat(${gridSize}, minmax(24px, 1fr))`,
                         width: 'fit-content'
                     }}
                 >
@@ -27,7 +27,7 @@ export function VillageMap() {
                         return (
                             <div 
                                 key={i}
-                                className={`w-8 h-8 rounded-sm border transition-all flex items-center justify-center relative group
+                                className={`w-6 h-6 rounded-sm border transition-all flex items-center justify-center relative group
                                     ${sauna 
                                         ? (selectedSaunaId === sauna.id ? 'border-amber-500 bg-amber-500/10' : 'border-stone-700 bg-stone-900 hover:border-stone-500 cursor-pointer') 
                                         : 'border-stone-800/20 hover:bg-stone-800/10'
@@ -37,9 +37,9 @@ export function VillageMap() {
                             >
                                 {sauna && (
                                     <>
-                                        <span className="text-lg">🧖</span>
+                                        <span className="text-sm">🧖</span>
                                         {/* Heat indicator */}
-                                        <div className="absolute bottom-0 left-0 right-0 h-1 bg-stone-950 rounded-full overflow-hidden mx-0.5 mb-0.5">
+                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-stone-950 rounded-full overflow-hidden mx-0.5 mb-0.5">
                                             <div 
                                                 className="h-full bg-orange-500" 
                                                 style={{ width: `${(sauna.currentTemp / 200) * 100}%` }} 
