@@ -58,7 +58,28 @@ function App() {
             updateUkko(ukkoId, { status: 'idle', locationId: null });
         } else if (destination.startsWith('sauna:')) {
             const [, saunaId, type] = destination.split(':');
-            const status = type === 'hot' ? 'in_sauna' : 'cooling_off';
+            const targetSauna = saunas.find(s => s.id === saunaId);
+            if (!targetSauna) return;
+
+            const isHot = type === 'hot';
+            const currentOccupants = ukkos.filter(u => 
+                u.locationId === saunaId && 
+                (isHot 
+                    ? (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead') 
+                    : u.status === 'cooling_off')
+            );
+
+            const maxSlots = isHot ? targetSauna.slots : targetSauna.coolingSlots;
+
+            // Prevent drop if slot is full (and ukko isn't already in this specific zone)
+            const isAlreadyInZone = ukko.locationId === saunaId && (isHot ? (ukko.status === 'in_sauna' || ukko.status === 'fainted' || ukko.status === 'dead') : ukko.status === 'cooling_off');
+            
+            if (currentOccupants.length >= maxSlots && !isAlreadyInZone) {
+                console.log(`[DND] Prevented drop: ${isHot ? 'Hot' : 'Cool'} area in ${targetSauna.name} is full.`);
+                return;
+            }
+
+            const status = isHot ? 'in_sauna' : 'cooling_off';
             updateUkko(ukkoId, { status, locationId: saunaId });
         }
     };
