@@ -1,4 +1,4 @@
-export function Kiuas({ isReady, cooldownPercent, onClick }: any) {
+export function Kiuas({ isReady, cooldownPercent, onClick, autoMode }: any) {
     return (
         <div className="flex flex-col items-center gap-2 select-none">
             <div 
@@ -62,10 +62,16 @@ export function Kiuas({ isReady, cooldownPercent, onClick }: any) {
 
             {/* Label */}
             <div className="bg-stone-950 px-3 py-1 border border-stone-800 rounded shadow-xl flex flex-col items-center min-w-[80px]">
-                <span className={`text-[10px] font-black uppercase tracking-tighter transition-colors
-                    ${isReady ? 'text-orange-500' : 'text-stone-600'}`}>
-                    {isReady ? 'Throw Water' : 'Reheating'}
-                </span>
+                {/* Auto Mode Indicator */}
+                {autoMode && (
+                    <div className="absolute -right-2 -top-2 w-5 h-5 bg-orange-600 rounded-full border-2 border-stone-900 flex items-center justify-center text-[10px] animate-pulse z-30">
+                        🤖
+                    </div>
+                )}
+                {/* Change the button text if in auto mode */}
+                <div className="text-[10px] font-black uppercase">
+                    {autoMode ? 'System Active' : (isReady ? 'Throw Water' : 'Reheating')}
+                </div>
                 {!isReady && (
                     <div className="w-full h-0.5 bg-stone-900 mt-1 rounded-full overflow-hidden">
                         <div className="h-full bg-blue-500 transition-all ease-linear" style={{ width: `${cooldownPercent}%` }} />
