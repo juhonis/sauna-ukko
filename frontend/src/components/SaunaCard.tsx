@@ -184,9 +184,22 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                         onClick={() => throwWater(sauna.id)} 
                                     />
                                 </div>
+                                {sauna.upgrades.hasAutoBucket && (
+                                    <div className="absolute bottom-4 left-4 flex items-center gap-2 bg-black/40 px-2 py-1 rounded border border-stone-800">
+                                        <span className="text-[8px] font-black text-stone-500 uppercase">Auto</span>
+                                        <button 
+                                            onClick={() => useGameStore.getState().toggleAutoBucket(sauna.id)}
+                                            className={`w-8 h-4 rounded-full relative transition-colors ${sauna.upgrades.autoBucketOn ? 'bg-orange-600' : 'bg-stone-800'}`}
+                                        >
+                                            <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all ${sauna.upgrades.autoBucketOn ? 'left-4.5' : 'left-0.5'}`} />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
+
+                    
 
                     {/* Right Side Control: Thermometer */}
                     <div className="flex-shrink-0 pr-2">

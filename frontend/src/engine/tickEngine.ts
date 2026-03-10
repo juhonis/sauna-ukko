@@ -11,18 +11,36 @@ export const runGameTick = (state: GameState) => {
     const updatedSaunas = state.saunas.map(sauna => {
         let s = { ...sauna };
 
-        // A. Heat Transition
+        // --- 1. HEAT TRANSITION ---
         if (s.currentTemp !== s.targetTemp) {
             const diff = s.targetTemp - s.currentTemp;
             const move = Math.min(Math.abs(diff), s.heatingSpeed);
             s.currentTemp += (diff > 0 ? move : -move);
         }
 
-        // B. Steam Ticks (Logic moved from the main loop)
+        // --- 2. PRE-CALCULATE ACTIVE UKKOS ---
         const activeUkkosInSauna = state.ukkos.filter(u => 
             u.locationId === s.id && u.status === 'in_sauna'
         );
 
+        // --- 3. AUTO-LÖYLY ---
+        if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
+            const cooldownMs = 5000;
+            const isReady = (now - s.lastWaterThrownAt) >= cooldownMs;
+            
+            // Only fire if ready AND there are Ukkos to enjoy it
+            if (isReady && activeUkkosInSauna.length > 0) {
+                const heatMultiplier = s.currentTemp / 50;
+                const burst = s.baseLoylyBurst * heatMultiplier * activeUkkosInSauna.length;
+                
+                extraLoyly += burst;
+                s.lifetimeLoyly += burst;
+                s.lastWaterThrownAt = now;
+                s.loylyTicksLeft = 3; // Start the +1, +1, +1 sequence
+            }
+        }
+
+        // --- 4. STEAM TICKS (Continuous generation) ---
         if (s.loylyTicksLeft > 0) {
             const heatMultiplier = s.currentTemp / 50;
             const tickLoyly = (s.loylyDecay * heatMultiplier * activeUkkosInSauna.length);
@@ -31,21 +49,7 @@ export const runGameTick = (state: GameState) => {
             s.loylyTicksLeft -= 1;
         }
 
-        // C. Auto-Bucket Logic
-        if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
-            const isReady = (now - s.lastWaterThrownAt) >= 5000;
-            if (isReady && activeUkkosInSauna.length > 0) {
-                // We'll handle the "Burst" here for simplicity during tick
-                const heatMultiplier = s.currentTemp / 50;
-                const burst = s.baseLoylyBurst * heatMultiplier * activeUkkosInSauna.length;
-                extraLoyly += burst;
-                s.lifetimeLoyly += burst;
-                s.lastWaterThrownAt = now;
-                s.loylyTicksLeft = 3;
-            }
-        }
-
-        // D. XP & Leveling
+        // --- 5. LEVELING ---
         const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
         if (newLevel !== s.level) {
             s.level = newLevel;
