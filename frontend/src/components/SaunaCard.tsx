@@ -35,33 +35,47 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     });
 
     return (
-        <div className="relative p-6 bg-stone-900 border-2 border-amber-900/30 rounded-2xl overflow-hidden shadow-2xl">
-            {/* Background Wood Pattern */}
-            <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #000, #000 10px, #222 10px, #222 20px)' }} />
+        <div className="relative p-6 bg-stone-950 border-2 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl">
+            {/* Background Wood Pattern - Enhanced and Larger */}
+            <div className="absolute inset-0 opacity-20 pointer-events-none" 
+                 style={{ 
+                    backgroundImage: 'repeating-linear-gradient(0deg, #2d1b0e, #2d1b0e 30px, #3d2b1e 30px, #3d2b1e 60px)',
+                    backgroundSize: '100% 60px'
+                 }} 
+            />
 
             <div className="relative z-10">
                 {/* Main Visual Area */}
-                <div className="flex items-center">
+                <div className="flex items-center gap-2">
                     
-                    {/* Center: The Isometric Room (Flex-1 to take space and center its content) */}
-                    <div className="flex-1 flex justify-center pl-12">
-                        <div className="relative w-[400px] h-[280px] perspective-[1000px]">
+                    {/* Center: The Isometric Room */}
+                    <div className="flex-1 flex justify-center">
+                        <div className="relative w-[480px] h-[340px] perspective-[1200px]">
                             {/* The Floor Group */}
-                            <div className="absolute inset-0 bg-stone-800 border-2 border-stone-700 shadow-inner rounded-lg"
+                            <div className="absolute inset-0 bg-stone-800/90 border-2 border-stone-700 shadow-inner rounded-lg overflow-hidden"
                                 style={{ transform: 'rotateX(60deg) rotateZ(-45deg)' }}>
                                 
-                                {/* Bench 1 (Hot Area) */}
+                                {/* Floor Pattern */}
+                                <div className="absolute inset-0 opacity-10 pointer-events-none" 
+                                     style={{ backgroundImage: 'linear-gradient(90deg, transparent 95%, #000 95%)', backgroundSize: '30px 100%' }} 
+                                />
+
+                                {/* Upper Bench (Hot Area) */}
                                 <div 
                                     ref={setHotRef}
-                                    className={`absolute top-4 left-4 right-12 h-32 border-4 border-stone-600 bg-stone-700 shadow-[10px_10px_0_rgba(0,0,0,0.3)] flex gap-2 p-2 transition-colors
-                                    ${isHotOver ? 'border-orange-500 bg-orange-900/40' : ''}`}
+                                    className={`absolute top-4 left-4 right-20 h-44 border-4 border-amber-900/60 bg-orange-950/30 shadow-[20px_20px_0_rgba(0,0,0,0.5)] flex gap-2 p-2 transition-all duration-300
+                                    ${isHotOver ? 'border-orange-500 bg-orange-900/40 translate-x-1 translate-y-1 shadow-[15px_15px_0_rgba(0,0,0,0.5)]' : ''}`}
                                 >
+                                    <div className="absolute inset-0 opacity-30 pointer-events-none" 
+                                         style={{ backgroundImage: 'linear-gradient(0deg, transparent 90%, #000 90%)', backgroundSize: '100% 14px' }} 
+                                    />
+
                                     {Array.from({ length: sauna.slots }).map((_, i) => {
                                         const ukko = ukkosInHeat[i];
                                         return (
-                                            <div key={i} className="flex-1 border border-stone-800/50 bg-black/20 rounded flex items-center justify-center relative">
+                                            <div key={i} className="flex-1 border border-stone-800/50 bg-black/40 rounded flex items-center justify-center relative z-10">
                                                 {ukko ? (
-                                                    <div className="scale-75 origin-center" style={{ transform: 'rotateX(-60deg) rotateZ(45deg)' }}>
+                                                    <div className="scale-[0.85] origin-center" style={{ transform: 'rotateX(-60deg) rotateZ(45deg)' }}>
                                                         <DraggableUkko 
                                                             ukko={ukko} 
                                                             actions={
@@ -75,26 +89,61 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                         />
                                                     </div>
                                                 ) : (
-                                                    <span className="text-[8px] text-stone-800 font-black uppercase">Slot</span>
+                                                    <span className="text-[8px] text-stone-800 font-black uppercase">Upper</span>
                                                 )}
                                             </div>
                                         );
                                     })}
                                 </div>
 
-                                {/* Bench 2 (Cooling Porch) */}
+                                {/* Lower Bench (Cooling Area) */}
                                 {sauna.coolingSlots > 0 && (
                                     <div 
                                         ref={setCoolRef}
-                                        className={`absolute bottom-4 left-4 right-20 h-20 border-4 border-cyan-900 bg-stone-800 shadow-[5px_5px_0_rgba(0,0,0,0.3)] flex gap-2 p-2 transition-colors
-                                        ${isCoolOver ? 'border-cyan-400 bg-cyan-900/20' : ''}`}
+                                        className={`absolute bottom-20 left-4 right-32 h-24 border-4 border-cyan-900/60 bg-stone-800/80 shadow-[10px_10px_0_rgba(0,0,0,0.5)] flex gap-2 p-2 transition-all duration-300
+                                        ${isCoolOver ? 'border-cyan-400 bg-cyan-900/30 translate-x-1 translate-y-1 shadow-[8px_8px_0_rgba(0,0,0,0.5)]' : ''}`}
                                     >
-                                        {/* Cooling slots logic here */}
+                                        <div className="absolute inset-0 opacity-20 pointer-events-none" 
+                                             style={{ backgroundImage: 'linear-gradient(0deg, transparent 90%, #000 90%)', backgroundSize: '100% 12px' }} 
+                                        />
+
+                                        {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
+                                            const ukko = ukkosCooling[i];
+                                            return (
+                                                <div key={i} className="flex-1 border border-cyan-950/30 bg-black/20 rounded flex items-center justify-center relative z-10">
+                                                    {ukko ? (
+                                                        <div className="scale-[0.8] origin-center" style={{ transform: 'rotateX(-60deg) rotateZ(45deg)' }}>
+                                                            <DraggableUkko 
+                                                                ukko={ukko} 
+                                                                actions={
+                                                                    <div className="flex gap-1 mt-2">
+                                                                        <button 
+                                                                            className="flex-1 py-0.5 text-[8px] font-black uppercase bg-orange-700 hover:bg-orange-600 text-white rounded"
+                                                                            onClick={() => updateUkko(ukko.id, { status: 'in_sauna' })}
+                                                                        >
+                                                                            Heat
+                                                                        </button>
+                                                                        <button 
+                                                                            className="flex-1 py-0.5 text-[8px] font-black uppercase bg-stone-700 text-white rounded"
+                                                                            onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
+                                                                        >
+                                                                            X
+                                                                        </button>
+                                                                    </div>
+                                                                }
+                                                            />
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-[8px] text-cyan-950 font-black uppercase">Lower</span>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
                                     </div>
                                 )}
 
-                                {/* The Kiuas */}
-                                <div className="absolute right-4 top-4" style={{ transform: 'rotateZ(45deg) rotateX(-20deg)' }}>
+                                {/* The Kiuas - Positioned in the Bottom-Right Corner of the Floor */}
+                                <div className="absolute bottom-4 right-4 z-20" style={{ transform: 'rotateZ(45deg) rotateX(-20deg)' }}>
                                     <Kiuas 
                                         isReady={isReady} 
                                         cooldownPercent={(timeSinceLast / 5000) * 100} 
@@ -105,8 +154,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                         </div>
                     </div>
 
-                    {/* Right: The Thermometer */}
-                    <div className="flex-shrink-0 pr-4">
+                    {/* Right Side Control: Thermometer */}
+                    <div className="flex-shrink-0 pr-2">
                         <SaunaThermometer 
                             current={sauna.currentTemp} 
                             target={sauna.targetTemp} 
