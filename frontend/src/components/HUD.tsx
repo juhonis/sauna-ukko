@@ -4,7 +4,7 @@ export function HUD() {
 	const { loyly, sisu } = useGameStore();
 
 	return (
-		<header className="flex justify-between items-center bg-stone-900 p-6 rounded-lg border-b-4 border-stone-700 mb-8 shadow-xl">
+		<header className="flex justify-between items-center bg-stone-900 p-6 rounded-lg border-b-4 border-stone-700 shadow-xl mx-4 mt-4">
 			<div className="flex items-center gap-4">
 				<span className="text-3xl">💨</span>
 				<div>

@@ -15,10 +15,14 @@ export interface GameState {
 	saunas: Sauna[];
 	coolingZones: CoolingZone[];
 	draftBoard: Ukko[];
+    selectedSaunaId: string | null;
 	
 	// Actions - Economy
 	addLoyly: (amount: number) => void;
 	addSisu: (amount: number) => void;
+
+    // Actions - UI
+    selectSauna: (id: string | null) => void;
 
 	// Actions - Ukkos
 	recruitUkko: (ukko: Partial<Ukko>) => void;
@@ -59,10 +63,14 @@ export const useGameStore = create<GameState>((set, get) => ({
         }
     ],
 	draftBoard: [],
+    selectedSaunaId: 'initial-sauna',
 
 	// --- ECONOMY ACTIONS ---
 	addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
 	addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
+
+    // --- UI ACTIONS ---
+    selectSauna: (id) => set({ selectedSaunaId: id }),
 
 	// --- UKKO ACTIONS ---
 	recruitUkko: (newUkko) => set((state) => ({
