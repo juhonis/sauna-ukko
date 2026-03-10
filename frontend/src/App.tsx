@@ -3,11 +3,11 @@ import { useGameStore } from './store/useGameStore';
 import { HUD } from './components/HUD';
 import { SaunaCard } from './components/SaunaCard';
 import { PublicSauna } from './components/PublicSauna';
-import { Yard } from './components/Yard';
+import { VillageMap } from './components/VillageMap';
 import { UkkoCard } from './components/UkkoCard';
 
 function App() {
-	const { tick, saunas, selectedSaunaId, selectSauna, ukkos } = useGameStore();
+	const { tick, saunas, selectedSaunaId, ukkos } = useGameStore();
 
 	useEffect(() => {
 		const interval = setInterval(() => tick(), 1000);
@@ -19,99 +19,86 @@ function App() {
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
 			{/* Sidebar: The Construction Zone */}
-            <aside className="w-16 border-r-2 border-stone-800 flex flex-col items-center py-6 space-y-8 bg-stone-900/50">
-                <div className="text-2xl grayscale opacity-50 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Basic Electric">⚡</div>
-                <div className="text-2xl grayscale opacity-50 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Wood Burning">🔥</div>
-                <div className="text-2xl grayscale opacity-50 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Smoke Sauna">💨</div>
-                <div className="mt-auto text-xl opacity-20">v0.2</div>
+            <aside className="w-12 border-r border-stone-800 flex flex-col items-center py-4 space-y-6 bg-stone-900/30">
+                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Basic Electric">⚡</div>
+                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Wood Burning">🔥</div>
+                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Smoke Sauna">💨</div>
+                <div className="mt-auto text-[10px] opacity-20">v0.2</div>
             </aside>
 
             {/* Main Content Area */}
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <HUD />
                 
-                <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-4 p-4 min-h-0 overflow-auto">
+                <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-2 p-2 min-h-0">
                     {/* (Q1) SELECTED SAUNA */}
-                    <section className="bg-stone-900/30 border-2 border-stone-800 rounded-xl p-4 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-4 sticky top-0 bg-stone-950/80 backdrop-blur p-2 z-10 rounded-lg">
-                            <h2 className="text-xl font-black text-amber-50 uppercase tracking-tighter">Selected Sauna</h2>
-                            {selectedSauna && <span className="text-xs text-stone-500 uppercase font-bold tracking-widest">{selectedSauna.type}</span>}
+                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
+                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Focus View</h2>
+                            {selectedSauna && <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{selectedSauna.type} • LVL {selectedSauna.level}</span>}
                         </div>
                         {selectedSauna ? (
-                            <SaunaCard sauna={selectedSauna} />
+                            <div className="scale-90 origin-top">
+                                <SaunaCard sauna={selectedSauna} />
+                            </div>
                         ) : (
-                            <div className="h-full flex items-center justify-center text-stone-700 uppercase font-black tracking-widest text-sm">
-                                Select a sauna to view details
+                            <div className="h-full flex flex-col items-center justify-center text-stone-700 text-center p-8">
+                                <span className="text-4xl mb-4 opacity-20">🧖‍♂️</span>
+                                <h3 className="font-black uppercase text-xs mb-1">No Sauna Selected</h3>
+                                <p className="text-[10px] uppercase font-bold opacity-50 max-w-[200px]">Select a sauna from the Village Map to manage its heat and Ukkos.</p>
                             </div>
                         )}
                     </section>
 
                     {/* (Q3) UKKO ROSTER */}
-                    <section className="bg-stone-900/30 border-2 border-stone-800 rounded-xl p-4 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-4 sticky top-0 bg-stone-950/80 backdrop-blur p-2 z-10 rounded-lg">
-                            <h2 className="text-xl font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
-                            <span className="text-xs text-stone-500 uppercase font-bold tracking-widest">{ukkos.length} Total</span>
+                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
+                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
+                            <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{ukkos.length} Total</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1 pr-1">
                             {ukkos.map(ukko => (
-                                <div key={ukko.id} className="scale-90 origin-top-left">
+                                <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8">
                                     <UkkoCard ukko={ukko} />
                                 </div>
                             ))}
-                            {ukkos.length === 0 && (
-                                <p className="col-span-2 text-center text-stone-700 py-8 uppercase font-bold text-xs">No Ukkos in village</p>
-                            )}
                         </div>
                     </section>
 
                     {/* (Q2) THE VILLAGE MAP */}
-                    <section className="bg-stone-900/30 border-2 border-stone-800 rounded-xl p-4 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-4 sticky top-0 bg-stone-950/80 backdrop-blur p-2 z-10 rounded-lg">
-                            <h2 className="text-xl font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
+                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
+                        <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
+                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
+                            <span className="text-[9px] text-stone-500 uppercase font-bold">15x15 GRID</span>
                         </div>
-                        <div className="space-y-6">
-                            <div className="grid grid-cols-4 gap-2">
-                                {saunas.map(s => (
-                                    <button 
-                                        key={s.id}
-                                        onClick={() => selectSauna(s.id)}
-                                        className={`aspect-square rounded-lg border-2 flex flex-col items-center justify-center transition-all
-                                            ${selectedSaunaId === s.id ? 'border-amber-500 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'border-stone-800 bg-stone-900 hover:border-stone-600'}
-                                        `}
-                                    >
-                                        <span className="text-2xl">🧖</span>
-                                        <span className="text-[8px] font-black uppercase mt-1 truncate w-full px-1">{s.name}</span>
-                                        <div className="w-12 h-1 bg-stone-950 rounded-full mt-1 overflow-hidden">
-                                            <div className="h-full bg-orange-500" style={{ width: `${(s.currentHeat / 200) * 100}%` }} />
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                            <Yard />
+                        <div className="flex-1 min-h-0">
+                            <VillageMap />
                         </div>
                     </section>
 
                     {/* (Q4) COMMERCE HUB */}
-                    <section className="bg-stone-900/30 border-2 border-stone-800 rounded-xl p-4 overflow-y-auto min-h-0">
-                        <div className="flex justify-between items-center mb-4 sticky top-0 bg-stone-950/80 backdrop-blur p-2 z-10 rounded-lg">
-                            <h2 className="text-xl font-black text-amber-50 uppercase tracking-tighter">Commerce Hub</h2>
+                    <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
+                        <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
+                            <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Commerce Hub</h2>
                         </div>
-                        <div className="space-y-4">
-                            <div className="flex border-b border-stone-800 gap-4 mb-4">
-                                <button className="pb-2 border-b-2 border-amber-500 text-xs font-black uppercase tracking-widest">Draft</button>
-                                <button className="pb-2 text-stone-600 text-xs font-black uppercase tracking-widest hover:text-stone-400">Items</button>
-                                <button className="pb-2 text-stone-600 text-xs font-black uppercase tracking-widest hover:text-stone-400">Sisu</button>
+                        <div className="space-y-2">
+                            <div className="flex border-b border-stone-800 gap-3 mb-2 px-1">
+                                <button className="pb-1 border-b-2 border-amber-500 text-[9px] font-black uppercase tracking-widest">Draft Board</button>
+                                <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Item Shop</button>
+                                <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Sisu Tree</button>
                             </div>
-                            <PublicSauna />
+                            <div className="scale-90 origin-top">
+                                <PublicSauna />
+                            </div>
                         </div>
                     </section>
                 </main>
             </div>
 
 			{/* Background Decor */}
-			<div className="fixed inset-0 pointer-events-none opacity-5 overflow-hidden z-[-1]">
-				<div className="absolute top-1/4 -left-20 text-[20rem] rotate-12">🧖</div>
-				<div className="absolute bottom-1/4 -right-20 text-[20rem] -rotate-12">🔥</div>
+			<div className="fixed inset-0 pointer-events-none opacity-[0.02] overflow-hidden z-[-1]">
+				<div className="absolute top-1/4 -left-20 text-[20rem] rotate-12 text-stone-100">🧖</div>
+				<div className="absolute bottom-1/4 -right-20 text-[20rem] -rotate-12 text-stone-100">🔥</div>
 			</div>
 		</div>
 	);

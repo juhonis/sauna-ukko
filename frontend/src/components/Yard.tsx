@@ -2,50 +2,44 @@ import { useGameStore } from '../store/useGameStore';
 import { UkkoCard } from './UkkoCard';
 
 export function Yard() {
-    const { ukkos, saunas, updateUkko, selectedSaunaId } = useGameStore();
+    const { ukkos, selectUkko, selectedUkkoId } = useGameStore();
     const yardUkkos = ukkos.filter(u => u.status === 'idle' || u.status === 'cooling_off');
-
-    const selectedSauna = saunas.find(s => s.id === selectedSaunaId) || saunas[0];
-    const isSaunaFull = selectedSauna ? ukkos.filter(u => u.locationId === selectedSauna.id).length >= selectedSauna.slots : true;
+    const selectedUkko = ukkos.find(u => u.id === selectedUkkoId);
 
     return (
-        <section>
-            <div className="flex justify-between items-end mb-4">
-                <h2 className="text-xl font-black text-amber-50 uppercase tracking-tighter">The Village Yard</h2>
-                <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest">{yardUkkos.length} Resting</p>
+        <section className="flex flex-col h-full">
+            <h2 className="text-[10px] font-black text-amber-50/50 uppercase tracking-tighter mb-2 vertical-text">The Yard</h2>
+            
+            <div className="flex-1 flex flex-col gap-1 overflow-y-auto min-h-0 custom-scrollbar">
+                {yardUkkos.map(ukko => (
+                    <button 
+                        key={ukko.id}
+                        onClick={() => selectUkko(ukko.id === selectedUkkoId ? null : ukko.id)}
+                        className={`w-8 h-8 rounded flex items-center justify-center text-xl transition-all
+                            ${selectedUkkoId === ukko.id ? 'bg-amber-500/20 ring-1 ring-amber-500' : 'bg-stone-900 hover:bg-stone-800'}
+                            ${ukko.status === 'cooling_off' ? 'grayscale' : ''}
+                        `}
+                        title={ukko.name}
+                    >
+                        {ukko.rarity === 'Legendary' ? '🧙' : '🧖'}
+                    </button>
+                ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {yardUkkos.map(ukko => (
-                    <UkkoCard 
-                        key={ukko.id} 
-                        ukko={ukko} 
-                        actions={
-                            <button 
-                                className={`w-full mt-3 py-2 font-black uppercase text-[10px] rounded transition-all
-                                    ${isSaunaFull 
-                                        ? 'bg-stone-900 text-stone-700 cursor-not-allowed border border-stone-800' 
-                                        : 'bg-amber-700 hover:bg-amber-600 text-white shadow-[0_3px_0_rgb(120,63,4)] active:translate-y-1 active:shadow-none'
-                                    }`}
-                                disabled={isSaunaFull}
-                                onClick={() => updateUkko(ukko.id, { 
-                                    status: 'in_sauna',
-                                    locationId: selectedSauna?.id
-                                })}
-                            >
-                                {isSaunaFull ? 'Sauna Full' : `Move to ${selectedSauna?.name || 'Sauna'}`}
-                            </button>
-                        }
-                    />
-                ))}
-                
-                {yardUkkos.length === 0 && (
-                    <div className="col-span-full py-12 text-center border-2 border-dashed border-stone-800 rounded-xl bg-stone-900/50">
-                        <p className="text-stone-600 font-black uppercase tracking-widest text-sm">No one is in the yard...</p>
-                        <p className="text-stone-700 text-[10px] uppercase font-bold mt-1">Everyone is either sweating or dead.</p>
+            {/* Floating Profile (if selected) */}
+            {selectedUkko && (
+                <div className="fixed left-20 bottom-20 z-50 w-64 shadow-2xl animate-in slide-in-from-left-4 duration-200">
+                    <div className="relative">
+                        <button 
+                            onClick={() => selectUkko(null)}
+                            className="absolute -top-2 -right-2 w-6 h-6 bg-stone-900 border border-stone-700 rounded-full flex items-center justify-center text-[10px] hover:bg-red-900 z-10"
+                        >
+                            ✕
+                        </button>
+                        <UkkoCard ukko={selectedUkko} />
                     </div>
-                )}
-            </div>
+                </div>
+            )}
         </section>
     );
 }

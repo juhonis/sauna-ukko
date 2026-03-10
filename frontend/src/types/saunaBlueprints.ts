@@ -59,6 +59,8 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         loylyDecay: 1,
         loylyTicksLeft: 0,
         lastWaterThrownAt: 0,
+        gridX: 0,
+        gridY: 0,
         upgrades: {
             benchLevel: 0,
             porchLevel: 0,

@@ -16,6 +16,7 @@ export interface GameState {
 	coolingZones: CoolingZone[];
 	draftBoard: Ukko[];
     selectedSaunaId: string | null;
+    selectedUkkoId: string | null;
 	
 	// Actions - Economy
 	addLoyly: (amount: number) => void;
@@ -23,6 +24,7 @@ export interface GameState {
 
     // Actions - UI
     selectSauna: (id: string | null) => void;
+    selectUkko: (id: string | null) => void;
 
 	// Actions - Ukkos
 	recruitUkko: (ukko: Partial<Ukko>) => void;
@@ -30,6 +32,7 @@ export interface GameState {
 	removeUkko: (id: string) => void;
 
 	// Actions - Saunas
+    moveSauna: (id: string, x: number, y: number) => void;
 	updateSauna: (id: string, updates: Partial<Sauna>) => void;
 	setSaunaHeat: (id: string, heat: number) => void;
 	throwWater: (saunaId: string) => void;
@@ -48,9 +51,8 @@ export const useGameStore = create<GameState>((set, get) => ({
 	loyly: 0,
 	sisu: 0,
 	ukkos: [],
-	// Initialize with our blueprint-based starter sauna
 	saunas: [
-		createSaunaFromBlueprint('STARTER_ELECTRIC', 'initial-sauna')
+		{ ...createSaunaFromBlueprint('STARTER_ELECTRIC', 'initial-sauna'), gridX: 7, gridY: 7 }
 	],
 	coolingZones: [
         {
@@ -64,6 +66,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     ],
 	draftBoard: [],
     selectedSaunaId: 'initial-sauna',
+    selectedUkkoId: null,
 
 	// --- ECONOMY ACTIONS ---
 	addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
@@ -71,6 +74,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 
     // --- UI ACTIONS ---
     selectSauna: (id) => set({ selectedSaunaId: id }),
+    selectUkko: (id) => set({ selectedUkkoId: id }),
 
 	// --- UKKO ACTIONS ---
 	recruitUkko: (newUkko) => set((state) => ({
@@ -105,6 +109,10 @@ export const useGameStore = create<GameState>((set, get) => ({
 	})),
 
 	// --- SAUNA ACTIONS ---
+    moveSauna: (id, x, y) => set((state) => ({
+        saunas: state.saunas.map(s => s.id === id ? { ...s, gridX: x, gridY: y } : s)
+    })),
+
 	updateSauna: (id, updates) => set((state) => ({
 		saunas: state.saunas.map(s => s.id === id ? { ...s, ...updates } : s)
 	})),

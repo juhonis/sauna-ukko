@@ -66,6 +66,10 @@ export interface Sauna {
     loylyTicksLeft: number;
     lastWaterThrownAt: number; 
 
+    // Grid Position
+    gridX: number;
+    gridY: number;
+
     upgrades: SaunaUpgrades;
 }
 
