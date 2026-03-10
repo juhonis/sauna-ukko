@@ -19,6 +19,7 @@ export interface GameState {
     buriedUkkos: Ukko[];
     selectedSaunaId: string | null;
     selectedUkkoId: string | null;
+    buildingBlueprint: string | null;
 	
 	// Actions - Economy
 	addLoyly: (amount: number) => void;
@@ -27,6 +28,7 @@ export interface GameState {
     // Actions - UI
     selectSauna: (id: string | null) => void;
     selectUkko: (id: string | null) => void;
+    setBuildingBlueprint: (key: string | null) => void;
 
 	// Actions - Ukkos
 	recruitUkko: (ukko: Partial<Ukko>) => void;
@@ -34,6 +36,7 @@ export interface GameState {
 	removeUkko: (id: string) => void;
 
 	// Actions - Saunas
+    purchaseSauna: (blueprintKey: string, x: number, y: number) => void;
     moveSauna: (id: string, x: number, y: number) => void;
 	updateSauna: (id: string, updates: Partial<Sauna>) => void;
 	setSaunaHeat: (id: string, heat: number) => void;
@@ -70,6 +73,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     buriedUkkos: [],
     selectedSaunaId: 'initial-sauna',
     selectedUkkoId: null,
+    buildingBlueprint: null,
 
 	// --- ECONOMY ACTIONS ---
 	addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
@@ -78,6 +82,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     // --- UI ACTIONS ---
     selectSauna: (id) => set({ selectedSaunaId: id }),
     selectUkko: (id) => set({ selectedUkkoId: id }),
+    setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
 
 	// --- UKKO ACTIONS ---
 	recruitUkko: (newUkko) => set((state) => ({
@@ -123,6 +128,25 @@ export const useGameStore = create<GameState>((set, get) => ({
 	}),
 
 	// --- SAUNA ACTIONS ---
+    purchaseSauna: (blueprintKey, x, y) => set((state) => {
+        // Check if occupied
+        const isOccupied = state.saunas.some(s => s.gridX === x && s.gridY === y);
+        if (isOccupied) return state;
+
+        const id = uuidv4();
+        const newSauna = { 
+            ...createSaunaFromBlueprint(blueprintKey, id),
+            gridX: x,
+            gridY: y
+        };
+
+        return {
+            saunas: [...state.saunas, newSauna],
+            selectedSaunaId: id,
+            buildingBlueprint: null
+        };
+    }),
+
     moveSauna: (id, x, y) => set((state) => ({
         saunas: state.saunas.map(s => s.id === id ? { ...s, gridX: x, gridY: y } : s)
     })),

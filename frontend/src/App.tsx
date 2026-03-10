@@ -27,7 +27,7 @@ const dropAnimation: DropAnimation = {
 };
 
 function App() {
-	const { tick, saunas, selectedSaunaId, ukkos, updateUkko, buriedUkkos } = useGameStore();
+	const { tick, saunas, selectedSaunaId, ukkos, updateUkko, buriedUkkos, buildingBlueprint, setBuildingBlueprint } = useGameStore();
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -92,9 +92,21 @@ function App() {
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
 			{/* Sidebar: The Construction Zone */}
             <aside className="w-12 border-r border-stone-800 flex flex-col items-center py-4 space-y-6 bg-stone-900/30">
-                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Basic Electric">⚡</div>
-                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Wood Burning">🔥</div>
-                <div className="text-xl grayscale opacity-30 hover:grayscale-0 hover:opacity-100 cursor-pointer transition-all" title="Smoke Sauna">💨</div>
+                <button 
+                    onClick={() => setBuildingBlueprint(buildingBlueprint === 'STARTER_ELECTRIC' ? null : 'STARTER_ELECTRIC')}
+                    className={`text-xl transition-all ${buildingBlueprint === 'STARTER_ELECTRIC' ? 'grayscale-0 opacity-100 scale-110 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]' : 'grayscale opacity-30 hover:opacity-100'}`} 
+                    title="Old Rusty Electric (Starter)"
+                >⚡</button>
+                <button 
+                    onClick={() => setBuildingBlueprint(buildingBlueprint === 'WOOD_BURNING' ? null : 'WOOD_BURNING')}
+                    className={`text-xl transition-all ${buildingBlueprint === 'WOOD_BURNING' ? 'grayscale-0 opacity-100 scale-110 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'grayscale opacity-30 hover:opacity-100'}`} 
+                    title="Classic Wood-Fired"
+                >🔥</button>
+                <button 
+                    onClick={() => setBuildingBlueprint(buildingBlueprint === 'SMOKE_SAUNA' ? null : 'SMOKE_SAUNA')}
+                    className={`text-xl transition-all ${buildingBlueprint === 'SMOKE_SAUNA' ? 'grayscale-0 opacity-100 scale-110 drop-shadow-[0_0_8px_rgba(168,162,158,0.5)]' : 'grayscale opacity-30 hover:opacity-100'}`} 
+                    title="Traditional Savu Smoke"
+                >💨</button>
                 <div className="mt-auto text-[10px] opacity-20">v0.2</div>
             </aside>
 

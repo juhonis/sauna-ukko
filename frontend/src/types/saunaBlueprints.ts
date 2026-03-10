@@ -25,6 +25,30 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         heatingSpeed: 1.0,
         staminaRegen: 5,
         healthRegen: 0.5,
+    },
+    WOOD_BURNING: {
+        name: 'Classic Wood-Fired',
+        type: 'Wood',
+        tier: 1,
+        baseMaxTemp: 80,
+        tempPerLevel: 8,
+        baseBurst: 6,
+        burstPerLevel: 4,
+        heatingSpeed: 0.5,
+        staminaRegen: 3,
+        healthRegen: 0.8,
+    },
+    SMOKE_SAUNA: {
+        name: 'Traditional Savu',
+        type: 'Smoke',
+        tier: 2,
+        baseMaxTemp: 120,
+        tempPerLevel: 10,
+        baseBurst: 12,
+        burstPerLevel: 8,
+        heatingSpeed: 0.2,
+        staminaRegen: 1,
+        healthRegen: 1.2,
     }
 };
 
