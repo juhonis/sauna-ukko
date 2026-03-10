@@ -6,7 +6,7 @@ import { useDroppable } from '@dnd-kit/core';
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
 	const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
 	
-	const ukkosInHeat = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted'));
+	const ukkosInHeat = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
 	const ukkosCooling = ukkos.filter(u => u.locationId === sauna.id && u.status === 'cooling_off');
 
 	const now = Date.now();

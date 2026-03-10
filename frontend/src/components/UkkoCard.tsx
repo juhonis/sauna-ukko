@@ -1,14 +1,18 @@
 import { type Ukko } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
+import { calculateSisuReward } from '../engine/calculations';
 
 interface UkkoCardProps {
     ukko: Ukko;
     actions?: React.ReactNode;
+    hideClaim?: boolean;
+    isBuried?: boolean;
 }
 
-export function UkkoCard({ ukko, actions }: UkkoCardProps) {
+export function UkkoCard({ ukko, actions, hideClaim = false, isBuried = false }: UkkoCardProps) {
+    const { removeUkko } = useGameStore();
     const isFainted = ukko.status === 'fainted';
-    const isDead = ukko.status === 'dead';
+    const isDead = ukko.status === 'dead' || isBuried;
 
     const rarityColors = {
         Common: 'text-stone-400',
@@ -21,6 +25,7 @@ export function UkkoCard({ ukko, actions }: UkkoCardProps) {
         <div className={`relative group p-4 bg-stone-800 border-2 rounded-lg transition-all
             ${isFainted ? 'border-orange-600 shadow-[0_0_15px_rgba(234,88,12,0.3)]' : 'border-stone-700'}
             ${isDead ? 'opacity-60 grayscale' : 'hover:border-stone-500'}
+            ${isBuried ? 'border-stone-900 bg-stone-950/50' : ''}
         `}>
             {/* Header */}
             <div className="flex justify-between items-start mb-3">
@@ -69,13 +74,35 @@ export function UkkoCard({ ukko, actions }: UkkoCardProps) {
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] text-stone-300">
                     <p>Age: {ukko.ageInTicks}s</p>
                     <p>Resist: {(ukko.heatResist * 100).toFixed(0)}%</p>
-                    <p>Status: <span className="uppercase">{ukko.status}</span></p>
+                    <p>Status: <span className="uppercase">{isBuried ? 'buried' : ukko.status}</span></p>
                 </div>
             </div>
 
             {/* Actions */}
             <div className="relative z-20">
-                {actions}
+                {isDead && !isBuried && !hideClaim ? (
+                    <button 
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            removeUkko(ukko.id);
+                        }}
+                        className="w-full mt-2 py-2 bg-red-900 hover:bg-red-700 text-white text-[10px] font-black uppercase rounded transition-all border border-red-800 shadow-[0_2px_0_rgb(127,29,29)] active:translate-y-[2px] active:shadow-none pointer-events-auto flex flex-col items-center gap-1"
+                    >
+                        <span>Claim & Bury ⚰️</span>
+                        {ukko.causeOfDeath && (
+                            <span className="text-amber-400 text-[8px] animate-pulse">
+                                +{calculateSisuReward(ukko, ukko.causeOfDeath)} Sisu Gained
+                            </span>
+                        )}
+                    </button>
+                ) : (
+                    !isDead && actions
+                )}
+                {isBuried && (
+                    <div className="mt-2 text-[10px] font-black uppercase text-stone-600 text-center border border-stone-800 rounded p-1">
+                        Resting in Peace
+                    </div>
+                )}
             </div>
         </div>
     );

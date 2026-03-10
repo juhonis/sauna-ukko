@@ -27,7 +27,7 @@ const dropAnimation: DropAnimation = {
 };
 
 function App() {
-	const { tick, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
+	const { tick, saunas, selectedSaunaId, ukkos, updateUkko, buriedUkkos } = useGameStore();
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -48,6 +48,9 @@ function App() {
         if (!over) return;
 
         const ukkoId = active.id as string;
+        const ukko = ukkos.find(u => u.id === ukkoId);
+        if (!ukko || ukko.status === 'dead') return;
+
         const destination = over.id as string;
 
         // Destination format: "yard" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
@@ -61,6 +64,8 @@ function App() {
     };
 
     const selectedSauna = saunas.find(s => s.id === selectedSaunaId);
+    const livingUkkos = ukkos.filter(u => u.status !== 'dead');
+    const unclaimedDeadUkkos = ukkos.filter(u => u.status === 'dead');
 
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
@@ -98,17 +103,49 @@ function App() {
                         </section>
 
                         {/* (Q3) UKKO ROSTER */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 custom-scrollbar">
                             <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
                                 <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
-                                <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{ukkos.length} Total</span>
+                                <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{livingUkkos.length} Living</span>
                             </div>
-                            <div className="grid grid-cols-2 gap-1 pr-1">
-                                {ukkos.map(ukko => (
-                                    <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8">
-                                        <UkkoCard ukko={ukko} />
+                            
+                            <div className="space-y-4">
+                                {/* Living Ukkos */}
+                                <div className="grid grid-cols-2 gap-1 pr-1">
+                                    {livingUkkos.map(ukko => (
+                                        <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8">
+                                            <UkkoCard ukko={ukko} hideClaim={true} />
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Graveyard (Unclaimed) */}
+                                {unclaimedDeadUkkos.length > 0 && (
+                                    <div className="mt-8">
+                                        <h3 className="text-[10px] font-black text-red-500/50 uppercase tracking-[0.2em] mb-2 px-2 border-l-2 border-red-900/50">Unclaimed Dead</h3>
+                                        <div className="grid grid-cols-2 gap-1 pr-1">
+                                            {unclaimedDeadUkkos.map(ukko => (
+                                                <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8 opacity-80">
+                                                    <UkkoCard ukko={ukko} hideClaim={true} />
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
-                                ))}
+                                )}
+
+                                {/* Buried (History) */}
+                                {buriedUkkos.length > 0 && (
+                                    <div className="mt-8">
+                                        <h3 className="text-[10px] font-black text-stone-500 uppercase tracking-[0.2em] mb-2 px-2 border-l-2 border-stone-800">Honored Dead (Bury)</h3>
+                                        <div className="grid grid-cols-2 gap-1 pr-1">
+                                            {buriedUkkos.map(ukko => (
+                                                <div key={ukko.id} className="scale-75 origin-top-left -mb-16 -mr-8 grayscale opacity-50">
+                                                    <UkkoCard ukko={ukko} isBuried={true} />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </section>
 

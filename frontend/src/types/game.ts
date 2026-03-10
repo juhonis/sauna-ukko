@@ -23,6 +23,7 @@ export interface Ukko {
 
     // State
     status: UkkoStatus;
+    causeOfDeath?: 'heat' | 'age' | null;
     locationId: string | null;
     totalLoylyGenerated: number;
 

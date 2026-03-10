@@ -93,7 +93,7 @@ export const runGameTick = (state: GameState) => {
 
         if (causeOfDeath) {
             u.status = 'dead';
-            sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
+            u.causeOfDeath = causeOfDeath;
         }
 
         return u;
@@ -101,7 +101,7 @@ export const runGameTick = (state: GameState) => {
 
     return {
         loyly: state.loyly + extraLoyly,
-        sisu: state.sisu + sisuGainedThisTick,
+        sisu: state.sisu,
         saunas: updatedSaunas,
         ukkos: updatedUkkos
     };

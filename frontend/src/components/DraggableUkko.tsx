@@ -10,8 +10,10 @@ interface DraggableUkkoProps {
 }
 
 export function DraggableUkko({ ukko, actions, size = 'full', onClick }: DraggableUkkoProps) {
+    const isDead = ukko.status === 'dead';
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id: ukko.id,
+        disabled: isDead,
     });
 
     const style = transform ? {

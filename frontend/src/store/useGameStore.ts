@@ -4,6 +4,7 @@ import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 import { createSaunaFromBlueprint } from '../types/saunaBlueprints';
+import { calculateSisuReward } from '../engine/calculations';
 
 export interface GameState {
 	// Currencies
@@ -15,6 +16,7 @@ export interface GameState {
 	saunas: Sauna[];
 	coolingZones: CoolingZone[];
 	draftBoard: Ukko[];
+    buriedUkkos: Ukko[];
     selectedSaunaId: string | null;
     selectedUkkoId: string | null;
 	
@@ -65,6 +67,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         }
     ],
 	draftBoard: [],
+    buriedUkkos: [],
     selectedSaunaId: 'initial-sauna',
     selectedUkkoId: null,
 
@@ -104,9 +107,20 @@ export const useGameStore = create<GameState>((set, get) => ({
 		ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)
 	})),
 
-	removeUkko: (id: string) => set((state) => ({
-		ukkos: state.ukkos.filter(u => u.id !== id)
-	})),
+	removeUkko: (id: string) => set((state) => {
+        const ukko = state.ukkos.find(u => u.id === id);
+        if (ukko && ukko.status === 'dead' && ukko.causeOfDeath) {
+            const sisuGain = calculateSisuReward(ukko, ukko.causeOfDeath);
+            return {
+                sisu: state.sisu + sisuGain,
+                ukkos: state.ukkos.filter(u => u.id !== id),
+                buriedUkkos: [...state.buriedUkkos, { ...ukko, status: 'dead' }]
+            };
+        }
+		return {
+            ukkos: state.ukkos.filter(u => u.id !== id)
+        };
+	}),
 
 	// --- SAUNA ACTIONS ---
     moveSauna: (id, x, y) => set((state) => ({
