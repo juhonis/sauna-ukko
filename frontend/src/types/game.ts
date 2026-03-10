@@ -31,22 +31,42 @@ export interface Ukko {
     autoDrink: boolean;
 }
 
+export interface SaunaUpgrades {
+    benchLevel: number;      // +1 Worker Slot
+    porchLevel: number;      // +1 Cooling Slot
+    insulationLevel: number; // -10% damage per level
+    stoneQuality: number;    // +1 Loyly Decay per level
+    hasAutoBucket: boolean;  // Toggleable
+    autoBucketOn: boolean;   // The actual toggle state
+}
+
 export interface Sauna {
     id: string;
     name: string;
     type: 'Electric' | 'Wood' | 'Smoke' | 'Barrel';
+    tier: number;
     level: number;
-    slots: number;
+    lifetimeLoyly: number;   // The XP field
 
+    // Dynamic Stats
+    slots: number;
     coolingSlots: number;
     staminaRegen: number;
     healthRegen: number;   
 
-    currentHeat: number; // The manual setting (30-200)
-    insulation: number;
-    loylyMultiplier: number;
-    loylyTicksLeft: number;    // How many +1 ticks are remaining
-    lastWaterThrownAt: number; // Timestamp for cooldown
+    // Temperature Logic
+    targetTemp: number;      // Where the slider is set
+    currentTemp: number;     // The actual heat (moves via heatingSpeed)
+    heatingSpeed: number;    // Degrees per second
+    
+    // Loyly Logic
+    baseLoylyBurst: number;  // The +3 value
+    loylyDecay: number;      // The +1 value
+    
+    loylyTicksLeft: number;
+    lastWaterThrownAt: number; 
+
+    upgrades: SaunaUpgrades;
 }
 
 export interface CoolingZone {

@@ -1,0 +1,108 @@
+import { type GameState } from '../store/useGameStore';
+import { calculateSisuReward } from './calculations';
+import { calculateSaunaLevel, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
+
+export const runGameTick = (state: GameState) => {
+    let extraLoyly = 0;
+    let sisuGainedThisTick = 0;
+    const now = Date.now();
+
+    // 1. UPDATE SAUNAS (Heat, Auto-bucket, Steam)
+    const updatedSaunas = state.saunas.map(sauna => {
+        let s = { ...sauna };
+
+        // A. Heat Transition
+        if (s.currentTemp !== s.targetTemp) {
+            const diff = s.targetTemp - s.currentTemp;
+            const move = Math.min(Math.abs(diff), s.heatingSpeed);
+            s.currentTemp += (diff > 0 ? move : -move);
+        }
+
+        // B. Steam Ticks (Logic moved from the main loop)
+        const activeUkkosInSauna = state.ukkos.filter(u => 
+            u.locationId === s.id && u.status === 'in_sauna'
+        );
+
+        if (s.loylyTicksLeft > 0) {
+            const heatMultiplier = s.currentTemp / 50;
+            const tickLoyly = (s.loylyDecay * heatMultiplier * activeUkkosInSauna.length);
+            extraLoyly += tickLoyly;
+            s.lifetimeLoyly += tickLoyly;
+            s.loylyTicksLeft -= 1;
+        }
+
+        // C. Auto-Bucket Logic
+        if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
+            const isReady = (now - s.lastWaterThrownAt) >= 5000;
+            if (isReady && activeUkkosInSauna.length > 0) {
+                // We'll handle the "Burst" here for simplicity during tick
+                const heatMultiplier = s.currentTemp / 50;
+                const burst = s.baseLoylyBurst * heatMultiplier * activeUkkosInSauna.length;
+                extraLoyly += burst;
+                s.lifetimeLoyly += burst;
+                s.lastWaterThrownAt = now;
+                s.loylyTicksLeft = 3;
+            }
+        }
+
+        // D. XP & Leveling
+        const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
+        if (newLevel !== s.level) {
+            s.level = newLevel;
+            // Scale stats based on blueprints (assuming Starter for now)
+            const bp = SAUNA_BLUEPRINTS.STARTER_ELECTRIC;
+            s.baseLoylyBurst = bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
+        }
+
+        return s;
+    });
+
+    // 2. UPDATE UKKOS (Health, Stamina, Aging)
+    const updatedUkkos = state.ukkos.map(ukko => {
+        if (ukko.status === 'dead') return ukko;
+        let u = { ...ukko };
+
+        const sauna = updatedSaunas.find(s => s.id === u.locationId);
+        const agingFactor = u.ageInTicks / u.lifeExpectancy;
+
+        // A. Logic if associated with a Sauna (Heat or Cooling)
+        if (sauna) {
+            if (u.status === 'cooling_off') {
+                u.currentStamina = Math.min(u.maxStamina, u.currentStamina + sauna.staminaRegen);
+                u.currentHealth = Math.min(u.maxHealth, u.currentHealth + sauna.healthRegen);
+            } else {
+                u.currentStamina = Math.max(0, u.currentStamina - 1);
+                if (sauna.currentTemp > 70) {
+                    let damage = (sauna.currentTemp * 0.02) * (1 - u.heatResist);
+                    if (u.status === 'fainted') damage *= 2;
+                    if (agingFactor > 1.0) damage *= 2;
+                    u.currentHealth -= damage;
+                }
+            }
+        }
+
+        // B. Aging
+        u.ageInTicks += 1;
+
+        // C. Fainting & Death
+        if (u.currentStamina <= 0 && u.status === 'in_sauna') u.status = 'fainted';
+        
+        let causeOfDeath: 'heat' | 'age' | null = null;
+        if (u.currentHealth <= 0) causeOfDeath = 'heat';
+        else if (agingFactor > 1.15) causeOfDeath = 'age';
+
+        if (causeOfDeath) {
+            u.status = 'dead';
+            sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
+        }
+
+        return u;
+    });
+
+    return {
+        loyly: state.loyly + extraLoyly,
+        sisu: state.sisu + sisuGainedThisTick,
+        saunas: updatedSaunas,
+        ukkos: updatedUkkos
+    };
+};
