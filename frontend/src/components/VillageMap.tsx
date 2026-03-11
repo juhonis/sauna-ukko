@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
@@ -5,16 +6,40 @@ import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 export function VillageMap() {
     const { saunas, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
 
+    // Track where the mouse is
+    const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
+
     // 15x15 grid
     const gridSize = 15;
     const cellSize = 24; // This matches w-6 (24px)
     const gap = 2;      // This matches gap-0.5 (2px)
 
-    const handleCellClick = (x: number, y: number) => {
-        if (buildingBlueprint) {
-            purchaseSauna(buildingBlueprint, x, y);
+    // --- GHOST VALIDATION LOGIC ---
+    const getGhostStatus = () => {
+        if (!buildingBlueprint || !hoverPos) return { isValid: false, bp: null };
+        
+        const bp = SAUNA_BLUEPRINTS[buildingBlueprint];
+        const { x, y } = hoverPos;
+
+        // 1. Check Bounds
+        if (x + bp.width > gridSize || y + bp.height > gridSize) {
+            return { isValid: false, bp };
         }
+
+        // 2. Check Collisions with existing saunas
+        const isBlocked = saunas.some(s => {
+            return (
+                x < s.gridX + s.width &&
+                x + bp.width > s.gridX &&
+                y < s.gridY + s.height &&
+                y + bp.height > s.gridY
+            );
+        });
+
+        return { isValid: !isBlocked, bp };
     };
+
+    const { isValid, bp } = getGhostStatus();
 
     return (
         <div className="flex h-full gap-2">
@@ -29,21 +54,47 @@ export function VillageMap() {
                         width: 'fit-content'
                     }}
                 >
+                    {/* 1. Background Grid & Hover Tracking */}
                     {Array.from({ length: gridSize * gridSize }).map((_, i) => {
                         const x = i % gridSize;
                         const y = Math.floor(i / gridSize);
-                        
                         return (
                             <div 
                                 key={`bg-${i}`}
-                                className={`w-6 h-6 rounded-sm border border-stone-800/20 transition-all
-                                    ${buildingBlueprint ? 'hover:bg-amber-500/10 cursor-crosshair' : ''}
-                                `}
-                                onClick={() => handleCellClick(x, y)}
+                                className="w-6 h-6 rounded-sm border border-stone-800/10 transition-all"
+                                onMouseEnter={() => setHoverPos({ x, y })}
+                                onClick={() => buildingBlueprint && purchaseSauna(buildingBlueprint, x, y)}
                             />
                         );
                     })}
 
+                    {/* 2. THE BUILDING GHOST */}
+                    {buildingBlueprint && hoverPos && bp && (
+                        <div 
+                            className={`absolute pointer-events-none z-20 border-2 transition-all duration-75 flex items-center justify-center
+                                ${isValid 
+                                    ? 'border-emerald-500 bg-emerald-500/20' 
+                                    : 'border-red-500 bg-red-500/40'
+                                }
+                            `}
+                            style={{
+                                width: `${(bp.width * cellSize) + ((bp.width - 1) * gap)}px`,
+                                height: `${(bp.height * cellSize) + ((bp.height - 1) * gap)}px`,
+                                left: `${hoverPos.x * (cellSize + gap)}px`,
+                                top: `${hoverPos.y * (cellSize + gap)}px`,
+                            }}
+                        >
+                            <span className="text-lg opacity-50">
+                                {bp.type === 'Electric' ? '⚡' : bp.type === 'Wood' ? '🔥' : '💨'}
+                            </span>
+                            {!isValid && (
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <span className="text-white text-xs font-black drop-shadow-md">BLOCKED</span>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                    
                     {/* 2. The Sauna Overlay Layer */}
                     {saunas.map((sauna) => {
                         // Calculate dimensions based on width/height in cells
