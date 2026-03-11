@@ -24,6 +24,10 @@ export interface SaunaBlueprint {
     // Recovery
     staminaRegen: number;
     healthRegen: number;
+
+    // Size
+    width: number;
+    height: number;
 }
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
@@ -45,6 +49,9 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         heatingSpeed: 1.0,
         staminaRegen: 5,
         healthRegen: 0.5,
+
+        width: 2,
+        height: 1,
     },
     WOOD_BURNING: {
         name: 'Classic Wood-Fired',
@@ -65,6 +72,9 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         heatingSpeed: 5.0,
         staminaRegen: 3,
         healthRegen: 0.8,
+
+        width: 2,
+        height: 2,
     },
     SMOKE_SAUNA: {
         name: 'Traditional Savu',
@@ -85,6 +95,9 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         heatingSpeed: 0.2,      // Very slow to heat!
         staminaRegen: 1,        // Relaxing but low stamina recovery
         healthRegen: 1.5,       // High health/spiritual recovery
+
+        width: 3,
+        height: 2,
     }
 };
 
@@ -103,9 +116,13 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
 
     return {
         id,
+        blueprintKey,
         name: bp.name,
         type: bp.type,
         tier: bp.tier,
+        width: bp.width,
+        height: bp.height,
+
         level: 1,
         lifetimeLoyly: 0,
         // Using Blueprint values here:

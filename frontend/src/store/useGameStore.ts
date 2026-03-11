@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
-import { createSaunaFromBlueprint } from '../types/saunaBlueprints';
+import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 import { calculateSisuReward } from '../engine/calculations';
 
 export interface GameState {
@@ -129,9 +129,33 @@ export const useGameStore = create<GameState>((set, get) => ({
 
 	// --- SAUNA ACTIONS ---
     purchaseSauna: (blueprintKey, x, y) => set((state) => {
-        // Check if occupied
-        const isOccupied = state.saunas.some(s => s.gridX === x && s.gridY === y);
-        if (isOccupied) return state;
+		const bp = SAUNA_BLUEPRINTS[blueprintKey];
+		if (!bp) return state;
+
+		// Boundary check: inside the 15x15 grid
+		if (x + bp.width > 15 || y + bp.height > 15) {
+			console.error("Out of bounds!");
+			return state;
+		}
+
+		//Collision check
+		const isAreaBlocked = state.saunas.some(existing => {
+			// Does existing sauna's rectangle overlap with the new sauna's rectangle?
+			return (
+				x < existing.gridX + existing.width &&
+				x + bp.width > existing.gridX &&
+				y < existing.gridY + existing.height &&
+				y + bp.height > existing.gridY
+			);
+		});
+
+        if (isAreaBlocked) {
+			console.error("Area is blocked by another sauna!");
+			return state;
+		}
+
+		//cost later
+		//if (state.loyly < bp.cost) return state;
 
         const id = uuidv4();
         const newSauna = { 
@@ -141,6 +165,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         };
 
         return {
+			//loyly: state.loyly - bp.cost,
             saunas: [...state.saunas, newSauna],
             selectedSaunaId: id,
             buildingBlueprint: null

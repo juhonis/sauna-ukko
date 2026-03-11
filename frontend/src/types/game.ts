@@ -76,6 +76,9 @@ export interface Sauna {
     // Grid Position
     gridX: number;
     gridY: number;
+    width: number;
+    height: number;
+    blueprintKey: string;
 
     maxTemp: number;
 
