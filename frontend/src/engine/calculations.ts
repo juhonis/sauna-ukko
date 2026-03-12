@@ -8,17 +8,20 @@ export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): n
         Legendary: 20,
     };
 
-    const deathBonus = causeOfDeath === 'heat' ? 1.5 : 1.0;
-    const rarityMult = rarityMultipliers[ukko.rarity] || 1;
+    // 1. Age Multiplier
+    const ageFactor = ukko.ageInTicks / (ukko.lifeExpectancy * 12);
+    let ageMult = 0.5;
+    if (ageFactor >= 1.0) ageMult = 2.0;
+    else if (ageFactor >= 0.8) ageMult = 1.5;
+    else if (ageFactor >= 0.5) ageMult = 1.0;
 
-    // Strict GDD Formula: Floor the base units of 100 first
+    // 2. Heat Multiplier
+    const heatMult = causeOfDeath === 'heat' ? 1.5 : 1.0;
+
     const baseSisu = Math.floor(ukko.totalLoylyGenerated / 100);
-    const calculatedReward = Math.floor(baseSisu * rarityMult * deathBonus);
-    
-    // Minimum 1 Sisu rule
-    const finalReward = Math.max(1, calculatedReward);
-    
-    console.log(`[Sisu Calc] ${ukko.name}: Löyly=${ukko.totalLoylyGenerated.toFixed(1)}, BaseSisu=${baseSisu}, Multiplier=${rarityMult}, Bonus=${deathBonus}, Calculated=${calculatedReward}, Final=${finalReward}`);
+    const finalSisu = Math.floor(
+        baseSisu * rarityMultipliers[ukko.rarity] * ageMult * heatMult
+    );
 
-    return finalReward;
+    return Math.max(1, finalSisu);
 };

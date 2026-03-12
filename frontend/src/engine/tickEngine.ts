@@ -23,6 +23,18 @@ export const runGameTick = (state: GameState) => {
             u.locationId === s.id && u.status === 'in_sauna'
         );
 
+        // Calculate multipliers
+        // --- SOCIAL SYNERGY ---
+        let socialMult = 1.0;
+        if (activeUkkosInSauna.length > 0) {
+            const avgSocial = activeUkkosInSauna.reduce((acc, u) => acc + u.social, 0) / activeUkkosInSauna.length;
+            if (avgSocial > 7) socialMult = 1.2;
+            else if (avgSocial < 3) socialMult = 0.8;
+        }
+        const totalUkkoPower = activeUkkosInSauna.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
+        const heatMult = s.currentTemp / 50;
+        const combinedMult = heatMult * socialMult;
+
         // --- 3. AUTO-LÖYLY ---
         if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
             const cooldownMs = 5000;
@@ -30,20 +42,24 @@ export const runGameTick = (state: GameState) => {
             
             // Only fire if ready AND there are Ukkos to enjoy it
             if (isReady && activeUkkosInSauna.length > 0) {
-                const heatMultiplier = s.currentTemp / 50;
-                const burst = s.baseLoylyBurst * heatMultiplier * activeUkkosInSauna.length;
+                const burst = s.baseLoylyBurst * combinedMult * totalUkkoPower;
                 
                 extraLoyly += burst;
                 s.lifetimeLoyly += burst;
                 s.lastWaterThrownAt = now;
                 s.loylyTicksLeft = 3; // Start the +1, +1, +1 sequence
+
+                // Distribute burst to individual Ukkos for Sisu tracking
+                activeUkkosInSauna.forEach(u => {
+                    const individualBurst = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
+                    // We'll update the Ukko objects later in the map
+                });
             }
         }
 
         // --- 4. STEAM TICKS (Continuous generation) ---
         if (s.loylyTicksLeft > 0) {
-            const heatMultiplier = s.currentTemp / 50;
-            const tickLoyly = (s.loylyDecay * heatMultiplier * activeUkkosInSauna.length);
+            const tickLoyly = (s.loylyDecay * combinedMult * totalUkkoPower);
             extraLoyly += tickLoyly;
             s.lifetimeLoyly += tickLoyly;
             s.loylyTicksLeft -= 1;
@@ -67,6 +83,8 @@ export const runGameTick = (state: GameState) => {
         if (ukko.status === 'dead') return ukko;
         let u = { ...ukko };
 
+        
+
         const sauna = updatedSaunas.find(s => s.id === u.locationId);
         const agingFactor = u.ageInTicks / u.lifeExpectancy;
 
@@ -86,27 +104,43 @@ export const runGameTick = (state: GameState) => {
             }
         }
 
+        // --- WISDOM & DRUNK DECAY ---
+        u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
+        u.drunkenness = Math.max(0, u.drunkenness - 1);
+
         // B. Aging
         u.ageInTicks += 1;
+        const ageFactor = u.ageInTicks / (u.lifeExpectancy * 12);
 
         // C. Fainting & Death
         if (u.currentStamina <= 0 && u.status === 'in_sauna') u.status = 'fainted';
         
         let causeOfDeath: 'heat' | 'age' | null = null;
-        if (u.currentHealth <= 0) causeOfDeath = 'heat';
-        else if (agingFactor > 1.15) causeOfDeath = 'age';
+
+        // Check Health First
+        if (u.currentHealth <= 0) {
+            causeOfDeath = 'heat';
+        } else {
+            // Check Natural Death probability
+            const randomDeathChance = ageFactor > 0.8 ? (ageFactor - 0.8) * 0.005 : 0;
+            if (ageFactor >= 1.1 || Math.random() < randomDeathChance) {
+                causeOfDeath = 'age';
+            }
+        }
 
         if (causeOfDeath) {
             u.status = 'dead';
             u.causeOfDeath = causeOfDeath;
+            sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
         }
 
         return u;
     });
 
     return {
+        ...state,
         loyly: state.loyly + extraLoyly,
-        sisu: state.sisu,
+        sisu: state.sisu + sisuGainedThisTick,
         saunas: updatedSaunas,
         ukkos: updatedUkkos
     };

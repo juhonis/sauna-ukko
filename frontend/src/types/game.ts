@@ -6,20 +6,26 @@ export interface Ukko {
     id: string;
     name: string;
     rarity: Rarity;
-    archetype?: string;
+    archetype: string;
     traits: UkkoTrait[];
     
     // Health & Life
-    lifeExpectancy: number; // Ticks until "natural" death
+    lifeExpectancy: number; // years
     maxHealth: number;      
     currentHealth: number;  
-    ageInTicks: number;     
+    ageInTicks: number;     // 1 tick = 1 month
     
     // Stats
-    heatResist: number;     // 0.0 to 1.0
+    heatResist: number;     
     maxStamina: number;
     currentStamina: number;
     alcoholTolerance: number; 
+    drunkenness: number;  // 0-100
+
+    // Social & Wisdom
+    social: number;     // 1 - 10
+    baseWisdom: number; // 0 - 10
+    wisdom: number;     // Current total (base + age bonus)
 
     // State
     status: UkkoStatus;

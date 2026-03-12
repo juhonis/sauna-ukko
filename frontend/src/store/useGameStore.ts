@@ -31,7 +31,7 @@ export interface GameState {
     setBuildingBlueprint: (key: string | null) => void;
 
 	// Actions - Ukkos
-	recruitUkko: (ukko: Partial<Ukko>) => void;
+	//recruitUkko: (ukko: Partial<Ukko>) => void;
 	updateUkko: (id: string, updates: Partial<Ukko>) => void;
 	removeUkko: (id: string) => void;
 
@@ -85,7 +85,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
 
 	// --- UKKO ACTIONS ---
-	recruitUkko: (newUkko) => set((state) => ({
+	/*recruitUkko: (newUkko) => set((state) => ({
 		ukkos: [...state.ukkos, {
 			id: uuidv4(),
 			name: 'New Ukko',
@@ -106,7 +106,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 			autoDrink: false,
 			...newUkko
 		}]
-	})),
+	})),*/
 
 	updateUkko: (id, updates) => set((state) => ({
 		ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)
@@ -198,9 +198,16 @@ export const useGameStore = create<GameState>((set, get) => ({
 		const activeUkkos = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna');
 		if (activeUkkos.length === 0) return state;
 
-		// Formula: BaseBurst * (CurrentHeat / 50) * UkkoCount
-		const heatMultiplier = s.currentTemp / 50;
-		const burstAmount = s.baseLoylyBurst * heatMultiplier * activeUkkos.length;
+		// Multiplier logic
+		let socialMult = 1.0;
+		const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
+		if (avgSocial > 7) socialMult = 1.2;
+		else if (avgSocial < 3) socialMult = 0.8;
+
+		const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
+    	const combinedMult = (s.currentTemp / 50) * socialMult;
+
+		const burstAmount = s.baseLoylyBurst * combinedMult * totalPower;
 
 		return {
 			loyly: state.loyly + burstAmount,
@@ -209,7 +216,14 @@ export const useGameStore = create<GameState>((set, get) => ({
 				lastWaterThrownAt: now,
 				loylyTicksLeft: 3,
 				lifetimeLoyly: sauna.lifetimeLoyly + burstAmount
-			} : sauna)
+			} : sauna),
+			ukkos: state.ukkos.map(u => {
+            if (u.locationId === saunaId && u.status === 'in_sauna') {
+                const myShare = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
+                return { ...u, totalLoylyGenerated: u.totalLoylyGenerated + myShare };
+            }
+				return u;
+			})
 		};
 	}),
 
