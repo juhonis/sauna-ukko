@@ -5,8 +5,9 @@ export function Sidebar() {
     const { loyly, buildingBlueprint, setBuildingBlueprint } = useGameStore();
 
     return (
-        <aside className="w-14 border-r border-stone-800 flex flex-col items-center py-4 space-y-4 bg-stone-900/30">
-            {Object.entries(SAUNA_BLUEPRINTS).map(([key, bp]) => {
+        <aside className="h-full w-14 border-r border-stone-800 flex flex-col items-center justify-center py-4 space-y-4 bg-stone-900/30">
+            <div className="flex flex-col items-center justify-center flex-1 space-y-4">
+                {Object.entries(SAUNA_BLUEPRINTS).map(([key, bp]) => {
                 const canAfford = loyly >= bp.cost;
                 const isActive = buildingBlueprint === key;
 
@@ -42,8 +43,10 @@ export function Sidebar() {
                     </div>
                 );
             })}
+            </div>
             
-            <div className="mt-auto text-[8px] font-black text-stone-700 tracking-tighter">v0.3</div>
+            
+            <div className="text-[8px] font-black text-stone-700 tracking-tighter">v0.3</div>
         </aside>
     );
 }
