@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { UkkoCard } from './UkkoCard';
-import { type Ukko, type UkkoStatus } from '../types/game';
 import { calculateSisuReward } from '../engine/calculations';
 
 export function UkkoRoster() {
@@ -27,15 +25,44 @@ export function UkkoRoster() {
             <div className="flex-1 bg-stone-950/40 rounded border border-stone-800/50 flex flex-col min-w-0 overflow-y-auto custom-scrollbar p-3">
                 {selectedUkko ? (
                     <div className="space-y-4">
-                        {/* Header & Avatar Placeholder */}
-                        <div className="flex flex-col items-center gap-2 py-4 bg-stone-900/30 rounded-lg border border-stone-800">
-                            <div className="w-24 h-24 bg-stone-800 rounded-full flex items-center justify-center text-5xl border-2 border-stone-700 shadow-inner">
-                                {selectedUkko.status === 'dead' ? '💀' : selectedUkko.status === 'fainted' ? '😵' : '🧖'}
+                        {/* Avatar & Side Attributes Layout */}
+                        <div className="flex items-center gap-3 p-3 bg-stone-900/30 rounded-lg border border-stone-800">
+                            {/* Left Side: Attributes 1 & 2 */}
+                            <div className="flex-1 space-y-2">
+                                <div className="flex flex-col">
+                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Heat Res</span>
+                                    <span className="text-[10px] font-bold text-amber-200">{(selectedUkko.heatResist * 100).toFixed(0)}%</span>
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Alcohol</span>
+                                    <span className="text-[10px] font-bold text-blue-200">{selectedUkko.alcoholTolerance}</span>
+                                </div>
                             </div>
-                            <div className="text-center">
-                                <h3 className="text-xl font-black text-amber-50 uppercase tracking-tighter leading-none">{selectedUkko.name}</h3>
-                                <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
+
+                            {/* Center: Avatar */}
+                            <div className="flex flex-col items-center">
+                                <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center text-3xl border-2 border-stone-700 shadow-inner mb-1">
+                                    {selectedUkko.status === 'dead' ? '💀' : selectedUkko.status === 'fainted' ? '😵' : '🧖'}
+                                </div>
                             </div>
+
+                            {/* Right Side: Attributes 3 & 4 */}
+                            <div className="flex-1 space-y-2 text-right">
+                                <div className="flex flex-col">
+                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Social</span>
+                                    <span className="text-[10px] font-bold text-purple-200">{selectedUkko.social}/10</span>
+                                </div>
+                                <div className="flex flex-col">
+                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Wisdom</span>
+                                    <span className="text-[10px] font-bold text-indigo-200">{selectedUkko.wisdom}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Name & Archetype (Centered) */}
+                        <div className="text-center -mt-2">
+                            <h3 className="text-lg font-black text-amber-50 uppercase tracking-tighter leading-none">{selectedUkko.name}</h3>
+                            <p className="text-[9px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
                         </div>
 
                         {/* Status Bar */}
@@ -46,56 +73,33 @@ export function UkkoRoster() {
                             </span>
                         </div>
 
-                        {/* Core Stats */}
-                        <div className="space-y-2">
-                            <h4 className="text-[9px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">Vitals</h4>
-                            
+                        {/* Vitals Section */}
+                        <div className="grid grid-cols-2 gap-3 px-1">
                             {/* HP */}
                             <div className="space-y-1">
-                                <div className="flex justify-between text-[9px] font-bold uppercase px-1">
-                                    <span className="text-red-400">Health</span>
-                                    <span>{Math.floor(selectedUkko.currentHealth)} / {Math.floor(selectedUkko.maxHealth)}</span>
+                                <div className="flex justify-between text-[8px] font-black uppercase text-red-500/70">
+                                    <span>Health</span>
+                                    <span>{Math.floor(selectedUkko.currentHealth)}</span>
                                 </div>
-                                <div className="h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+                                <div className="h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800/50">
                                     <div 
                                         className="h-full bg-gradient-to-r from-red-900 to-red-600 transition-all duration-500"
                                         style={{ width: `${(selectedUkko.currentHealth / selectedUkko.maxHealth) * 100}%` }}
                                     />
                                 </div>
                             </div>
-
                             {/* Stamina */}
                             <div className="space-y-1">
-                                <div className="flex justify-between text-[9px] font-bold uppercase px-1">
-                                    <span className="text-emerald-400">Stamina</span>
-                                    <span>{Math.floor(selectedUkko.currentStamina)} / {Math.floor(selectedUkko.maxStamina)}</span>
+                                <div className="flex justify-between text-[8px] font-black uppercase text-emerald-500/70">
+                                    <span>Stamina</span>
+                                    <span>{Math.floor(selectedUkko.currentStamina)}</span>
                                 </div>
-                                <div className="h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+                                <div className="h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800/50">
                                     <div 
                                         className="h-full bg-gradient-to-r from-emerald-900 to-emerald-600 transition-all duration-500"
                                         style={{ width: `${(selectedUkko.currentStamina / selectedUkko.maxStamina) * 100}%` }}
                                     />
                                 </div>
-                            </div>
-                        </div>
-
-                        {/* Attribute Grid */}
-                        <div className="grid grid-cols-2 gap-2">
-                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
-                                <span className="text-[8px] font-black text-stone-600 uppercase">Heat Resist</span>
-                                <span className="text-xs font-bold text-amber-200">{(selectedUkko.heatResist * 100).toFixed(0)}%</span>
-                            </div>
-                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
-                                <span className="text-[8px] font-black text-stone-600 uppercase">Alcohol Tol</span>
-                                <span className="text-xs font-bold text-blue-200">{selectedUkko.alcoholTolerance}</span>
-                            </div>
-                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
-                                <span className="text-[8px] font-black text-stone-600 uppercase">Social</span>
-                                <span className="text-xs font-bold text-purple-200">{selectedUkko.social}/10</span>
-                            </div>
-                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
-                                <span className="text-[8px] font-black text-stone-600 uppercase">Wisdom</span>
-                                <span className="text-xs font-bold text-indigo-200">{selectedUkko.wisdom}</span>
                             </div>
                         </div>
 
@@ -157,7 +161,7 @@ export function UkkoRoster() {
             </div>
 
             {/* Right Panel: List & Tabs */}
-            <div className="w-[180px] flex flex-col min-w-0 bg-stone-900/30 rounded border border-stone-800/50">
+            <div className="flex-1 flex flex-col min-w-0 bg-stone-900/30 rounded border border-stone-800/50">
                 {/* Tabs */}
                 <div className="grid grid-cols-3 border-b border-stone-800">
                     {tabs.map(tab => (

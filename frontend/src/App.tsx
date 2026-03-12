@@ -118,7 +118,7 @@ function App() {
                         </section>
 
                         {/* (Q3) UKKO ROSTER */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden min-h-0">
+                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden min-h-0 flex flex-col">
                             <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
                                 <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
                             </div>
