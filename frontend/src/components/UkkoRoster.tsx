@@ -1,0 +1,223 @@
+import { useState } from 'react';
+import { useGameStore } from '../store/useGameStore';
+import { UkkoCard } from './UkkoCard';
+import { type Ukko, type UkkoStatus } from '../types/game';
+import { calculateSisuReward } from '../engine/calculations';
+
+export function UkkoRoster() {
+    const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko } = useGameStore();
+    const [activeTab, setActiveTab] = useState<'living' | 'dead' | 'buried'>('living');
+
+    const livingUkkos = ukkos.filter(u => u.status !== 'dead');
+    const unclaimedDeadUkkos = ukkos.filter(u => u.status === 'dead');
+
+    const selectedUkko = [...ukkos, ...buriedUkkos].find(u => u.id === selectedUkkoId) || null;
+
+    const tabs = [
+        { id: 'living', label: 'Living', count: livingUkkos.length, color: 'text-emerald-500' },
+        { id: 'dead', label: 'Graveyard', count: unclaimedDeadUkkos.length, color: 'text-red-500' },
+        { id: 'buried', label: 'History', count: buriedUkkos.length, color: 'text-stone-500' },
+    ] as const;
+
+    const currentList = activeTab === 'living' ? livingUkkos : activeTab === 'dead' ? unclaimedDeadUkkos : buriedUkkos;
+
+    return (
+        <div className="flex h-full gap-2 overflow-hidden">
+            {/* Left Panel: Selected Ukko Details */}
+            <div className="flex-1 bg-stone-950/40 rounded border border-stone-800/50 flex flex-col min-w-0 overflow-y-auto custom-scrollbar p-3">
+                {selectedUkko ? (
+                    <div className="space-y-4">
+                        {/* Header & Avatar Placeholder */}
+                        <div className="flex flex-col items-center gap-2 py-4 bg-stone-900/30 rounded-lg border border-stone-800">
+                            <div className="w-24 h-24 bg-stone-800 rounded-full flex items-center justify-center text-5xl border-2 border-stone-700 shadow-inner">
+                                {selectedUkko.status === 'dead' ? '💀' : selectedUkko.status === 'fainted' ? '😵' : '🧖'}
+                            </div>
+                            <div className="text-center">
+                                <h3 className="text-xl font-black text-amber-50 uppercase tracking-tighter leading-none">{selectedUkko.name}</h3>
+                                <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
+                            </div>
+                        </div>
+
+                        {/* Status Bar */}
+                        <div className="flex justify-between items-center px-2 py-1 bg-stone-900 rounded border border-stone-800">
+                            <span className="text-[9px] font-black uppercase text-stone-500">Status</span>
+                            <span className={`text-[10px] font-black uppercase ${selectedUkko.status === 'dead' ? 'text-red-500' : 'text-emerald-500'}`}>
+                                {selectedUkko.status.replace('_', ' ')}
+                            </span>
+                        </div>
+
+                        {/* Core Stats */}
+                        <div className="space-y-2">
+                            <h4 className="text-[9px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">Vitals</h4>
+                            
+                            {/* HP */}
+                            <div className="space-y-1">
+                                <div className="flex justify-between text-[9px] font-bold uppercase px-1">
+                                    <span className="text-red-400">Health</span>
+                                    <span>{Math.floor(selectedUkko.currentHealth)} / {Math.floor(selectedUkko.maxHealth)}</span>
+                                </div>
+                                <div className="h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+                                    <div 
+                                        className="h-full bg-gradient-to-r from-red-900 to-red-600 transition-all duration-500"
+                                        style={{ width: `${(selectedUkko.currentHealth / selectedUkko.maxHealth) * 100}%` }}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Stamina */}
+                            <div className="space-y-1">
+                                <div className="flex justify-between text-[9px] font-bold uppercase px-1">
+                                    <span className="text-emerald-400">Stamina</span>
+                                    <span>{Math.floor(selectedUkko.currentStamina)} / {Math.floor(selectedUkko.maxStamina)}</span>
+                                </div>
+                                <div className="h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-800">
+                                    <div 
+                                        className="h-full bg-gradient-to-r from-emerald-900 to-emerald-600 transition-all duration-500"
+                                        style={{ width: `${(selectedUkko.currentStamina / selectedUkko.maxStamina) * 100}%` }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Attribute Grid */}
+                        <div className="grid grid-cols-2 gap-2">
+                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
+                                <span className="text-[8px] font-black text-stone-600 uppercase">Heat Resist</span>
+                                <span className="text-xs font-bold text-amber-200">{(selectedUkko.heatResist * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
+                                <span className="text-[8px] font-black text-stone-600 uppercase">Alcohol Tol</span>
+                                <span className="text-xs font-bold text-blue-200">{selectedUkko.alcoholTolerance}</span>
+                            </div>
+                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
+                                <span className="text-[8px] font-black text-stone-600 uppercase">Social</span>
+                                <span className="text-xs font-bold text-purple-200">{selectedUkko.social}/10</span>
+                            </div>
+                            <div className="p-2 bg-stone-900/50 rounded border border-stone-800 flex flex-col">
+                                <span className="text-[8px] font-black text-stone-600 uppercase">Wisdom</span>
+                                <span className="text-xs font-bold text-indigo-200">{selectedUkko.wisdom}</span>
+                            </div>
+                        </div>
+
+                        {/* Traits */}
+                        <div className="space-y-2">
+                            <h4 className="text-[9px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">Traits</h4>
+                            <div className="flex flex-wrap gap-1">
+                                {selectedUkko.traits.length > 0 ? selectedUkko.traits.map(trait => (
+                                    <span key={trait} className="px-1.5 py-0.5 bg-amber-900/20 border border-amber-900/50 rounded text-[9px] font-bold text-amber-500 uppercase">
+                                        {trait}
+                                    </span>
+                                )) : (
+                                    <span className="text-[9px] text-stone-600 italic">No special traits</span>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Life Info */}
+                        <div className="p-2 bg-stone-950 rounded border border-stone-800/50 space-y-1">
+                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                                <span>Lifetime Löyly</span>
+                                <span className="text-amber-500">{Math.floor(selectedUkko.totalLoylyGenerated)}</span>
+                            </div>
+                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                                <span>Age</span>
+                                <span>{Math.floor(selectedUkko.ageInTicks / 12)}y {selectedUkko.ageInTicks % 12}m</span>
+                            </div>
+                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                                <span>Expectancy</span>
+                                <span>~{selectedUkko.lifeExpectancy}y</span>
+                            </div>
+                        </div>
+
+                        {/* Action for Dead Ukko */}
+                        {selectedUkko.status === 'dead' && activeTab === 'dead' && (
+                             <button 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeUkko(selectedUkko.id);
+                                }}
+                                className="w-full py-2 bg-red-900 hover:bg-red-700 text-white text-[10px] font-black uppercase rounded transition-all border border-red-800 flex flex-col items-center gap-1"
+                            >
+                                <span>Claim & Bury ⚰️</span>
+                                {selectedUkko.causeOfDeath && (
+                                    <span className="text-amber-400 text-[8px]">
+                                        +{calculateSisuReward(selectedUkko, selectedUkko.causeOfDeath)} Sisu
+                                    </span>
+                                )}
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <div className="h-full flex flex-col items-center justify-center text-stone-800 text-center p-4">
+                        <span className="text-4xl mb-2 opacity-20">👤</span>
+                        <h3 className="font-black uppercase text-[10px] mb-1">No Ukko Selected</h3>
+                        <p className="text-[8px] uppercase font-bold opacity-50">Select an Ukko from the roster to see their details.</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Right Panel: List & Tabs */}
+            <div className="w-[180px] flex flex-col min-w-0 bg-stone-900/30 rounded border border-stone-800/50">
+                {/* Tabs */}
+                <div className="grid grid-cols-3 border-b border-stone-800">
+                    {tabs.map(tab => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex flex-col items-center py-2 transition-all border-b-2 
+                                ${activeTab === tab.id 
+                                    ? 'bg-stone-800 border-amber-500' 
+                                    : 'hover:bg-stone-800/50 border-transparent'
+                                }
+                            `}
+                        >
+                            <span className={`text-[10px] font-black uppercase ${activeTab === tab.id ? tab.color : 'text-stone-600'}`}>
+                                {tab.label}
+                            </span>
+                            <span className="text-[8px] font-bold text-stone-500">{tab.count}</span>
+                        </button>
+                    ))}
+                </div>
+
+                {/* List */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-1 space-y-1">
+                    {currentList.map(ukko => (
+                        <div 
+                            key={ukko.id}
+                            onClick={() => selectUkko(ukko.id)}
+                            className={`p-2 rounded border cursor-pointer transition-all flex items-center gap-2 group
+                                ${selectedUkkoId === ukko.id 
+                                    ? 'bg-amber-500/10 border-amber-500/50' 
+                                    : 'bg-stone-900 border-stone-800 hover:border-stone-600'
+                                }
+                            `}
+                        >
+                            <span className="text-lg flex-shrink-0">
+                                {ukko.status === 'dead' ? '💀' : ukko.status === 'fainted' ? '😵' : '🧖'}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
+                                    {ukko.name}
+                                </h5>
+                                <div className="flex justify-between items-center gap-1">
+                                    <div className="h-1 flex-1 bg-stone-950 rounded-full overflow-hidden">
+                                        <div 
+                                            className={`h-full transition-all ${ukko.currentHealth < 20 ? 'bg-red-500' : 'bg-emerald-500'}`}
+                                            style={{ width: `${(ukko.currentHealth / ukko.maxHealth) * 100}%` }}
+                                        />
+                                    </div>
+                                    <span className="text-[7px] font-bold text-stone-600 uppercase">{Math.floor(ukko.currentHealth)}HP</span>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                    {currentList.length === 0 && (
+                        <div className="py-8 text-center text-stone-700">
+                            <p className="text-[9px] font-black uppercase tracking-widest opacity-30">Empty</p>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}

@@ -31,21 +31,6 @@ export function Yard() {
                     />
                 ))}
             </div>
-
-            {/* Floating Profile (if selected) */}
-            {selectedUkko && (
-                <div className="fixed left-20 bottom-20 z-50 w-64 shadow-2xl animate-in slide-in-from-left-4 duration-200">
-                    <div className="relative">
-                        <button 
-                            onClick={() => selectUkko(null)}
-                            className="absolute -top-2 -right-2 w-6 h-6 bg-stone-900 border border-stone-700 rounded-full flex items-center justify-center text-[10px] hover:bg-red-900 z-10"
-                        >
-                            ✕
-                        </button>
-                        <UkkoCard ukko={selectedUkko} />
-                    </div>
-                </div>
-            )}
         </section>
     );
 }
