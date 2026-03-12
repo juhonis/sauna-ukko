@@ -19,15 +19,19 @@ export function Yard() {
         >
             <h2 className="text-[10px] font-black text-amber-50/50 uppercase tracking-tighter mb-2 vertical-text">The Yard</h2>
             
-            <div className="flex-1 flex flex-col gap-1 overflow-y-auto min-h-0 custom-scrollbar">
-                {yardUkkos.map(ukko => (
-                    <DraggableUkko 
-                        key={ukko.id}
-                        ukko={ukko}
-                        size="mini"
-                        onClick={() => selectUkko(ukko.id === selectedUkkoId ? null : ukko.id)}
-                    />
-                ))}
+            <div className="flex-1 grid grid-cols-4 gap-1 auto-rows-min overflow-y-auto min-h-0 custom-scrollbar p-1">
+                {yardUkkos.map(ukko => {
+                    const isSelected = ukko.id === selectedUkkoId;
+                    return (
+                        <div key={ukko.id} className={`transition-all rounded p-0.5 border ${isSelected ? 'border-amber-500 bg-amber-500/10 shadow-[0_0_8px_rgba(245,158,11,0.2)]' : 'border-transparent'}`}>
+                            <DraggableUkko 
+                                ukko={ukko}
+                                size="mini"
+                                onClick={() => selectUkko(isSelected ? null : ukko.id)}
+                            />
+                        </div>
+                    );
+                })}
             </div>
         </section>
     );

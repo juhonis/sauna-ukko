@@ -1,6 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
 import { type Ukko } from '../types/game';
-import { UkkoCard } from './UkkoCard';
 import { UkkoAvatar } from './UkkoAvatar';
 
 interface DraggableUkkoProps {
@@ -30,13 +29,13 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick }: Draggab
                 {...listeners}
                 {...attributes}
                 onClick={onClick}
-                className={`w-8 h-8 rounded flex items-center justify-center text-xl transition-all
-                    ${isDragging ? 'opacity-50 cursor-grabbing' : 'bg-stone-900 hover:bg-stone-800 cursor-grab'}
-                    ${ukko.status === 'cooling_off' ? 'grayscale' : ''}
+                className={`w-10 h-10 rounded flex items-center justify-center transition-all border
+                    ${isDragging ? 'opacity-50 cursor-grabbing border-amber-500' : 'bg-stone-900 hover:bg-stone-800 cursor-grab border-stone-800'}
+                    ${ukko.status === 'cooling_off' ? 'bg-cyan-950/20' : ''}
                 `}
                 title={ukko.name}
             >
-                <UkkoAvatar appearance={ukko.appearance} status={ukko.status} />
+                <UkkoAvatar appearance={ukko.appearance} status={ukko.status} size={2} />
             </button>
         );
     }
@@ -47,9 +46,45 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick }: Draggab
             style={style} 
             {...listeners} 
             {...attributes}
-            className={`${isDragging ? 'opacity-50 z-50 pointer-events-none' : 'cursor-grab active:cursor-grabbing'}`}
+            className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px]
+                ${isDragging ? 'opacity-50 z-50 scale-105 rotate-3' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
+                ${isDead ? 'opacity-40 grayscale border-stone-800' : 'bg-stone-900/40 border-stone-800/50 shadow-lg'}
+            `}
         >
-            <UkkoCard ukko={ukko} actions={actions} />
+            {/* Health & Stamina Side-by-Side (Small) */}
+            <div className="w-full flex gap-1 h-1.5 px-0.5">
+                <div className="flex-1 bg-black/40 rounded-full overflow-hidden">
+                    <div 
+                        className="h-full bg-red-600 transition-all duration-500"
+                        style={{ width: `${(ukko.currentHealth / ukko.maxHealth) * 100}%` }}
+                    />
+                </div>
+                <div className="flex-1 bg-black/40 rounded-full overflow-hidden">
+                    <div 
+                        className="h-full bg-emerald-600 transition-all duration-500"
+                        style={{ width: `${(ukko.currentStamina / ukko.maxStamina) * 100}%` }}
+                    />
+                </div>
+            </div>
+
+            {/* The Avatar */}
+            <UkkoAvatar 
+                appearance={ukko.appearance} 
+                status={ukko.status} 
+                size={3.5} 
+            />
+
+            {/* Name (Tiny) */}
+            <span className="text-[9px] font-black uppercase text-stone-400 tracking-tighter truncate max-w-[60px]">
+                {ukko.name}
+            </span>
+
+            {/* Actions (Floating bottom) */}
+            {actions && (
+                <div className="w-full mt-1">
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }

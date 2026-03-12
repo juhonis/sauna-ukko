@@ -105,14 +105,14 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     {Array.from({ length: sauna.slots }).map((_, i) => {
                                         const ukko = ukkosInHeat[i];
                                         return (
-                                            <div key={i} className="flex-1 border border-stone-800/50 bg-black/40 rounded flex items-center justify-center relative z-10">
+                                            <div key={i} className="flex-1 border border-stone-800/50 bg-black/40 rounded flex items-center justify-center relative z-10 overflow-visible">
                                                 {ukko ? (
-                                                    <div className="scale-[0.85] origin-center transition-all duration-700" style={{ transform: ukkoTransform }}>
+                                                    <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
                                                         <DraggableUkko 
                                                             ukko={ukko} 
                                                             actions={
                                                                 <button 
-                                                                    className="w-full mt-2 py-0.5 text-[8px] font-black uppercase bg-blue-700 text-white rounded"
+                                                                    className="w-full py-0.5 text-[7px] font-black uppercase bg-blue-700/80 hover:bg-blue-600 text-white rounded transition-colors"
                                                                     onClick={() => updateUkko(ukko.id, { status: 'cooling_off' })}
                                                                 >
                                                                     Cool 🧊
@@ -143,21 +143,21 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                         {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
                                             const ukko = ukkosCooling[i];
                                             return (
-                                                <div key={i} className="flex-1 border border-cyan-950/30 bg-black/20 rounded flex items-center justify-center relative z-10">
+                                                <div key={i} className="flex-1 border border-cyan-950/30 bg-black/20 rounded flex items-center justify-center relative z-10 overflow-visible">
                                                     {ukko ? (
-                                                        <div className="scale-[0.8] origin-center transition-all duration-700" style={{ transform: ukkoTransform }}>
+                                                        <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
                                                             <DraggableUkko 
                                                                 ukko={ukko} 
                                                                 actions={
-                                                                    <div className="flex gap-1 mt-2">
+                                                                    <div className="flex gap-1">
                                                                         <button 
-                                                                            className="flex-1 py-0.5 text-[8px] font-black uppercase bg-orange-700 hover:bg-orange-600 text-white rounded"
+                                                                            className="flex-1 py-0.5 text-[7px] font-black uppercase bg-orange-700/80 hover:bg-orange-600 text-white rounded transition-colors"
                                                                             onClick={() => updateUkko(ukko.id, { status: 'in_sauna' })}
                                                                         >
                                                                             Heat
                                                                         </button>
                                                                         <button 
-                                                                            className="flex-1 py-0.5 text-[8px] font-black uppercase bg-stone-700 text-white rounded"
+                                                                            className="px-1 py-0.5 text-[7px] font-black uppercase bg-stone-700 hover:bg-stone-500 text-white rounded transition-colors"
                                                                             onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
                                                                         >
                                                                             X
