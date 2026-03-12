@@ -85,7 +85,7 @@ export function VillageMap() {
                             }}
                         >
                             <span className="text-lg opacity-50">
-                                {bp.type === 'Electric' ? '⚡' : bp.type === 'Wood' ? '🔥' : '💨'}
+                                {bp.icon}
                             </span>
                             {!isValid && (
                                 <div className="absolute inset-0 flex items-center justify-center">
@@ -126,7 +126,7 @@ export function VillageMap() {
                                 }}
                             >
                                 <span className={sauna.width > 1 ? 'text-lg' : 'text-sm'}>
-                                    {sauna.type === 'Electric' ? '⚡' : sauna.type === 'Wood' ? '🔥' : '💨'}
+                                    {sauna.icon}
                                 </span>
 
                                 {/* Mini Heat Bar */}

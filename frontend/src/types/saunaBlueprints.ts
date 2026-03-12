@@ -130,6 +130,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         id,
         blueprintKey,
         name: bp.name,
+        icon: bp.icon,
         type: bp.type,
         tier: bp.tier,
         width: bp.width,

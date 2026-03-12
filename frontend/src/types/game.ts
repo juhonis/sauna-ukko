@@ -44,6 +44,7 @@ export interface SaunaUpgrades {
 export interface Sauna {
     id: string;
     name: string;
+    icon: string;
     type: 'Electric' | 'Wood' | 'Smoke' | 'Barrel';
     tier: number;
     level: number;
