@@ -1,7 +1,10 @@
 import { type Sauna } from './game';
 
 export interface SaunaBlueprint {
+    id: string;     // The key (e.g., 'STARTER_ELECTRIC')
     name: string;
+    icon: string;
+    cost: number;
     type: Sauna['type'];
     tier: number;
     // base Capacity
@@ -32,8 +35,11 @@ export interface SaunaBlueprint {
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
     STARTER_ELECTRIC: {
+        id: 'STARTER_ELECTRIC',
         name: 'Old Rusty Electric',
+        icon: '⚡',
         type: 'Electric',
+        cost: 100,
         tier: 1,
         baseSlots: 2,           // Standard apartment size
         baseCoolingSlots: 0,    // No porch by default
@@ -54,8 +60,11 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         height: 1,
     },
     WOOD_BURNING: {
+        id: 'WOOD_BURNING',
         name: 'Classic Wood-Fired',
+        icon: '🔥',
         type: 'Wood',
+        cost: 200,
         tier: 1,
         baseSlots: 3,           // Slightly larger
         baseCoolingSlots: 1,    // Small bench outside
@@ -77,8 +86,11 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         height: 2,
     },
     SMOKE_SAUNA: {
+        id: 'SMOKE_SAUNA',
         name: 'Traditional Savu',
+        icon: '🌪️',
         type: 'Smoke',
+        cost: 300,
         tier: 2,
         baseSlots: 6,           // High capacity
         baseCoolingSlots: 3,    // Large porch area

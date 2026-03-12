@@ -132,6 +132,12 @@ export const useGameStore = create<GameState>((set, get) => ({
 		const bp = SAUNA_BLUEPRINTS[blueprintKey];
 		if (!bp) return state;
 
+		// Cost check
+		if (state.loyly < bp.cost) {
+			console.error("Not enough loyly!");
+			return state;
+		}
+
 		// Boundary check: inside the 15x15 grid
 		if (x + bp.width > 15 || y + bp.height > 15) {
 			console.error("Out of bounds!");
@@ -154,9 +160,6 @@ export const useGameStore = create<GameState>((set, get) => ({
 			return state;
 		}
 
-		//cost later
-		//if (state.loyly < bp.cost) return state;
-
         const id = uuidv4();
         const newSauna = { 
             ...createSaunaFromBlueprint(blueprintKey, id),
@@ -165,7 +168,7 @@ export const useGameStore = create<GameState>((set, get) => ({
         };
 
         return {
-			//loyly: state.loyly - bp.cost,
+			loyly: state.loyly - bp.cost,
             saunas: [...state.saunas, newSauna],
             selectedSaunaId: id,
             buildingBlueprint: null
