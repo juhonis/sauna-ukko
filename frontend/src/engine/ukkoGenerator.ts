@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Rarity } from '../types/game';
+import { generateAppearance } from './appearanceGenerator';
 
 const NAMES = ["Pekka", "Juhani", "Matti", "Seppo", "Antti", "Ville", "Eero", "Mikko"];
 export const ARCHETYPES = {
@@ -10,7 +11,10 @@ export const ARCHETYPES = {
     AVERAGE_JOE: { social: [4, 6], baseWisdom: 2, stamina: 1.0, health: 1.0, heatRes: 1.0 }
 };
 
-export const generateRandomUkko = (tier: 'Volunteer' | 'Hero' | 'Legend'): Ukko => {
+export const generateRandomUkko = (tier: string): Ukko => {
+    const seed = Math.floor(Math.random() * 1000000);
+    const appearance = generateAppearance(seed);
+
     let rarity: Rarity = 'Common';
     const roll = Math.random() * 100;
 
@@ -40,6 +44,7 @@ export const generateRandomUkko = (tier: 'Volunteer' | 'Hero' | 'Legend'): Ukko 
         rarity,
         archetype: archKey,
         traits: [], // Roll 1-3 traits based on rarity
+        appearance,
         
         lifeExpectancy: Math.floor((70 + Math.random() * 30)),
         maxHealth: 100 * arch.health * rarityMult,

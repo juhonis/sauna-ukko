@@ -1,6 +1,7 @@
 import { type Ukko } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
 import { calculateSisuReward } from '../engine/calculations';
+import { UkkoAvatar } from './UkkoAvatar';
 
 interface UkkoCardProps {
     ukko: Ukko;
@@ -35,9 +36,11 @@ export function UkkoCard({ ukko, actions, hideClaim = false, isBuried = false }:
                         {ukko.rarity}
                     </p>
                 </div>
-                <span className="text-2xl">
-                    {isDead ? '💀' : isFainted ? '😵' : '🧖'}
-                </span>
+                <UkkoAvatar
+                    appearance={ukko.appearance}
+                    status={ukko.status}
+                    size={5}
+                />
             </div>
 
             {/* Stats */}

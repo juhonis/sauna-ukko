@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core';
 import { type Ukko } from '../types/game';
 import { UkkoCard } from './UkkoCard';
+import { UkkoAvatar } from './UkkoAvatar';
 
 interface DraggableUkkoProps {
     ukko: Ukko;
@@ -35,7 +36,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick }: Draggab
                 `}
                 title={ukko.name}
             >
-                {ukko.rarity === 'Legendary' ? '🧙' : '🧖'}
+                <UkkoAvatar appearance={ukko.appearance} status={ukko.status} />
             </button>
         );
     }

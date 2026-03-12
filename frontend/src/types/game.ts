@@ -2,12 +2,22 @@ export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
 export type UkkoTrait = 'HeatLover' | 'HeavyDrinker' | 'SisuSpirit' | 'Fragile' | 'SisuVessel';
 
+export interface UkkoAppearance {
+    seed: number;
+    skinKey: string;
+    hairKey: string;
+    hairStyle: string;
+    towelKey: string;
+    bodyType: string;
+    accessory: string;
+}
 export interface Ukko {
     id: string;
     name: string;
     rarity: Rarity;
     archetype: string;
     traits: UkkoTrait[];
+    appearance: UkkoAppearance;
     
     // Health & Life
     lifeExpectancy: number; // years

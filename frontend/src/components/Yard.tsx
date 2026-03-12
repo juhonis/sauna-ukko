@@ -1,12 +1,10 @@
 import { useDroppable } from '@dnd-kit/core';
 import { useGameStore } from '../store/useGameStore';
-import { UkkoCard } from './UkkoCard';
 import { DraggableUkko } from './DraggableUkko';
 
 export function Yard() {
     const { ukkos, selectUkko, selectedUkkoId } = useGameStore();
     const yardUkkos = ukkos.filter(u => u.status === 'idle' || u.status === 'cooling_off');
-    const selectedUkko = ukkos.find(u => u.id === selectedUkkoId);
 
     const { setNodeRef, isOver } = useDroppable({
         id: 'yard',

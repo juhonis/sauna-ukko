@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { calculateSisuReward } from '../engine/calculations';
+import { UkkoAvatar } from './UkkoAvatar';
 
 export function UkkoRoster() {
     const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko } = useGameStore();
@@ -42,7 +43,11 @@ export function UkkoRoster() {
                             {/* Center: Avatar */}
                             <div className="flex flex-col items-center">
                                 <div className="w-16 h-16 bg-stone-800 rounded-full flex items-center justify-center text-3xl border-2 border-stone-700 shadow-inner mb-1">
-                                    {selectedUkko.status === 'dead' ? '💀' : selectedUkko.status === 'fainted' ? '😵' : '🧖'}
+                                    <UkkoAvatar 
+                                        appearance={selectedUkko.appearance} 
+                                        status={selectedUkko.status} 
+                                        size={4} 
+                                    />
                                 </div>
                             </div>
 
@@ -197,7 +202,11 @@ export function UkkoRoster() {
                             `}
                         >
                             <span className="text-lg flex-shrink-0">
-                                {ukko.status === 'dead' ? '💀' : ukko.status === 'fainted' ? '😵' : '🧖'}
+                                <UkkoAvatar 
+                                    appearance={ukko.appearance}
+                                    status={ukko.status}
+                                    size={2}
+                                />
                             </span>
                             <div className="min-w-0 flex-1">
                                 <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
