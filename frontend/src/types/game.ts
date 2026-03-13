@@ -100,6 +100,8 @@ export interface Sauna {
     maxTemp: number;
 
     upgrades: SaunaUpgrades;
+
+    visualID: string;
 }
 
 export interface CoolingZone {

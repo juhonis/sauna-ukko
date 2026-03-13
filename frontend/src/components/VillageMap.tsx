@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
+import { SaunaBuilding } from './SaunaBuilding';
 
 export function VillageMap() {
     const { saunas, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
@@ -68,14 +69,11 @@ export function VillageMap() {
                         );
                     })}
 
-                    {/* 2. THE BUILDING GHOST */}
+                    {/* 2. BUILDING GHOST */}
                     {buildingBlueprint && hoverPos && bp && (
                         <div 
-                            className={`absolute pointer-events-none z-20 border-2 transition-all duration-75 flex items-center justify-center
-                                ${isValid 
-                                    ? 'border-emerald-500 bg-emerald-500/20' 
-                                    : 'border-red-500 bg-red-500/40'
-                                }
+                            className={`absolute pointer-events-none z-20 transition-all duration-75
+                                ${isValid ? 'opacity-60' : 'opacity-40 grayscale sepia-[1] hue-rotate-[-50deg] saturate-[5]'}
                             `}
                             style={{
                                 width: `${(bp.width * cellSize) + ((bp.width - 1) * gap)}px`,
@@ -84,12 +82,10 @@ export function VillageMap() {
                                 top: `${hoverPos.y * (cellSize + gap)}px`,
                             }}
                         >
-                            <span className="text-lg opacity-50">
-                                {bp.icon}
-                            </span>
+                            <SaunaBuilding visualId={bp.visualID} isHot={false} isSelected={false} />
                             {!isValid && (
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                    <span className="text-white text-xs font-black drop-shadow-md">BLOCKED</span>
+                                    <span className="bg-red-600 text-white text-[7px] font-black px-1 rounded-sm shadow-xl">BLOCKED</span>
                                 </div>
                             )}
                         </div>
@@ -108,11 +104,8 @@ export function VillageMap() {
                         return (
                             <div 
                                 key={sauna.id}
-                                className={`absolute rounded-sm border transition-all flex flex-col items-center justify-center group z-10
-                                    ${isSelected 
-                                        ? 'border-amber-500 bg-amber-500/20 shadow-[0_0_10px_rgba(245,158,11,0.3)]' 
-                                        : 'border-stone-600 bg-stone-900 hover:border-stone-400 cursor-pointer'
-                                    }
+                                className={`absolute transition-all group z-10 
+                                    ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
                                 `}
                                 style={{
                                     width: `${widthPx}px`,
@@ -121,24 +114,24 @@ export function VillageMap() {
                                     top: `${topPx}px`,
                                 }}
                                 onClick={(e) => {
-                                    e.stopPropagation(); // Prevent clicking the background cell
+                                    e.stopPropagation();
                                     selectSauna(sauna.id);
                                 }}
                             >
-                                <span className={sauna.width > 1 ? 'text-lg' : 'text-sm'}>
-                                    {sauna.icon}
-                                </span>
+                                {/* THE PIXEL ART BUILDING */}
+                                <SaunaBuilding 
+                                    visualId={sauna.visualID} 
+                                    isHot={sauna.currentTemp > 60 || sauna.loylyTicksLeft > 0} 
+                                    isSelected={isSelected} 
+                                />
 
-                                {/* Mini Heat Bar */}
-                                <div className="absolute bottom-1 left-1 right-1 h-0.5 bg-stone-950 rounded-full overflow-hidden">
-                                    <div 
-                                        className="h-full bg-orange-500 transition-all duration-1000" 
-                                        style={{ width: `${(sauna.currentTemp / 200) * 100}%` }} 
-                                    />
-                                </div>
+                                {/* Selected Outline & Glow */}
+                                {isSelected && (
+                                    <div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
+                                )}
 
                                 {/* Hover Tooltip */}
-                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[8px] font-black uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-30 shadow-2xl">
+                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[8px] font-black uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-30 shadow-2xl transition-opacity">
                                     {sauna.name} ({Math.floor(sauna.currentTemp)}°C)
                                 </div>
                             </div>

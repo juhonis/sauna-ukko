@@ -31,6 +31,7 @@ export interface SaunaBlueprint {
     // Size
     width: number;
     height: number;
+    visualID: '2x1' | '2x2' | '3x2' | '3x3' | '4x2' | '4x3';
 }
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
@@ -58,6 +59,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 1,
+        visualID: '2x1',
     },
     WOOD_BURNING: {
         id: 'WOOD_BURNING',
@@ -84,6 +86,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 2,
+        visualID: '2x2',
     },
     SMOKE_SAUNA: {
         id: 'SMOKE_SAUNA',
@@ -110,6 +113,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 3,
         height: 2,
+        visualID: '3x2',
     }
 };
 
@@ -135,6 +139,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         tier: bp.tier,
         width: bp.width,
         height: bp.height,
+        visualID: bp.visualID,
 
         level: 1,
         lifetimeLoyly: 0,
