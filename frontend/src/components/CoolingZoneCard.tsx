@@ -1,5 +1,4 @@
 import { useGameStore } from '../store/useGameStore';
-import { UkkoCard } from './UkkoCard';
 
 export function CoolingZoneCard({ zone }) {
     const { ukkos, updateUkko } = useGameStore();
