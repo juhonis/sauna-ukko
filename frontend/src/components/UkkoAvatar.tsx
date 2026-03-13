@@ -82,6 +82,9 @@ export function UkkoAvatar({ appearance, status, currentHeat = 30, size = 4, cla
 	const showSteam = ['blissful', 'suffering'].includes(expression);
 	const showSweat = expression === 'suffering';
 
+    const isFainted = status === 'fainted';
+    const isDead = status === 'dead';
+
 	return (
 		<div className={`relative inline-block select-none pointer-events-none ${className}`} style={{ imageRendering: 'pixelated', lineHeight: 0 }}>
 			{showSteam && (
@@ -91,7 +94,7 @@ export function UkkoAvatar({ appearance, status, currentHeat = 30, size = 4, cla
 					<div className="absolute -top-3 left-10 w-2 h-2 rounded-full bg-white/20 animate-steam" style={{ animationDelay: '1s' }} />
 				</>
 			)}
-		<div className="flex flex-col">
+		<div className={`flex flex-col transition-all duration-700 origin-center ${isFainted || isDead ? 'rotate-90 translate-y-1' : ''} ${isDead ? 'grayscale opacity-60' : ''}`}>
 			{grid.map((row, ri) => (
 			<div key={ri} className="flex">
 				{row.map((color, ci) => (
@@ -100,7 +103,7 @@ export function UkkoAvatar({ appearance, status, currentHeat = 30, size = 4, cla
 			</div>
 			))}
 		</div>
-		{showSweat && (
+		{showSweat && !isFainted && !isDead && (
 			<div className="absolute top-4 left-0 right-0 h-full overflow-hidden pointer-events-none">
 				<div className="absolute top-0 left-2 w-0.5 h-2 bg-blue-300/60 rounded-full animate-sweat" />
 				<div className="absolute top-2 right-4 w-0.5 h-2 bg-blue-300/60 rounded-full animate-sweat" style={{ animationDelay: '0.8s' }} />
