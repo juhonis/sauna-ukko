@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
     DndContext, 
     type DragEndEvent, 
+    type DragStartEvent,
     useSensor, 
     useSensors, 
     PointerSensor, 
@@ -16,6 +17,7 @@ import { PublicSauna } from './components/PublicSauna';
 import { VillageMap } from './components/VillageMap';
 import { UkkoRoster } from './components/UkkoRoster';
 import { Sidebar } from './components/Sidebar';
+import { DraggableUkko } from './components/DraggableUkko';
 
 const dropAnimation: DropAnimation = {
     sideEffects: defaultDropAnimationSideEffects({
@@ -29,6 +31,7 @@ const dropAnimation: DropAnimation = {
 
 function App() {
 	const { tick, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
+    const [activeId, setActiveId] = useState<string | null>(null);
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
@@ -43,8 +46,13 @@ function App() {
 		return () => clearInterval(interval);
 	}, [tick]);
 
+    const handleDragStart = (event: DragStartEvent) => {
+        setActiveId(event.active.id as string);
+    };
+
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
+        setActiveId(null);
         
         if (!over) return;
 
@@ -85,7 +93,10 @@ function App() {
         }
     };
 
+    const handleDragCancel = () => setActiveId(null);
+
     const selectedSauna = saunas.find(s => s.id === selectedSaunaId);
+    const activeUkko = activeId ? ukkos.find(u => u.id === activeId) : null;
 
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
@@ -96,7 +107,12 @@ function App() {
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <HUD />
                 
-                <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+                <DndContext 
+                    sensors={sensors} 
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    onDragCancel={handleDragCancel}
+                >
                     <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-2 p-2 min-h-0">
                         {/* (Q1) SELECTED SAUNA */}
                         <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
@@ -156,7 +172,9 @@ function App() {
                         </section>
                     </main>
                     <DragOverlay dropAnimation={dropAnimation}>
-                        {/* We'll handle the overlay later if needed, for now just a placeholder */}
+                        {activeUkko ? (
+                            <DraggableUkko ukko={activeUkko} isOverlay />
+                        ) : null}
                     </DragOverlay>
                 </DndContext>
             </div>

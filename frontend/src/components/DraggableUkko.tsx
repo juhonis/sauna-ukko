@@ -7,31 +7,29 @@ interface DraggableUkkoProps {
     actions?: React.ReactNode;
     size?: 'mini' | 'full';
     onClick?: () => void;
+    isOverlay?: boolean;
 }
 
-export function DraggableUkko({ ukko, actions, size = 'full', onClick }: DraggableUkkoProps) {
+export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay }: DraggableUkkoProps) {
     const isDead = ukko.status === 'dead';
-    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+    const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: ukko.id,
         disabled: isDead,
     });
 
-    const style = transform ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-        zIndex: 1000,
-    } : undefined;
+    const isSource = isDragging && !isOverlay;
 
     if (size === 'mini') {
         return (
             <button 
                 ref={setNodeRef}
-                style={style}
                 {...listeners}
                 {...attributes}
                 onClick={onClick}
                 className={`w-10 h-10 rounded flex items-center justify-center transition-all border
-                    ${isDragging ? 'opacity-50 cursor-grabbing border-amber-500' : 'bg-stone-900 hover:bg-stone-800 cursor-grab border-stone-800'}
+                    ${isSource ? 'opacity-20 cursor-grabbing border-amber-500/50' : 'bg-stone-900 hover:bg-stone-800 cursor-grab border-stone-800'}
                     ${ukko.status === 'cooling_off' ? 'bg-cyan-950/20' : ''}
+                    ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing' : ''}
                 `}
                 title={ukko.name}
             >
@@ -43,12 +41,12 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick }: Draggab
     return (
         <div 
             ref={setNodeRef} 
-            style={style} 
             {...listeners} 
             {...attributes}
             className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px]
-                ${isDragging ? 'opacity-50 z-50 scale-105 rotate-3' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
+                ${isSource ? 'opacity-0' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
                 ${isDead ? 'opacity-40 grayscale border-stone-800' : 'bg-stone-900/40 border-stone-800/50 shadow-lg'}
+                ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing rotate-3' : ''}
             `}
         >
             {/* Health & Stamina Side-by-Side (Small) */}
