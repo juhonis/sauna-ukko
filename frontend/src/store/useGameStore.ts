@@ -50,6 +50,9 @@ export interface GameState {
 
 	// The Loop
 	tick: () => void;
+	totalTicks: number; // For counting/visualizing ingame time (tickCount/12=year) 
+	isPaused: boolean;
+	setPaused: (paused: boolean) => void;
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
@@ -297,5 +300,10 @@ export const useGameStore = create<GameState>((set, get) => ({
 		// We use get() to pass the current state into the pure engine function
 		const nextState = runGameTick(get());
 		set(nextState);
-	}
+	},
+
+	isPaused: false,
+	setPaused: (paused) => set({ isPaused: paused }),
+
+	totalTicks: 0
 }));

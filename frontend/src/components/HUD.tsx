@@ -1,7 +1,11 @@
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-	const { loyly, sisu } = useGameStore();
+	const { loyly, sisu , isPaused, setPaused, totalTicks} = useGameStore();
+
+	// Calculate Year and Month
+    const years = Math.floor(totalTicks / 12);
+    const months = (totalTicks % 12) + 1; // +1 so it shows Month 1-12 instead of 0-11
 
 	return (
 		<header className="flex justify-between items-center bg-stone-900 p-2 px-6 rounded-lg border-b-2 border-stone-700 shadow-xl mx-2 mt-2">
@@ -10,6 +14,40 @@ export function HUD() {
 				<div>
 					<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
 					<p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
+				</div>
+			</div>
+
+			{/* Right: Time & Pause */}
+            <div className="flex items-center gap-6">
+                
+				{/* CALENDAR */}
+				<div className="flex items-center gap-3 bg-black/30 px-3 py-1 rounded border border-stone-800">
+					<div className="flex flex-col items-center">
+						<span className="text-[7px] font-black text-stone-600 uppercase">Year</span>
+						<span className="text-xs font-black text-stone-300 font-mono leading-none">{years}</span>
+					</div>
+					<div className="w-[1px] h-4 bg-stone-800" />
+					<div className="flex flex-col items-center">
+						<span className="text-[7px] font-black text-stone-600 uppercase">Month</span>
+						<span className="text-xs font-black text-stone-300 font-mono leading-none">{months}</span>
+					</div>
+				</div>
+
+				{/* PAUSE CONTROL */}
+				<div className="flex items-center gap-4">
+					<button 
+						onClick={() => setPaused(!isPaused)}
+						className={`flex items-center gap-2 px-3 py-1 rounded border-2 transition-all active:scale-95
+							${isPaused 
+								? 'bg-amber-600 border-amber-400 text-white animate-pulse' 
+								: 'bg-stone-800 border-stone-700 text-stone-400 hover:border-stone-500'
+							}`}
+					>
+						<span className="text-xs font-black uppercase tracking-tighter">
+							{isPaused ? '▶ RESUME' : '⏸ PAUSE'}
+						</span>
+						<span className="text-[9px] opacity-50 font-bold border border-current px-1 rounded">SPACE</span>
+					</button>
 				</div>
 			</div>
 			

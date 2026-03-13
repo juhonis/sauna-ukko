@@ -136,9 +136,11 @@ export const runGameTick = (state: GameState) => {
 
         return u;
     });
-
+    
+    //console.log(state.totalTicks);
     return {
         ...state,
+        totalTicks: state.totalTicks + 1,
         loyly: state.loyly + extraLoyly,
         sisu: state.sisu + sisuGainedThisTick,
         saunas: updatedSaunas,

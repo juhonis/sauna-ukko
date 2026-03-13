@@ -30,7 +30,7 @@ const dropAnimation: DropAnimation = {
 };
 
 function App() {
-	const { tick, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
+	const { tick, isPaused, setPaused, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
     const [activeId, setActiveId] = useState<string | null>(null);
 
     const sensors = useSensors(
@@ -42,9 +42,26 @@ function App() {
     );
 
 	useEffect(() => {
-		const interval = setInterval(() => tick(), 1000);
+        if (isPaused) return;
+		const interval = setInterval(() => {
+            tick();
+        }, 1000);
+
 		return () => clearInterval(interval);
-	}, [tick]);
+	}, [tick, isPaused]);
+
+    // Pause with 'space'
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.code === 'Space') {
+                // Prevent scrolling when pressing space
+                e.preventDefault();
+                setPaused(!isPaused);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isPaused, setPaused]);
 
     const handleDragStart = (event: DragStartEvent) => {
         setActiveId(event.active.id as string);
