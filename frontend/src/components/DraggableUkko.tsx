@@ -49,28 +49,38 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
                 ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing rotate-3' : ''}
             `}
         >
-            {/* Health & Stamina Side-by-Side (Small) */}
-            <div className="w-full flex gap-1 h-1.5 px-0.5">
-                <div className="flex-1 bg-black/40 rounded-full overflow-hidden">
+            {/* Health & Stamina Stacked (Thin) */}
+            <div className="w-full flex flex-col gap-0.5 px-0.5">
+                {/* HP Bar */}
+                <div className="h-2 bg-black/40 rounded-sm overflow-hidden relative">
                     <div 
                         className="h-full bg-red-600 transition-all duration-500"
                         style={{ width: `${(ukko.currentHealth / ukko.maxHealth) * 100}%` }}
                     />
+                    <span className="absolute inset-0 flex items-center justify-center text-[6px] font-black text-white uppercase tracking-tighter leading-none">
+                        {Math.floor(ukko.currentHealth)}/{ukko.maxHealth}
+                    </span>
                 </div>
-                <div className="flex-1 bg-black/40 rounded-full overflow-hidden">
+                {/* Stamina Bar */}
+                <div className="h-2 bg-black/40 rounded-sm overflow-hidden relative">
                     <div 
-                        className="h-full bg-emerald-600 transition-all duration-500"
+                        className="h-full bg-amber-400 transition-all duration-500"
                         style={{ width: `${(ukko.currentStamina / ukko.maxStamina) * 100}%` }}
                     />
+                    <span className="absolute inset-0 flex items-center justify-center text-[6px] font-black text-amber-950 uppercase tracking-tighter leading-none">
+                        {Math.floor(ukko.currentStamina)}/{ukko.maxStamina}
+                    </span>
                 </div>
             </div>
 
             {/* The Avatar */}
-            <UkkoAvatar 
-                appearance={ukko.appearance} 
-                status={ukko.status} 
-                size={3.5} 
-            />
+            <div className="bg-transparent">
+                <UkkoAvatar 
+                    appearance={ukko.appearance} 
+                    status={ukko.status} 
+                    size={3.5} 
+                />
+            </div>
 
             {/* Name (Tiny) */}
             <span className="text-[9px] font-black uppercase text-stone-400 tracking-tighter truncate max-w-[60px]">

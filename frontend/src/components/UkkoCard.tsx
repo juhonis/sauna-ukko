@@ -36,35 +36,37 @@ export function UkkoCard({ ukko, actions, hideClaim = false, isBuried = false }:
                         {ukko.rarity}
                     </p>
                 </div>
-                <UkkoAvatar
-                    appearance={ukko.appearance}
-                    status={ukko.status}
-                    size={5}
-                />
+                <div className="bg-transparent">
+                    <UkkoAvatar
+                        appearance={ukko.appearance}
+                        status={ukko.status}
+                        size={5}
+                    />
+                </div>
             </div>
 
             {/* Stats */}
             {!isDead && (
-                <div className="space-y-2 mb-4">
+                <div className="space-y-1.5 mb-4">
                     {/* HP Bar */}
-                    <div className="h-4 bg-stone-950 rounded overflow-hidden relative border border-stone-900">
+                    <div className="h-3 bg-stone-950/40 rounded-sm overflow-hidden relative border border-stone-900/50">
                         <div 
-                            className="h-full bg-red-700 transition-all duration-500"
+                            className="h-full bg-red-600 transition-all duration-500"
                             style={{ width: `${Math.max(0, (ukko.currentHealth / ukko.maxHealth) * 100)}%` }}
                         />
-                        <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white uppercase tracking-widest drop-shadow-md">
-                            HP: {Math.max(0, Math.floor(ukko.currentHealth))}
+                        <span className="absolute inset-0 flex items-center justify-center text-[8px] font-black text-white uppercase tracking-tighter drop-shadow-sm">
+                            {Math.max(0, Math.floor(ukko.currentHealth))} / {ukko.maxHealth} HP
                         </span>
                     </div>
 
                     {/* Stamina Bar */}
-                    <div className="h-4 bg-stone-950 rounded overflow-hidden relative border border-stone-900">
+                    <div className="h-3 bg-stone-950/40 rounded-sm overflow-hidden relative border border-stone-900/50">
                         <div 
-                            className="h-full bg-emerald-700 transition-all duration-500"
+                            className="h-full bg-amber-400 transition-all duration-500"
                             style={{ width: `${(ukko.currentStamina / ukko.maxStamina) * 100}%` }}
                         />
-                        <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white uppercase tracking-widest drop-shadow-md">
-                            Stamina: {Math.floor(ukko.currentStamina)}
+                        <span className="absolute inset-0 flex items-center justify-center text-[8px] font-black text-amber-950 uppercase tracking-tighter drop-shadow-sm">
+                            {Math.floor(ukko.currentStamina)} / {ukko.maxStamina} STA
                         </span>
                     </div>
                 </div>

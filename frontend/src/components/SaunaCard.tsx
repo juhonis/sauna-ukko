@@ -110,14 +110,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                     <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
                                                         <DraggableUkko 
                                                             ukko={ukko} 
-                                                            actions={
-                                                                <button 
-                                                                    className="w-full py-0.5 text-[7px] font-black uppercase bg-blue-700/80 hover:bg-blue-600 text-white rounded transition-colors"
-                                                                    onClick={() => updateUkko(ukko.id, { status: 'cooling_off' })}
-                                                                >
-                                                                    Cool 🧊
-                                                                </button>
-                                                            }
+    
                                                         />
                                                     </div>
                                                 ) : (
@@ -148,22 +141,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                         <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
                                                             <DraggableUkko 
                                                                 ukko={ukko} 
-                                                                actions={
-                                                                    <div className="flex gap-1">
-                                                                        <button 
-                                                                            className="flex-1 py-0.5 text-[7px] font-black uppercase bg-orange-700/80 hover:bg-orange-600 text-white rounded transition-colors"
-                                                                            onClick={() => updateUkko(ukko.id, { status: 'in_sauna' })}
-                                                                        >
-                                                                            Heat
-                                                                        </button>
-                                                                        <button 
-                                                                            className="px-1 py-0.5 text-[7px] font-black uppercase bg-stone-700 hover:bg-stone-500 text-white rounded transition-colors"
-                                                                            onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
-                                                                        >
-                                                                            X
-                                                                        </button>
-                                                                    </div>
-                                                                }
+                                                    
                                                             />
                                                         </div>
                                                     ) : (
