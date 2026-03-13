@@ -4,7 +4,7 @@ import { DraggableUkko } from './DraggableUkko';
 
 export function Yard() {
     const { ukkos, selectUkko, selectedUkkoId } = useGameStore();
-    const yardUkkos = ukkos.filter(u => u.status === 'idle' || u.status === 'cooling_off');
+    const yardUkkos = ukkos.filter(u => u.locationId === null && u.status !== 'dead');
 
     const { setNodeRef, isOver } = useDroppable({
         id: 'yard',

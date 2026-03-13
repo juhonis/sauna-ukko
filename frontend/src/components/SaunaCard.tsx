@@ -9,7 +9,7 @@ import { SAUNA_XP_THRESHOLDS } from '../types/saunaBlueprints';
 import { SaunaUpgradePanel } from './SaunaUpgradePanel';
 
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
-    const [isIsometric, setIsIsometric] = useState(true);
+    const [isIsometric, setIsIsometric] = useState(false);
     const [showUpgrades, setShowUpgrades] = useState(false);
 	const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
 	
