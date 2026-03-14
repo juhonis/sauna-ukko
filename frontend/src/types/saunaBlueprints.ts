@@ -49,7 +49,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         limitCoolingSlots: 1,
         limitStoneQuality: 3,
         limitInsulation: 1,
-        baseMaxTemp: 40,
+        baseMaxTemp: 100,
         tempPerLevel: 5,
         baseBurst: 3,
         burstPerLevel: 2,
