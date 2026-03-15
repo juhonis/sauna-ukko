@@ -18,6 +18,7 @@ export interface SaunaBlueprint {
     limitInsulation: number;    // Absolute max insulation level
 
     // Temperature
+    baseMinTemp: number
     baseMaxTemp: number;
     tempPerLevel: number;
     heatingSpeed: number;
@@ -49,7 +50,9 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         limitCoolingSlots: 1,
         limitStoneQuality: 3,
         limitInsulation: 1,
-        baseMaxTemp: 100,
+
+        baseMinTemp: 30,
+        baseMaxTemp: 60,
         tempPerLevel: 5,
         baseBurst: 3,
         burstPerLevel: 2,
@@ -76,7 +79,8 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         limitStoneQuality: 10,
         limitInsulation: 5,
 
-        baseMaxTemp: 150,
+        baseMinTemp: 60,
+        baseMaxTemp: 100,
         tempPerLevel: 8,
         baseBurst: 6,
         burstPerLevel: 4,
@@ -103,6 +107,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         limitStoneQuality: 20,
         limitInsulation: 10,
 
+        baseMinTemp: 70,
         baseMaxTemp: 120,
         tempPerLevel: 10,
         baseBurst: 12,
@@ -163,6 +168,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         lastWaterThrownAt: 0,
         gridX: 0,
         gridY: 0,
+        minTemp: bp.baseMinTemp,
         maxTemp: bp.baseMaxTemp,
         upgrades: {
             benchLevel: 0,

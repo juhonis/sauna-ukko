@@ -281,6 +281,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
           <SaunaThermometer2
             current={sauna.currentTemp}
             target={sauna.targetTemp}
+            minTemp={sauna.minTemp}
             maxTemp={sauna.maxTemp}
             onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
           />
@@ -288,6 +289,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
           <SaunaThermometer
             current={sauna.currentTemp}
             target={sauna.targetTemp}
+            minTemp={sauna.minTemp}
             maxTemp={sauna.maxTemp}
             onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
           />

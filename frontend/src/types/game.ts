@@ -108,6 +108,7 @@ export interface Sauna {
     height: number;
     blueprintKey: string;
 
+    minTemp: number;
     maxTemp: number;
 
     upgrades: SaunaUpgrades;

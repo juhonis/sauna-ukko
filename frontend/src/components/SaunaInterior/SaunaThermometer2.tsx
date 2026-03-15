@@ -1,18 +1,17 @@
 import { useRef, useCallback, useMemo } from 'react';
 
 // ─── SCALE IS DYNAMIC ─────────────────────────────────────────────────────────
-// GLOBAL_MAX is now calculated as maxTemp + 40 for better usability with low max temps
-const GLOBAL_MIN = 30;
-const MIN_RANGE = 60; // Minimum range so we always have at least 60° of scale
+// Scale now goes from (minTemp - 20, floor 10) to (maxTemp + 40)
+const MIN_TEMP_FLOOR = 10; // Absolute minimum to prevent scale from going too low
 const SIZE = 180; // px — overall thermometer size
 const CENTER = SIZE / 2;
 const RADIUS = 70; // outer scale radius
 const INNER_RADIUS = 52; // inner dial radius
 const MON = "'Courier New', monospace";
 
-function toPercent(val: number, globalMax: number): number {
-  const range = globalMax - GLOBAL_MIN;
-  return ((Math.min(Math.max(val, GLOBAL_MIN), globalMax) - GLOBAL_MIN) / range) * 100;
+function toPercent(val: number, dynamicMin: number, dynamicMax: number): number {
+  const range = dynamicMax - dynamicMin;
+  return ((Math.min(Math.max(val, dynamicMin), dynamicMax) - dynamicMin) / range) * 100;
 }
 
 // Convert percentage to angle (270° is bottom, 90° is top, going clockwise)
@@ -43,23 +42,24 @@ function describeArc(x: number, y: number, radius: number, startAngle: number, e
   ].join(" ");
 }
 
-export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp = 40 }: {
+export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp }: {
   current: number;
   target: number;
   onChange: (e: { target: { value: string } }) => void;
   maxTemp: number;
-  minTemp?: number;
+  minTemp: number;
 }) {
-  // Calculate dynamic max based on sauna's maxTemp + 40 degrees
-  const globalMax = useMemo(() => Math.max(maxTemp + 40, minTemp + MIN_RANGE), [maxTemp, minTemp]);
+  // Calculate dynamic scale: (minTemp - 20, floor 10) to (maxTemp + 40)
+  const dynamicMin = Math.max(minTemp - 20, MIN_TEMP_FLOOR);
+  const dynamicMax = maxTemp + 20;
 
-  const dispCurrent = Math.min(Math.max(current, GLOBAL_MIN), globalMax);
+  const dispCurrent = Math.min(Math.max(current, dynamicMin), dynamicMax);
   const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
 
-  const currentPct = toPercent(dispCurrent, globalMax);
-  const targetPct = toPercent(dispTarget, globalMax);
-  const maxTempPct = toPercent(maxTemp, globalMax);
-  const minTempPct = toPercent(minTemp, globalMax);
+  const currentPct = toPercent(dispCurrent, dynamicMin, dynamicMax);
+  const targetPct = toPercent(dispTarget, dynamicMin, dynamicMax);
+  const maxTempPct = toPercent(maxTemp, dynamicMin, dynamicMax);
+  const minTempPct = toPercent(minTemp, dynamicMin, dynamicMax);
 
   // Mercury color shifts with actual temperature
   const mercuryColor =
@@ -94,18 +94,18 @@ export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp 
     
     // Convert to percentage
     const percent = ((angle + 135) / 270) * 100;
-    const range = globalMax - GLOBAL_MIN;
-    const raw = GLOBAL_MIN + (percent / 100) * range;
+    const range = dynamicMax - dynamicMin;
+    const raw = dynamicMin + (percent / 100) * range;
     const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
     
     onChange({ target: { value: String(clamped) } });
-  }, [minTemp, maxTemp, globalMax, onChange]);
+  }, [minTemp, maxTemp, dynamicMin, dynamicMax, onChange]);
 
   // Generate tick marks based on dynamic scale
   const ticks: number[] = [];
-  for (let v = globalMax; v >= GLOBAL_MIN; v -= 10) ticks.push(v);
+  for (let v = dynamicMax; v >= dynamicMin; v -= 10) ticks.push(v);
   const majorTicks: number[] = [];
-  for (let v = globalMax; v >= GLOBAL_MIN; v -= 20) majorTicks.push(v);
+  for (let v = dynamicMax; v >= dynamicMin; v -= 20) majorTicks.push(v);
 
   return (
     <div style={{
@@ -168,7 +168,7 @@ export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp 
 
           {/* Tick marks */}
           {ticks.map(t => {
-            const pct = toPercent(t, globalMax);
+            const pct = toPercent(t, dynamicMin, dynamicMax);
             const angle = percentToAngle(pct);
             const isMajor = majorTicks.includes(t);
             const startR = isMajor ? RADIUS - 4 : RADIUS - 2;

@@ -1,18 +1,17 @@
 import { useRef, useCallback, useMemo } from 'react';
 
 // ─── SCALE IS DYNAMIC ─────────────────────────────────────────────────────────
-// GLOBAL_MAX is now calculated as maxTemp + 40 for better usability with low max temps
-const GLOBAL_MIN = 30;
-const MIN_RANGE = 60; // Minimum range so we always have at least 60° of scale
+// Scale now goes from (minTemp - 20, with floor of 10) to (maxTemp + 40)
+const MIN_TEMP_FLOOR = 10; // Absolute minimum to prevent scale from going too low
 const TUBE_H = 240; // px — fixed glass column height
 const TUBE_W = 20;
 const FRAME_W = 14;
 const MON = "'Courier New', monospace";
 
 // Convert a temperature value to a % position from bottom of tube
-function toPercent(val: number, globalMax: number): number {
-  const range = globalMax - GLOBAL_MIN;
-  return ((Math.min(Math.max(val, GLOBAL_MIN), globalMax) - GLOBAL_MIN) / range) * 100;
+function toPercent(val: number, dynamicMin: number, dynamicMax: number): number {
+  const range = dynamicMax - dynamicMin;
+  return ((Math.min(Math.max(val, dynamicMin), dynamicMax) - dynamicMin) / range) * 100;
 }
 
 // ─── ZONE COLORS ──────────────────────────────────────────────────────────────
@@ -23,25 +22,25 @@ const ZONE = {
     minFloor:'rgba(40,100,180,0.18)', // below minTemp — also locked
 };
 
-export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp = 40 }: {
+export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }: {
   current: number;
   target: number;
   onChange: (e: { target: { value: string } }) => void;
   maxTemp: number;
-  minTemp?: number;
+  minTemp: number;
 }) {
-  // Calculate dynamic max based on sauna's maxTemp + 40 degrees
-  const globalMax = useMemo(() => Math.max(maxTemp + 40, minTemp + MIN_RANGE), [maxTemp, minTemp]);
-  const globalRange = globalMax - GLOBAL_MIN;
+  // Calculate dynamic scale: (minTemp - 20, floor 10) to (maxTemp + 40)
+  const dynamicMin = Math.max(minTemp - 20, MIN_TEMP_FLOOR);
+  const dynamicMax = maxTemp + 20;
 
-  // Clamp display values to global scale
-  const dispCurrent = Math.min(Math.max(current, GLOBAL_MIN), globalMax);
+  // Clamp display values to dynamic scale
+  const dispCurrent = Math.min(Math.max(current, dynamicMin), dynamicMax);
   const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
 
-  const currentPct = toPercent(dispCurrent, globalMax);
-  const targetPct = toPercent(dispTarget, globalMax);
-  const maxTempPct = toPercent(maxTemp, globalMax);
-  const minTempPct = toPercent(minTemp, globalMax);
+  const currentPct = toPercent(dispCurrent, dynamicMin, dynamicMax);
+  const targetPct = toPercent(dispTarget, dynamicMin, dynamicMax);
+  const maxTempPct = toPercent(maxTemp, dynamicMin, dynamicMax);
+  const minTempPct = toPercent(minTemp, dynamicMin, dynamicMax);
 
     // Mercury color shifts with actual temperature
     const mercuryColor =
@@ -57,15 +56,16 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
     e.currentTarget.setPointerCapture(e.pointerId);
     const rect = tubeRef.current!.getBoundingClientRect();
     const frac = 1 - Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
-    // Map to global range, then clamp to this sauna's settable range
-    const raw = GLOBAL_MIN + frac * globalRange;
+    // Map to dynamic range, then clamp to this sauna's settable range
+    const range = dynamicMax - dynamicMin;
+    const raw = dynamicMin + frac * range;
     const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
     onChange({ target: { value: String(clamped) } });
-  }, [minTemp, maxTemp, globalRange, onChange]);
+  }, [minTemp, maxTemp, dynamicMin, dynamicMax, onChange]);
 
   // Tick marks every 20° across the dynamic scale
   const ticks: number[] = [];
-  for (let v = globalMax; v >= GLOBAL_MIN; v -= 20) ticks.push(v);
+  for (let v = dynamicMax; v >= dynamicMin; v -= 20) ticks.push(v);
   // major ticks every 40°
   const isMajor = (v: number) => v % 40 === 0;
 
@@ -222,7 +222,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                     {ticks.map(t => (
                         <div key={t} style={{
                             position: 'absolute',
-                            bottom: `${toPercent(t, globalMax)}%`,
+                            bottom: `${toPercent(t, dynamicMin, dynamicMax)}%`,
                             left: 0, right: 0, height: 1,
                             backgroundColor: isMajor(t)
                                 ? 'rgba(255,255,255,0.07)'
@@ -300,7 +300,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                     pointerEvents: 'none',
                 }}>
                     {ticks.map(t => {
-                        const pct    = toPercent(t, globalMax);
+                        const pct    = toPercent(t, dynamicMin, dynamicMax);
                         const inZone = t >= minTemp && t <= maxTemp;
                         const below  = t < minTemp;
                         return (
