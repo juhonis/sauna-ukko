@@ -60,7 +60,6 @@ export const useGameStore = create<GameState>((set, get) => ({
 	sisu: 0,
 	ukkos: [],
 	saunas: [
-		{ ...createSaunaFromBlueprint('STARTER_ELECTRIC', 'initial-sauna'), gridX: 7, gridY: 7, maxTemp: 40 }
 	],
 	coolingZones: [
         {
