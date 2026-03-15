@@ -48,7 +48,7 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
         name: 'Auto-Löyly',
         description: 'Automatically throws water when ready.',
         icon: '🪣',
-        baseCost: 5,
+        baseCost: 50,
         costMultiplier: 1,
         levelRequirement: 1,
     }
