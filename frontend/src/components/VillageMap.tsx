@@ -13,7 +13,7 @@ export function VillageMap() {
     // 15x15 grid
     //const gridSize = 15;
     const gridHeight = 10;
-    const gridWidth = 20;
+    const gridWidth = 16;
     const cellSize = 32; // w-8 (32px)
     const gap = 2;      // This matches gap-0.5 (2px)
 
@@ -143,7 +143,7 @@ export function VillageMap() {
             </div>
 
             {/* Vertical Yard on the right */}
-            <div className="w-50 flex-shrink-0 border-l border-stone-800 pl-2">
+            <div className="w-70 flex-shrink-0 border-l border-stone-800 pl-2">
                 <Yard />
             </div>
         </div>
