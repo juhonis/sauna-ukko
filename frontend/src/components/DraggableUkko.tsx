@@ -33,7 +33,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
                 `}
                 title={ukko.name}
             >
-                <UkkoAvatar appearance={ukko.appearance} status={ukko.status} size={2} />
+                <UkkoAvatar appearance={ukko.appearance} status={ukko.status} size={3} />
             </button>
         );
     }
