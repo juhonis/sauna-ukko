@@ -3,6 +3,7 @@ import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 import { SaunaBuilding } from './SaunaBuilding';
+import { VILLAGE_MAP_CONFIG } from '../constants/game';
 
 export function VillageMap() {
     const { saunas, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
@@ -10,10 +11,8 @@ export function VillageMap() {
     // Track where the mouse is
     const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
 
-    // 15x15 grid
-    //const gridSize = 15;
-    const gridHeight = 9;
-    const gridWidth = 16;
+    const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
+    const gridWidth = VILLAGE_MAP_CONFIG.COLS;
     const cellSize = 32; // w-8 (32px)
     const gap = 2;      // This matches gap-0.5 (2px)
 

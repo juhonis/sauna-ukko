@@ -5,6 +5,7 @@ import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 import { calculateSisuReward } from '../engine/calculations';
+import { YARD_CONFIG } from '../constants/game';
 
 export interface GameState {
 	// Currencies
@@ -288,9 +289,7 @@ export const useGameStore = create<GameState>((set, get) => ({
 		const ukko = state.draftBoard[index];
 		if (!ukko) return state;
 
-		const YARD_COLS = 4;
-		const YARD_ROWS = 5;
-		const totalCells = YARD_COLS * YARD_ROWS;
+		const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 
 		const occupiedPositions = new Set(
 			state.ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)

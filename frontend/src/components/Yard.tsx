@@ -1,9 +1,9 @@
 import { useDroppable } from '@dnd-kit/core';
 import { useGameStore } from '../store/useGameStore';
 import { DraggableUkko } from './DraggableUkko';
+import { YARD_CONFIG } from '../constants/game';
 
-const YARD_COLS = 4;
-const YARD_ROWS = 5;
+const { COLS: YARD_COLS, ROWS: YARD_ROWS } = YARD_CONFIG;
 const CELL_SIZE = 44;
 
 interface YardCellProps {

@@ -18,6 +18,7 @@ import { VillageMap } from './components/VillageMap';
 import { UkkoRoster } from './components/UkkoRoster';
 import { Sidebar } from './components/Sidebar';
 import { DraggableUkko } from './components/DraggableUkko';
+import { YARD_CONFIG } from './constants/game';
 
 const dropAnimation: DropAnimation = {
     sideEffects: defaultDropAnimationSideEffects({
@@ -94,9 +95,7 @@ function App() {
             
             updateUkko(ukkoId, { status: 'idle', locationId: null, yardPosition: cellIndex });
         } else if (destination === 'yard') {
-            const YARD_COLS = 4;
-            const YARD_ROWS = 5;
-            const totalCells = YARD_COLS * YARD_ROWS;
+            const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
             
             const occupiedPositions = new Set(
                 ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
