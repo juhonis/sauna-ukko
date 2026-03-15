@@ -11,7 +11,9 @@ export function VillageMap() {
     const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
 
     // 15x15 grid
-    const gridSize = 15;
+    //const gridSize = 15;
+    const gridHeight = 10;
+    const gridWidth = 20;
     const cellSize = 24; // This matches w-6 (24px)
     const gap = 2;      // This matches gap-0.5 (2px)
 
@@ -23,7 +25,7 @@ export function VillageMap() {
         const { x, y } = hoverPos;
 
         // 1. Check Bounds
-        if (x + bp.width > gridSize || y + bp.height > gridSize) {
+        if (x + bp.width > gridWidth || y + bp.height > gridHeight) {
             return { isValid: false, bp };
         }
 
@@ -45,24 +47,24 @@ export function VillageMap() {
     return (
         <div className="flex h-full gap-2">
             {/* Grid Container */}
-            <div className="flex-1 bg-stone-950/50 rounded-lg border border-stone-800 p-1 overflow-auto relative custom-scrollbar">
+            <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar">
                 
                 {/* 1. The Interactive Background Layer */}
                 <div 
                     className="grid gap-0.5 relative" 
                     style={{ 
-                        gridTemplateColumns: `repeat(${gridSize}, ${cellSize}px)`,
+                        gridTemplateColumns: `repeat(${gridWidth}, ${cellSize}px)`,
                         width: 'fit-content'
                     }}
                 >
                     {/* 1. Background Grid & Hover Tracking */}
-                    {Array.from({ length: gridSize * gridSize }).map((_, i) => {
-                        const x = i % gridSize;
-                        const y = Math.floor(i / gridSize);
+                    {Array.from({ length: gridHeight * gridWidth }).map((_, i) => {
+                        const x = i % gridWidth;
+                        const y = Math.floor(i / gridWidth);
                         return (
                             <div 
                                 key={`bg-${i}`}
-                                className="w-6 h-6 rounded-sm border border-stone-800/10 transition-all"
+                                className="w-6 h-6 rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
                                 onMouseEnter={() => setHoverPos({ x, y })}
                                 onClick={() => buildingBlueprint && purchaseSauna(buildingBlueprint, x, y)}
                             />
