@@ -1,6 +1,17 @@
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
-export type UkkoTrait = 'HeatLover' | 'HeavyDrinker' | 'SisuSpirit' | 'Fragile' | 'SisuVessel';
+export type UkkoTrait = 
+  // Positive traits
+  | 'HeatLover'       // +20% Heat Resistance
+  | 'SisuSpirit'      // +50% Sisu value upon death
+  | 'IronLungs'       // Immune to smoke sauna damage
+  | 'FastRecover'     // +50% Stamina regeneration while cooling off
+  // Neutral traits
+  | 'Masochist'       // 20% more Löyly generated when Health < 50%
+  // Negative traits
+  | 'Fragile'         // -25% Max Health
+  | 'HeavyDrinker'    // Must drink every 12 ticks or -50% Stamina
+  | 'Stubborn';       // Cannot be moved out of hot seat unless fainted
 
 export interface UkkoAppearance {
     seed: number;

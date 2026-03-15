@@ -122,7 +122,7 @@ export const runGameTick = (state: GameState) => {
             causeOfDeath = 'heat';
         } else {
             // Check Natural Death probability
-            const randomDeathChance = ageFactor > 0.8 ? (ageFactor - 0.8) * 0.005 : 0;
+            const randomDeathChance = ageFactor > 0.8 ? (ageFactor - 0.8) * 0.05 : 0;
             if (ageFactor >= 1.1 || Math.random() < randomDeathChance) {
                 causeOfDeath = 'age';
             }
