@@ -10,6 +10,15 @@ export interface UpgradeDef {
 
 export const UPGRADE_DEFS: UpgradeDef[] = [
     {
+        id: 'autoBucket',
+        name: 'Auto-Löyly',
+        description: 'Automatically throws water when ready.',
+        icon: '🪣',
+        baseCost: 50,
+        costMultiplier: 1,
+        levelRequirement: 1,
+    },
+    {
         id: 'bench',
         name: 'Extra Bench',
         description: 'Increases hot slots for more Ukkos.',
@@ -42,15 +51,6 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
         baseCost: 1000,
         costMultiplier: 4,
         levelRequirement: 3,
-    },
-    {
-        id: 'autoBucket',
-        name: 'Auto-Löyly',
-        description: 'Automatically throws water when ready.',
-        icon: '🪣',
-        baseCost: 50,
-        costMultiplier: 1,
-        levelRequirement: 1,
     }
 ];
 
