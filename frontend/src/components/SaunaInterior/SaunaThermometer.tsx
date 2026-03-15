@@ -1,21 +1,18 @@
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useMemo } from 'react';
 
-// ─── SCALE IS ALWAYS FIXED ────────────────────────────────────────────────────
-// Every thermometer shows the same 30–200°C range so they're comparable.
-// `maxTemp` = this sauna's settable ceiling (varies per sauna type/level).
-// `minTemp` = this sauna's settable floor (optional, defaults to 30).
+// ─── SCALE IS DYNAMIC ─────────────────────────────────────────────────────────
+// GLOBAL_MAX is now calculated as maxTemp + 40 for better usability with low max temps
 const GLOBAL_MIN = 30;
-const GLOBAL_MAX = 200;
-const GLOBAL_RANGE = GLOBAL_MAX - GLOBAL_MIN; // 170
-
+const MIN_RANGE = 60; // Minimum range so we always have at least 60° of scale
 const TUBE_H = 240; // px — fixed glass column height
 const TUBE_W = 20;
 const FRAME_W = 14;
 const MON = "'Courier New', monospace";
 
 // Convert a temperature value to a % position from bottom of tube
-function toPercent(val: number): number {
-    return ((Math.min(Math.max(val, GLOBAL_MIN), GLOBAL_MAX) - GLOBAL_MIN) / GLOBAL_RANGE) * 100;
+function toPercent(val: number, globalMax: number): number {
+  const range = globalMax - GLOBAL_MIN;
+  return ((Math.min(Math.max(val, GLOBAL_MIN), globalMax) - GLOBAL_MIN) / range) * 100;
 }
 
 // ─── ZONE COLORS ──────────────────────────────────────────────────────────────
@@ -27,20 +24,24 @@ const ZONE = {
 };
 
 export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp = 40 }: {
-    current:  number;
-    target:   number;
-    onChange: (e: { target: { value: string } }) => void;
-    maxTemp:  number;
-    minTemp?: number;
+  current: number;
+  target: number;
+  onChange: (e: { target: { value: string } }) => void;
+  maxTemp: number;
+  minTemp?: number;
 }) {
-    // Clamp display values to global scale
-    const dispCurrent = Math.min(Math.max(current, GLOBAL_MIN), GLOBAL_MAX);
-    const dispTarget  = Math.min(Math.max(target,  minTemp),    maxTemp);
+  // Calculate dynamic max based on sauna's maxTemp + 40 degrees
+  const globalMax = useMemo(() => Math.max(maxTemp + 40, minTemp + MIN_RANGE), [maxTemp, minTemp]);
+  const globalRange = globalMax - GLOBAL_MIN;
 
-    const currentPct  = toPercent(dispCurrent);
-    const targetPct   = toPercent(dispTarget);
-    const maxTempPct  = toPercent(maxTemp);
-    const minTempPct  = toPercent(minTemp);
+  // Clamp display values to global scale
+  const dispCurrent = Math.min(Math.max(current, GLOBAL_MIN), globalMax);
+  const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
+
+  const currentPct = toPercent(dispCurrent, globalMax);
+  const targetPct = toPercent(dispTarget, globalMax);
+  const maxTempPct = toPercent(maxTemp, globalMax);
+  const minTempPct = toPercent(minTemp, globalMax);
 
     // Mercury color shifts with actual temperature
     const mercuryColor =
@@ -49,24 +50,24 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
         dispCurrent < 140 ? '#d97706' :
                             '#dc2626';
 
-    // ── Pointer interaction — clamped to [minTemp, maxTemp] ──
-    const tubeRef = useRef<HTMLDivElement>(null);
-    const handlePointer = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-        if (!(e.buttons & 1) && e.type !== 'click') return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        const rect = tubeRef.current!.getBoundingClientRect();
-        const frac = 1 - Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
-        // Map to global range, then clamp to this sauna's settable range
-        const raw    = GLOBAL_MIN + frac * GLOBAL_RANGE;
-        const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
-        onChange({ target: { value: String(clamped) } });
-    }, [minTemp, maxTemp, onChange]);
+  // ── Pointer interaction — clamped to [minTemp, maxTemp] ──
+  const tubeRef = useRef<HTMLDivElement>(null);
+  const handlePointer = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!(e.buttons & 1) && e.type !== 'click') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const rect = tubeRef.current!.getBoundingClientRect();
+    const frac = 1 - Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+    // Map to global range, then clamp to this sauna's settable range
+    const raw = GLOBAL_MIN + frac * globalRange;
+    const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
+    onChange({ target: { value: String(clamped) } });
+  }, [minTemp, maxTemp, globalRange, onChange]);
 
-    // Tick marks every 20° across the full fixed scale
-    const ticks: number[] = [];
-    for (let v = GLOBAL_MAX; v >= GLOBAL_MIN; v -= 20) ticks.push(v);
-    // major ticks every 40°
-    const isMajor = (v: number) => v % 40 === 0;
+  // Tick marks every 20° across the dynamic scale
+  const ticks: number[] = [];
+  for (let v = globalMax; v >= GLOBAL_MIN; v -= 20) ticks.push(v);
+  // major ticks every 40°
+  const isMajor = (v: number) => v % 40 === 0;
 
     return (
         <div style={{
@@ -221,7 +222,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                     {ticks.map(t => (
                         <div key={t} style={{
                             position: 'absolute',
-                            bottom: `${toPercent(t)}%`,
+                            bottom: `${toPercent(t, globalMax)}%`,
                             left: 0, right: 0, height: 1,
                             backgroundColor: isMajor(t)
                                 ? 'rgba(255,255,255,0.07)'
@@ -268,12 +269,12 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                     display: 'flex', flexDirection: 'column', alignItems: 'center',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.7)',
                 }}>
-                    <span style={{ fontFamily: MON, fontSize: 13, fontWeight: 900, color: mercuryColor, lineHeight: 1, transition: 'color 1s' }}>
-                        {Math.floor(dispCurrent)}°
-                    </span>
-                    <span style={{ fontFamily: MON, fontSize: 7, fontWeight: 900, color: '#4a2010', letterSpacing: 2, textTransform: 'uppercase', marginTop: 2 }}>
-                        cur
-                    </span>
+      <span style={{ fontFamily: MON, fontSize: 18, fontWeight: 900, color: mercuryColor, lineHeight: 1, transition: 'color 1s' }}>
+        {Math.floor(dispCurrent)}°
+      </span>
+      <span style={{ fontFamily: MON, fontSize: 9, fontWeight: 900, color: '#4a2010', letterSpacing: 2, textTransform: 'uppercase', marginTop: 2 }}>
+        cur
+      </span>
                 </div>
             </div>
 
@@ -299,7 +300,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                     pointerEvents: 'none',
                 }}>
                     {ticks.map(t => {
-                        const pct    = toPercent(t);
+                        const pct    = toPercent(t, globalMax);
                         const inZone = t >= minTemp && t <= maxTemp;
                         const below  = t < minTemp;
                         return (
@@ -321,17 +322,17 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp =
                                     transition: 'background-color 1s',
                                     flexShrink: 0,
                                 }} />
-                                {isMajor(t) && (
-                                    <span style={{
-                                        fontFamily: MON, fontSize: 8, fontWeight: 900,
-                                        marginLeft: 3, lineHeight: 1,
-                                        color:
-                                            inZone  ? (t <= dispCurrent ? '#d97706' : '#506030') :
-                                            below   ? '#2a4060' :
-                                                      '#2a2a2a',
-                                        transition: 'color 1s',
-                                    }}>{t}</span>
-                                )}
+            {isMajor(t) && (
+              <span style={{
+                fontFamily: MON, fontSize: 11, fontWeight: 900,
+                marginLeft: 4, lineHeight: 1,
+                color:
+                  inZone ? (t <= dispCurrent ? '#d97706' : '#506030') :
+                  below ? '#2a4060' :
+                  '#2a2a2a',
+                transition: 'color 1s',
+              }}>{t}°</span>
+            )}
                             </div>
                         );
                     })}

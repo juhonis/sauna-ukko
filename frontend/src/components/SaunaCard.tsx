@@ -5,6 +5,7 @@ import { DraggableUkko } from './DraggableUkko';
 import { useDroppable } from '@dnd-kit/core';
 import { Kiuas } from './Kiuas';
 import { SaunaThermometer } from './SaunaInterior/SaunaThermometer';
+import { SaunaThermometer2 } from './SaunaInterior/SaunaThermometer2';
 import { SAUNA_XP_THRESHOLDS } from '../types/saunaBlueprints';
 import { SaunaUpgradePanel } from './SaunaUpgradePanel';
 import {
@@ -20,8 +21,9 @@ import {
 
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
-    const [isIsometric, setIsIsometric] = useState(false);
-    const [showUpgrades, setShowUpgrades] = useState(false);
+  const [isIsometric, setIsIsometric] = useState(false);
+  const [showUpgrades, setShowUpgrades] = useState(false);
+  const [isRoundThermometer, setIsRoundThermometer] = useState(false);
     const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
 
     const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
@@ -266,30 +268,53 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                         </div>
                     </div>
 
-                    {/* Thermometer */}
-                    <div className="flex-shrink-0 pr-2">
-                        <SaunaThermometer
-                            current={sauna.currentTemp}
-                            target={sauna.targetTemp}
-                            maxTemp={sauna.maxTemp}
-                            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
-                        />
-                    </div>
-                </div>
+  {/* Thermometer */}
+      <div className="flex-shrink-0 pr-2 relative">
+        <button
+          onClick={() => setIsRoundThermometer(!isRoundThermometer)}
+          className="absolute -top-3 -right-1 z-10 w-6 h-6 bg-stone-800 border border-stone-600 rounded-full flex items-center justify-center text-[10px] hover:bg-stone-700 hover:border-amber-500 transition-all"
+          title={isRoundThermometer ? 'Switch to vertical' : 'Switch to round'}
+        >
+          {isRoundThermometer ? '📏' : '⭕'}
+        </button>
+        {isRoundThermometer ? (
+          <SaunaThermometer2
+            current={sauna.currentTemp}
+            target={sauna.targetTemp}
+            maxTemp={sauna.maxTemp}
+            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
+          />
+        ) : (
+          <SaunaThermometer
+            current={sauna.currentTemp}
+            target={sauna.targetTemp}
+            maxTemp={sauna.maxTemp}
+            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
+          />
+        )}
+      </div>
+    </div>
 
                 {/* Footer */}
                 <div className="mt-6 pt-3 border-t border-stone-800/50 flex items-center justify-between text-[10px] uppercase font-black tracking-widest">
-                    <div className="flex gap-4 items-center">
-                        <button
-                            onClick={() => setIsIsometric(!isIsometric)}
-                            className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
-                            title="Toggle Perspective"
-                        >
-                            {isIsometric ? '⬛' : '⬜'}
-                        </button>
-                        <span className="text-amber-50 text-xs italic">{sauna.name}</span>
-                        <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
-                    </div>
+<div className="flex gap-4 items-center">
+          <button
+            onClick={() => setIsIsometric(!isIsometric)}
+            className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
+            title="Toggle Perspective"
+          >
+            {isIsometric ? '⬛' : '⬜'}
+          </button>
+          <button
+            onClick={() => setIsRoundThermometer(!isRoundThermometer)}
+            className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
+            title={isRoundThermometer ? 'Vertical Thermometer' : 'Round Thermometer'}
+          >
+            {isRoundThermometer ? '🌡️' : '⭕'}
+          </button>
+          <span className="text-amber-50 text-xs italic">{sauna.name}</span>
+          <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
+        </div>
 
                     <div className="flex gap-4 items-center flex-1 max-w-[250px] ml-8">
                         <span className="text-stone-500 whitespace-nowrap">XP: {Math.floor(sauna.lifetimeLoyly)}</span>
