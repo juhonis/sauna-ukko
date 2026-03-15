@@ -24,7 +24,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const [isIsometric, setIsIsometric] = useState(false);
   const [showUpgrades, setShowUpgrades] = useState(false);
   const [isRoundThermometer, setIsRoundThermometer] = useState(false);
-    const { ukkos, updateUkko, throwWater, setSaunaHeat } = useGameStore();
+    const { ukkos, selectUkko, throwWater, setSaunaHeat } = useGameStore();
 
     const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
     const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.status === 'cooling_off');
@@ -150,7 +150,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                             >
                                                 {ukko ? (
                                                     <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                        <DraggableUkko ukko={ukko} />
+                                                        <DraggableUkko ukko={ukko}
+                                                            onClick={() => selectUkko(ukko.id)}
+                                                        />
                                                     </div>
                                                 ) : (
                                                     <span className="text-[7px] text-amber-900/30 font-black uppercase mb-2">
@@ -190,7 +192,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                 >
                                                     {ukko ? (
                                                         <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                            <DraggableUkko ukko={ukko} />
+                                                            <DraggableUkko ukko={ukko} 
+                                                                onClick={() => selectUkko(ukko.id)}
+                                                            />
                                                         </div>
                                                     ) : (
                                                         <span className="text-[7px] text-cyan-900/30 font-black uppercase mb-1">

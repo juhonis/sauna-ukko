@@ -43,6 +43,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
             ref={setNodeRef} 
             {...listeners} 
             {...attributes}
+            onClick={onClick}
             className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px]
                 ${isSource ? 'opacity-0' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
                 ${isDead ? 'opacity-40 grayscale border-stone-800' : 'bg-stone-900/40 border-stone-800/50 shadow-lg'}
