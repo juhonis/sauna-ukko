@@ -68,34 +68,25 @@ export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp 
     dispCurrent < 140 ? '#d97706' :
     '#dc2626';
 
-  // Pointer interaction
+  // Pointer interaction - use vertical position for simplicity (like vertical thermometer)
   const dialRef = useRef<SVGSVGElement>(null);
   const handlePointer = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     if (!(e.buttons & 1) && e.type !== 'click') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     
-    const rect = dialRef.current!.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
+    // Get position relative to the SVG element
+    const svgRect = dialRef.current!.getBoundingClientRect();
+    const scaleY = SIZE / svgRect.height;
+    const localY = (e.clientY - svgRect.top) * scaleY;
     
-    // Calculate angle from center
-    const dx = e.clientX - centerX;
-    const dy = e.clientY - centerY;
-    let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    // Use vertical position: top of dial = max temp, bottom = min temp
+    // The gauge arc spans from bottom-left to bottom-right, so top = middle of arc = max
+    // Actually for better UX, let's map: top of circle = max, bottom = min
+    const percent = 1 - (localY / SIZE); // 0 at top, 1 at bottom
     
-    // Convert to our scale (90° is bottom in atan2, we want 0% at bottom)
-    // atan2: 0° is right, 90° is bottom, 180° is left, -90° is top
-    // We want: -135° to +135° from vertical bottom
-    angle = angle - 90; // Now 0° is bottom, -180/180 is top
-    
-    // Normalize to -135 to +135 range
-    if (angle < -135) angle = -135;
-    if (angle > 135) angle = 135;
-    
-    // Convert to percentage
-    const percent = ((angle + 135) / 270) * 100;
+    // Convert to temperature
     const range = dynamicMax - dynamicMin;
-    const raw = dynamicMin + (percent / 100) * range;
+    const raw = dynamicMin + (percent * range);
     const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
     
     onChange({ target: { value: String(clamped) } });
