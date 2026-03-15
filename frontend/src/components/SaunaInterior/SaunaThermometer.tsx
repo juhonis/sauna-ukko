@@ -280,7 +280,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
 
             {/* ── RIGHT WOOD FRAME + LABELS ────────────────────────────── */}
             <div style={{
-                width: 58,  // wider to fit labels
+                width: 64,  // wider to fit larger labels
                 height: TUBE_H + 24 + 12,
                 marginTop: 8,
                 backgroundImage: `repeating-linear-gradient(180deg,
@@ -311,25 +311,26 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
                                 height: 0, overflow: 'visible',
                                 display: 'flex', alignItems: 'center',
                             }}>
-                                {/* tick nub */}
+                                {/* tick nub - more visible */}
                                 <div style={{
-                                    width:  isMajor(t) ? 10 : 5,
-                                    height: isMajor(t) ? 2 : 1,
+                                    width:  isMajor(t) ? 12 : 6,
+                                    height: isMajor(t) ? 3 : 2,
                                     backgroundColor:
-                                        inZone  ? (t <= dispCurrent ? mercuryColor : '#4a6030') :
-                                        below   ? '#2a3a50' :
-                                                  '#282828',
+                                        inZone  ? (t <= dispCurrent ? mercuryColor : '#c0a070') :
+                                        below   ? '#5080a0' :
+                                                  '#605040',
                                     transition: 'background-color 1s',
                                     flexShrink: 0,
                                 }} />
             {isMajor(t) && (
               <span style={{
-                fontFamily: MON, fontSize: 11, fontWeight: 900,
-                marginLeft: 4, lineHeight: 1,
+                fontFamily: MON, fontSize: 13, fontWeight: 900,
+                marginLeft: 5, lineHeight: 1,
                 color:
-                  inZone ? (t <= dispCurrent ? '#d97706' : '#506030') :
-                  below ? '#2a4060' :
-                  '#2a2a2a',
+                  inZone ? (t <= dispCurrent ? '#f0d090' : '#b09070') :
+                  below ? '#6090b0' :
+                  '#605040',
+                textShadow: '0 1px 1px rgba(0,0,0,0.5)',
                 transition: 'color 1s',
               }}>{t}°</span>
             )}
@@ -341,17 +342,17 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
                 {/* maxTemp badge — floats at the ceiling line */}
                 <div style={{
                     position: 'absolute',
-                    bottom: `calc(${maxTempPct / 100 * TUBE_H}px + ${16 + 8}px - 7px)`,
+                    bottom: `calc(${maxTempPct / 100 * TUBE_H}px + ${16 + 8}px - 8px)`,
                     left: 2,
                     display: 'flex', alignItems: 'center', gap: 2,
                     pointerEvents: 'none', zIndex: 10,
                 }}>
                     <div style={{
-                        backgroundColor: '#7a3808', borderRadius: 2,
-                        padding: '1px 4px',
-                        boxShadow: '0 0 4px rgba(217,119,6,0.4)',
+                        backgroundColor: '#7a3808', borderRadius: 3,
+                        padding: '3px 6px',
+                        boxShadow: '0 0 6px rgba(217,119,6,0.6)',
                     }}>
-                        <span style={{ fontFamily: MON, fontSize: 7, fontWeight: 900, color: '#f0c060', lineHeight: 1 }}>
+                        <span style={{ fontFamily: MON, fontSize: 11, fontWeight: 900, color: '#ffd080', lineHeight: 1 }}>
                             ▲{maxTemp}°
                         </span>
                     </div>
@@ -360,17 +361,17 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
                 {/* minTemp badge — floats at the floor line */}
                 <div style={{
                     position: 'absolute',
-                    bottom: `calc(${minTempPct / 100 * TUBE_H}px + ${16 + 8}px - 7px)`,
+                    bottom: `calc(${minTempPct / 100 * TUBE_H}px + ${16 + 8}px - 8px)`,
                     left: 2,
                     display: 'flex', alignItems: 'center', gap: 2,
                     pointerEvents: 'none', zIndex: 10,
                 }}>
                     <div style={{
-                        backgroundColor: '#1a3050', borderRadius: 2,
-                        padding: '1px 4px',
-                        boxShadow: '0 0 4px rgba(58,112,168,0.4)',
+                        backgroundColor: '#1a4060', borderRadius: 3,
+                        padding: '3px 6px',
+                        boxShadow: '0 0 6px rgba(58,112,168,0.6)',
                     }}>
-                        <span style={{ fontFamily: MON, fontSize: 7, fontWeight: 900, color: '#80b0d8', lineHeight: 1 }}>
+                        <span style={{ fontFamily: MON, fontSize: 11, fontWeight: 900, color: '#80c0e8', lineHeight: 1 }}>
                             ▼{minTemp}°
                         </span>
                     </div>
@@ -379,18 +380,18 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
                 {/* Target badge — floats next to the amber target line */}
                 <div style={{
                     position: 'absolute',
-                    bottom: `calc(${targetPct / 100 * TUBE_H}px + ${16 + 8}px - 7px)`,
+                    bottom: `calc(${targetPct / 100 * TUBE_H}px + ${16 + 8}px - 8px)`,
                     left: 2,
                     transition: 'bottom 0.25s',
                     pointerEvents: 'none', zIndex: 11,
                 }}>
                     <div style={{
-                        backgroundColor: '#3a1e04', borderRadius: 2,
-                        border: '1px solid #d97706',
-                        padding: '1px 4px',
-                        boxShadow: '0 0 6px rgba(217,119,6,0.5)',
+                        backgroundColor: '#3a2510', borderRadius: 3,
+                        border: '2px solid #d97706',
+                        padding: '3px 6px',
+                        boxShadow: '0 0 8px rgba(217,119,6,0.7)',
                     }}>
-                        <span style={{ fontFamily: MON, fontSize: 7, fontWeight: 900, color: '#f0a030', lineHeight: 1 }}>
+                        <span style={{ fontFamily: MON, fontSize: 11, fontWeight: 900, color: '#ffd080', lineHeight: 1 }}>
                             ◆{dispTarget}°
                         </span>
                     </div>
@@ -401,7 +402,7 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
             <div style={{
                 position: 'absolute',
                 bottom: -2, left: 0, right: 0,
-                display: 'flex', gap: 6, justifyContent: 'center',
+                display: 'flex', gap: 10, justifyContent: 'center',
                 pointerEvents: 'none',
             }}>
                 {[
@@ -409,9 +410,9 @@ export function SaunaThermometer({ current, target, onChange, maxTemp, minTemp }
                     { color: '#f0a030', label: 'target' },
                     { color: '#3a70a8', label: 'min' },
                 ].map(({ color, label }) => (
-                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                        <div style={{ width: 6, height: 2, backgroundColor: color }} />
-                        <span style={{ fontFamily: MON, fontSize: 6, fontWeight: 900, color: '#3d1e06', textTransform: 'uppercase', letterSpacing: 1 }}>
+                    <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ width: 10, height: 3, backgroundColor: color, borderRadius: 1 }} />
+                        <span style={{ fontFamily: MON, fontSize: 9, fontWeight: 900, color: '#4a3020', textTransform: 'uppercase', letterSpacing: 1 }}>
                             {label}
                         </span>
                     </div>
