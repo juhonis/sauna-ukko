@@ -52,6 +52,7 @@ export interface Ukko {
     status: UkkoStatus;
     causeOfDeath?: 'heat' | 'age' | null;
     locationId: string | null;
+    yardPosition: number | null;
     totalLoylyGenerated: number;
 
     // Automation

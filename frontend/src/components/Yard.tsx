@@ -3,8 +3,45 @@ import { useGameStore } from '../store/useGameStore';
 import { DraggableUkko } from './DraggableUkko';
 
 const YARD_COLS = 4;
-const YARD_ROWS = 6;
+const YARD_ROWS = 5;
 const CELL_SIZE = 44;
+
+interface YardCellProps {
+    cellIndex: number;
+    ukkoId: string | null;
+    isSelected: boolean;
+    onSelect: () => void;
+}
+
+function YardCell({ cellIndex, ukkoId, isSelected, onSelect }: YardCellProps) {
+    const { setNodeRef, isOver } = useDroppable({
+        id: `yard-cell:${cellIndex}`,
+    });
+
+    const ukko = ukkoId ? useGameStore.getState().ukkos.find(u => u.id === ukkoId) : null;
+
+    return (
+        <div 
+            ref={setNodeRef}
+            className={`
+                w-11 h-11 rounded flex items-center justify-center
+                bg-stone-900/30 border transition-all cursor-pointer
+                ${isOver ? 'border-amber-500/50 bg-amber-500/10' : 'border-stone-700/20'}
+                ${ukkoId ? 'hover:border-amber-400/50' : ''}
+            `}
+        >
+            {ukko && (
+                <div className={`transition-all rounded p-0.5 ${isSelected ? 'border border-amber-500 bg-amber-500/10' : ''}`}>
+                    <DraggableUkko 
+                        ukko={ukko}
+                        size="mini"
+                        onClick={onSelect}
+                    />
+                </div>
+            )}
+        </div>
+    );
+}
 
 export function Yard() {
     const { ukkos, selectUkko, selectedUkkoId } = useGameStore();
@@ -14,9 +51,16 @@ export function Yard() {
         id: 'yard',
     });
 
-    // Create 4x6 grid of cells
+    // Create 4x5 grid of cells
     const cells = Array.from({ length: YARD_COLS * YARD_ROWS }, (_, i) => i);
-    const ukkoIndex = yardUkkos.map(u => u.id);
+
+    // Build a map of cell index to ukko id based on yardPosition
+    const cellToUkkoMap = new Map<number, string>();
+    yardUkkos.forEach(u => {
+        if (u.yardPosition !== null && u.yardPosition >= 0 && u.yardPosition < YARD_COLS * YARD_ROWS) {
+            cellToUkkoMap.set(u.yardPosition, u.id);
+        }
+    });
 
     return (
         <section 
@@ -33,29 +77,17 @@ export function Yard() {
                 }}
             >
                 {cells.map((cellIndex) => {
-                    const ukko = yardUkkos[cellIndex];
-                    const isSelected = ukko?.id === selectedUkkoId;
+                    const ukkoId = cellToUkkoMap.get(cellIndex) || null;
+                    const isSelected = ukkoId === selectedUkkoId;
                     
                     return (
-                        <div 
+                        <YardCell
                             key={cellIndex}
-                            className={`
-                                w-11 h-11 rounded flex items-center justify-center
-                                bg-stone-900/30 border transition-all cursor-pointer
-                                ${isOver ? 'border-amber-500/30' : 'border-stone-700/20'}
-                                ${ukko ? 'hover:border-amber-400/50' : ''}
-                            `}
-                        >
-                            {ukko && (
-                                <div className={`transition-all rounded p-0.5 ${isSelected ? 'border border-amber-500 bg-amber-500/10' : ''}`}>
-                                    <DraggableUkko 
-                                        ukko={ukko}
-                                        size="mini"
-                                        onClick={() => selectUkko(isSelected ? null : ukko.id)}
-                                    />
-                                </div>
-                            )}
-                        </div>
+                            cellIndex={cellIndex}
+                            ukkoId={ukkoId}
+                            isSelected={isSelected}
+                            onSelect={() => selectUkko(isSelected ? null : ukkoId)}
+                        />
                     );
                 })}
             </div>

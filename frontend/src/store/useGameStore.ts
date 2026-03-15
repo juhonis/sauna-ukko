@@ -288,8 +288,26 @@ export const useGameStore = create<GameState>((set, get) => ({
 		const ukko = state.draftBoard[index];
 		if (!ukko) return state;
 
+		const YARD_COLS = 4;
+		const YARD_ROWS = 5;
+		const totalCells = YARD_COLS * YARD_ROWS;
+
+		const occupiedPositions = new Set(
+			state.ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
+		);
+
+		let yardPosition: number | null = null;
+		for (let i = totalCells - 1; i >= 0; i--) {
+			if (!occupiedPositions.has(i)) {
+				yardPosition = i;
+				break;
+			}
+		}
+
+		const draftedUkko = { ...ukko, yardPosition };
+
 		return {
-			ukkos: [...state.ukkos, ukko],
+			ukkos: [...state.ukkos, draftedUkko],
 			draftBoard: state.draftBoard.map((u, i) => i === index ? null : u).filter(Boolean) as Ukko[]
 		};
 	}),

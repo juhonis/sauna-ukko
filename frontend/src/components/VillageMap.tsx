@@ -12,7 +12,7 @@ export function VillageMap() {
 
     // 15x15 grid
     //const gridSize = 15;
-    const gridHeight = 10;
+    const gridHeight = 9;
     const gridWidth = 16;
     const cellSize = 32; // w-8 (32px)
     const gap = 2;      // This matches gap-0.5 (2px)

@@ -131,6 +131,7 @@ export const runGameTick = (state: GameState) => {
         if (causeOfDeath) {
             u.status = 'dead';
             u.causeOfDeath = causeOfDeath;
+            u.yardPosition = null;
             sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
         }
 

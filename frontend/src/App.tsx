@@ -79,9 +79,43 @@ function App() {
 
         const destination = over.id as string;
 
-        // Destination format: "yard" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
-        if (destination === 'yard') {
-            updateUkko(ukkoId, { status: 'idle', locationId: null });
+        // Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+        if (destination.startsWith('yard-cell:')) {
+            const cellIndex = parseInt(destination.split(':')[1], 10);
+            const isValidCell = cellIndex >= 0 && cellIndex < 20;
+            
+            if (!isValidCell) return;
+            
+            const isOccupied = ukkos.some(u => u.yardPosition === cellIndex && u.id !== ukkoId);
+            if (isOccupied) {
+                console.log(`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`);
+                return;
+            }
+            
+            updateUkko(ukkoId, { status: 'idle', locationId: null, yardPosition: cellIndex });
+        } else if (destination === 'yard') {
+            const YARD_COLS = 4;
+            const YARD_ROWS = 5;
+            const totalCells = YARD_COLS * YARD_ROWS;
+            
+            const occupiedPositions = new Set(
+                ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
+            );
+            
+            let yardPosition: number | null = null;
+            for (let i = 0; i < totalCells; i++) {
+                if (!occupiedPositions.has(i)) {
+                    yardPosition = i;
+                    break;
+                }
+            }
+            
+            if (yardPosition === null) {
+                console.log(`[DND] Prevented drop: Yard is full.`);
+                return;
+            }
+            
+            updateUkko(ukkoId, { status: 'idle', locationId: null, yardPosition });
         } else if (destination.startsWith('sauna:')) {
             const [, saunaId, type] = destination.split(':');
             const targetSauna = saunas.find(s => s.id === saunaId);
@@ -106,7 +140,7 @@ function App() {
             }
 
             const status = isHot ? 'in_sauna' : 'cooling_off';
-            updateUkko(ukkoId, { status, locationId: saunaId });
+            updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null });
         }
     };
 

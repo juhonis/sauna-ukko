@@ -103,6 +103,7 @@ export const generateRandomUkko = (tier: string): Ukko => {
         status: 'idle',
         causeOfDeath: null,
         locationId: null,
+        yardPosition: null,
         totalLoylyGenerated: 0,
         autoCoolDown: false,
         autoDrink: false,
