@@ -18,7 +18,7 @@ import { VillageMap } from './components/VillageMap';
 import { UkkoRoster } from './components/UkkoRoster';
 import { Sidebar } from './components/Sidebar';
 import { DraggableUkko } from './components/DraggableUkko';
-import { YARD_CONFIG } from './constants/game';
+import { YARD_CONFIG, VILLAGE_MAP_CONFIG } from './constants/game';
 
 const dropAnimation: DropAnimation = {
     sideEffects: defaultDropAnimationSideEffects({
@@ -196,7 +196,7 @@ function App() {
                         <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
                             <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
                                 <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
-                                <span className="text-[9px] text-stone-500 uppercase font-bold">15x15 GRID</span>
+                                <span className="text-[9px] text-stone-500 uppercase font-bold">{VILLAGE_MAP_CONFIG.COLS}x{VILLAGE_MAP_CONFIG.ROWS} GRID</span>
                             </div>
                             <div className="flex-1 min-h-0">
                                 <VillageMap />

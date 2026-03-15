@@ -4,6 +4,6 @@ export const YARD_CONFIG = {
 } as const;
 
 export const VILLAGE_MAP_CONFIG = {
-  COLS: 16,
-  ROWS: 9,
+  COLS: 12,
+  ROWS: 7,
 } as const;

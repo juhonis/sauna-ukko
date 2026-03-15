@@ -6,14 +6,14 @@ import { SaunaBuilding } from './SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 
 export function VillageMap() {
-    const { saunas, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
+    const { saunas, ukkos, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
 
     // Track where the mouse is
     const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
 
     const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
     const gridWidth = VILLAGE_MAP_CONFIG.COLS;
-    const cellSize = 32; // w-8 (32px)
+    const cellSize = 48; // w-12 (48px)
     const gap = 2;      // This matches gap-0.5 (2px)
 
     // --- GHOST VALIDATION LOGIC ---
@@ -50,9 +50,10 @@ export function VillageMap() {
                 
                 {/* 1. The Interactive Background Layer */}
                 <div 
-                    className="grid gap-0.5 relative" 
+                    className="grid relative" 
                     style={{ 
                         gridTemplateColumns: `repeat(${gridWidth}, ${cellSize}px)`,
+                        gap: `${gap}px`,
                         width: 'fit-content'
                     }}
                 >
@@ -63,7 +64,8 @@ export function VillageMap() {
                         return (
                             <div 
                                 key={`bg-${i}`}
-                                className="w-8 h-8 rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
+                                className="rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
+                                style={{ width: cellSize, height: cellSize }}
                                 onMouseEnter={() => setHoverPos({ x, y })}
                                 onClick={() => buildingBlueprint && purchaseSauna(buildingBlueprint, x, y)}
                             />
@@ -102,6 +104,12 @@ export function VillageMap() {
 
                         const isSelected = selectedSaunaId === sauna.id;
 
+                        // Status indicators
+                        const ukkosInSauna = ukkos.filter(u => u.locationId === sauna.id);
+                        const takenSlots = ukkosInSauna.filter(u => u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead').length;
+                        const hasFainted = ukkosInSauna.some(u => u.status === 'fainted');
+                        const hasDead = ukkosInSauna.some(u => u.status === 'dead');
+
                         return (
                             <div 
                                 key={sauna.id}
@@ -125,6 +133,19 @@ export function VillageMap() {
                                     isHot={sauna.currentTemp > 60 || sauna.loylyTicksLeft > 0} 
                                     isSelected={isSelected} 
                                 />
+
+                                {/* Status Indicators */}
+                                <div className="absolute top-0 right-0 flex items-center gap-1 p-1.5">
+                                    <span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
+                                        {takenSlots}/{sauna.slots}
+                                    </span>
+                                    {hasFainted && (
+                                        <span className="text-[12px] font-bold text-red-500 animate-pulse">⚠</span>
+                                    )}
+                                    {hasDead && (
+                                        <span className="text-[12px]">💀</span>
+                                    )}
+                                </div>
 
                                 {/* Selected Outline & Glow */}
                                 {isSelected && (
