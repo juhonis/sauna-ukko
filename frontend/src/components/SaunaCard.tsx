@@ -4,7 +4,7 @@ import { useGameStore } from '../store/useGameStore';
 import { DraggableUkko } from './DraggableUkko';
 import { useDroppable } from '@dnd-kit/core';
 import { Kiuas } from './Kiuas';
-import { SaunaThermometer } from './SaunaThermometer';
+import { SaunaThermometer } from './SaunaInterior/SaunaThermometer';
 import { SAUNA_XP_THRESHOLDS } from '../types/saunaBlueprints';
 import { SaunaUpgradePanel } from './SaunaUpgradePanel';
 import {
