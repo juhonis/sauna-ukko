@@ -14,7 +14,7 @@ export function VillageMap() {
     //const gridSize = 15;
     const gridHeight = 10;
     const gridWidth = 20;
-    const cellSize = 24; // This matches w-6 (24px)
+    const cellSize = 32; // w-8 (32px)
     const gap = 2;      // This matches gap-0.5 (2px)
 
     // --- GHOST VALIDATION LOGIC ---
@@ -64,7 +64,7 @@ export function VillageMap() {
                         return (
                             <div 
                                 key={`bg-${i}`}
-                                className="w-6 h-6 rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
+                                className="w-8 h-8 rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
                                 onMouseEnter={() => setHoverPos({ x, y })}
                                 onClick={() => buildingBlueprint && purchaseSauna(buildingBlueprint, x, y)}
                             />
