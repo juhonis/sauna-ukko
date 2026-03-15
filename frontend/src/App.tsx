@@ -163,13 +163,9 @@ function App() {
                     onDragEnd={handleDragEnd}
                     onDragCancel={handleDragCancel}
                 >
-                    <main className="flex-1 grid grid-cols-2 grid-rows-2 gap-2 p-2 min-h-0">
+                    <main className="flex-1 grid grid-cols-2 grid-rows-[1.2fr,1fr] gap-2 p-2 min-h-0">
                         {/* (Q1) SELECTED SAUNA */}
                         <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
-                            <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
-                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Focus View</h2>
-                                {selectedSauna && <span className="text-[9px] text-stone-500 uppercase font-bold tracking-widest">{selectedSauna.type} • LVL {selectedSauna.level}</span>}
-                            </div>
                             {selectedSauna ? (
                                 <div className="scale-90 origin-top">
                                     <SaunaCard sauna={selectedSauna} />
