@@ -92,8 +92,9 @@ function App() {
                 console.log(`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`);
                 return;
             }
-            
-            updateUkko(ukkoId, { status: 'idle', locationId: null, yardPosition: cellIndex });
+            const newStatus = ukko.currentStamina <= 0 ? 'fainted' : 'idle';
+            console.log(`Ukko status updated ${newStatus}`)
+            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition: cellIndex });
         } else if (destination === 'yard') {
             const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
             
@@ -114,7 +115,9 @@ function App() {
                 return;
             }
             
-            updateUkko(ukkoId, { status: 'idle', locationId: null, yardPosition });
+            const newStatus = ukko.currentStamina <= 0 ? 'fainted' : 'idle';
+            console.log(`Ukko status updated ${newStatus}`)
+            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition });
         } else if (destination.startsWith('sauna:')) {
             const [, saunaId, type] = destination.split(':');
             const targetSauna = saunas.find(s => s.id === saunaId);
