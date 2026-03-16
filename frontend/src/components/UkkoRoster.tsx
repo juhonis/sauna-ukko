@@ -104,7 +104,7 @@ export function UkkoRoster() {
                                 </div>
                                 <div className="h-1.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800/50">
                                     <div 
-                                        className="h-full bg-gradient-to-r from-emerald-900 to-emerald-600 transition-all duration-500"
+                                        className="h-full bg-gradient-to-r from-yellow-900 to-yellow-600 transition-all duration-500"
                                         style={{ width: `${(selectedUkko.currentStamina / selectedUkko.maxStamina) * 100}%` }}
                                     />
                                 </div>
@@ -215,14 +215,25 @@ export function UkkoRoster() {
                                 <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
                                   {ukko.name} <span className="text-[9px] text-stone-500 font-normal">({Math.floor(ukko.ageInTicks / 12)})</span>
                                 </h5>
+                                {/* HP Bar - Red */}
                                 <div className="flex justify-between items-center gap-1">
                                     <div className="h-1 flex-1 bg-stone-950 rounded-full overflow-hidden">
                                         <div 
-                                            className={`h-full transition-all ${ukko.currentHealth < 20 ? 'bg-red-500' : 'bg-emerald-500'}`}
+                                            className="h-full transition-all bg-red-600"
                                             style={{ width: `${(ukko.currentHealth / ukko.maxHealth) * 100}%` }}
                                         />
                                     </div>
-                                    <span className="text-[7px] font-bold text-stone-600 uppercase">{Math.floor(ukko.currentHealth)}HP</span>
+                                    <span className="text-[7px] font-bold text-red-500 uppercase">{Math.floor(ukko.currentHealth)}</span>
+                                </div>
+                                {/* Stamina Bar - Yellow */}
+                                <div className="flex justify-between items-center gap-1 mt-0.5">
+                                    <div className="h-1 flex-1 bg-stone-950 rounded-full overflow-hidden">
+                                        <div 
+                                            className="h-full transition-all bg-yellow-500"
+                                            style={{ width: `${(ukko.currentStamina / ukko.maxStamina) * 100}%` }}
+                                        />
+                                    </div>
+                                    <span className="text-[7px] font-bold text-yellow-500 uppercase">{Math.floor(ukko.currentStamina)}</span>
                                 </div>
                             </div>
                         </div>
