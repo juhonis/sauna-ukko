@@ -47,7 +47,7 @@ export function Yard() {
     const { ukkos, selectUkko, selectedUkkoId, saunas } = useGameStore();
     const yardUkkos = ukkos.filter(u => u.locationId === null && u.status !== 'dead');
 
-    const showDraftTooltip = saunas.length > 0 && yardUkkos.length === 0;
+    const showDraftTooltip = saunas.length > 0 && ukkos.length === 0;
 
     const { setNodeRef, isOver } = useDroppable({
         id: 'yard',
