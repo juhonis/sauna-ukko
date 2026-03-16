@@ -43,8 +43,8 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         type: 'Electric',
         cost: 100,
         tier: 1,
-        baseSlots: 2,           // Standard apartment size
-        baseCoolingSlots: 0,    // No porch by default
+        baseSlots: 2,
+        baseCoolingSlots: 0,
 
         limitSlots: 3,
         limitCoolingSlots: 1,
@@ -64,6 +64,34 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         height: 1,
         visualID: '2x1',
     },
+    MODERN_ELECTRIC: {
+        id: 'MODERN_ELECTRIC',
+        name: 'Modern Electric',
+        icon: '🔌',
+        type: 'Electric',
+        cost: 250,
+        tier: 1,
+        baseSlots: 3,
+        baseCoolingSlots: 1,
+
+        limitSlots: 5,
+        limitCoolingSlots: 2,
+        limitStoneQuality: 5,
+        limitInsulation: 3,
+
+        baseMinTemp: 30,
+        baseMaxTemp: 80,
+        tempPerLevel: 5,
+        baseBurst: 5,
+        burstPerLevel: 3,
+        heatingSpeed: 2.0,
+        staminaRegen: 6,
+        healthRegen: 0.8,
+
+        width: 2,
+        height: 1,
+        visualID: '2x1',
+    },
     WOOD_BURNING: {
         id: 'WOOD_BURNING',
         name: 'Classic Wood-Fired',
@@ -71,8 +99,8 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         type: 'Wood',
         cost: 200,
         tier: 1,
-        baseSlots: 3,           // Slightly larger
-        baseCoolingSlots: 1,    // Small bench outside
+        baseSlots: 3,
+        baseCoolingSlots: 1,
 
         limitSlots: 5,
         limitCoolingSlots: 3,
@@ -92,6 +120,62 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         height: 2,
         visualID: '2x2',
     },
+    PREMIUM_WOOD: {
+        id: 'PREMIUM_WOOD',
+        name: 'Premium Wood-Fired',
+        icon: '🏠',
+        type: 'Wood',
+        cost: 400,
+        tier: 2,
+        baseSlots: 4,
+        baseCoolingSlots: 2,
+
+        limitSlots: 7,
+        limitCoolingSlots: 4,
+        limitStoneQuality: 15,
+        limitInsulation: 7,
+
+        baseMinTemp: 50,
+        baseMaxTemp: 110,
+        tempPerLevel: 8,
+        baseBurst: 8,
+        burstPerLevel: 5,
+        heatingSpeed: 4.0,
+        staminaRegen: 4,
+        healthRegen: 1.0,
+
+        width: 2,
+        height: 2,
+        visualID: '2x2',
+    },
+    LUXURY_WOOD: {
+        id: 'LUXURY_WOOD',
+        name: 'Grand Lodge',
+        icon: '🏰',
+        type: 'Wood',
+        cost: 600,
+        tier: 3,
+        baseSlots: 5,
+        baseCoolingSlots: 3,
+
+        limitSlots: 10,
+        limitCoolingSlots: 6,
+        limitStoneQuality: 20,
+        limitInsulation: 10,
+
+        baseMinTemp: 50,
+        baseMaxTemp: 130,
+        tempPerLevel: 10,
+        baseBurst: 10,
+        burstPerLevel: 7,
+        heatingSpeed: 3.0,
+        staminaRegen: 5,
+        healthRegen: 1.5,
+
+        width: 3,
+        height: 2,
+        visualID: '3x2',
+    },
     SMOKE_SAUNA: {
         id: 'SMOKE_SAUNA',
         name: 'Traditional Savu',
@@ -99,8 +183,8 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         type: 'Smoke',
         cost: 300,
         tier: 2,
-        baseSlots: 6,           // High capacity
-        baseCoolingSlots: 3,    // Large porch area
+        baseSlots: 6,
+        baseCoolingSlots: 3,
 
         limitSlots: 12,
         limitCoolingSlots: 8,
@@ -112,14 +196,42 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         tempPerLevel: 10,
         baseBurst: 12,
         burstPerLevel: 8,
-        heatingSpeed: 0.2,      // Very slow to heat!
-        staminaRegen: 1,        // Relaxing but low stamina recovery
-        healthRegen: 1.5,       // High health/spiritual recovery
+        heatingSpeed: 0.2,
+        staminaRegen: 1,
+        healthRegen: 1.5,
 
         width: 3,
         height: 2,
         visualID: '3x2',
-    }
+    },
+    BARREL: {
+        id: 'BARREL',
+        name: 'Compact Barrel',
+        icon: '🛢️',
+        type: 'Barrel',
+        cost: 300,
+        tier: 2,
+        baseSlots: 1,
+        baseCoolingSlots: 0,
+
+        limitSlots: 2,
+        limitCoolingSlots: 1,
+        limitStoneQuality: 8,
+        limitInsulation: 5,
+
+        baseMinTemp: 40,
+        baseMaxTemp: 140,
+        tempPerLevel: 15,
+        baseBurst: 15,
+        burstPerLevel: 10,
+        heatingSpeed: 6.0,
+        staminaRegen: 8,
+        healthRegen: 1.0,
+
+        width: 2,
+        height: 1,
+        visualID: '2x1',
+    },
 };
 
 export const SAUNA_XP_THRESHOLDS = [0, 500, 2500, 10000, 50000];
