@@ -1,7 +1,7 @@
 import { useGameStore } from '../store/useGameStore';
 
 export function PublicSauna() {
-    const { draftBoard, refreshDraft, claimDraftUkko, sisu } = useGameStore();
+  const { draftBoard, refreshDraft, claimDraftUkko, sisu, freeVolunteerRolls } = useGameStore();
 
     const rarityColors = {
         Common: 'text-stone-400',
@@ -18,13 +18,18 @@ export function PublicSauna() {
                     <p className="text-[10px] text-stone-500 font-bold uppercase tracking-[0.2em] mt-1">Hire new village workers</p>
                 </div>
                 
-                <div className="flex gap-2">
-                    <button 
-                        onClick={() => refreshDraft('Volunteer')} 
-                        className="px-3 py-1 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-black uppercase rounded transition-all border border-stone-700 shadow-[0_2px_0_rgb(41,37,36)] active:translate-y-[2px] active:shadow-none"
-                    >
-                        Volunteer (Free)
-                    </button>
+      <div className="flex gap-2">
+        <button
+          onClick={() => refreshDraft('Volunteer')}
+          disabled={freeVolunteerRolls === 0 && sisu < 1}
+          className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all shadow-[0_2px_0_rgb(41,37,36)] active:translate-y-[2px] active:shadow-none ${
+            freeVolunteerRolls > 0 || sisu >= 1
+              ? 'bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700'
+              : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
+          }`}
+        >
+          Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free)` : '(1 Sisu)'}
+        </button>
                     <button 
                         onClick={() => refreshDraft('Hero')} 
                         disabled={sisu < 5}

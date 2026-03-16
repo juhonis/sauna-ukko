@@ -16,9 +16,10 @@ export interface GameState {
 	ukkos: Ukko[];
 	saunas: Sauna[];
 	coolingZones: CoolingZone[];
-	draftBoard: Ukko[];
-    buriedUkkos: Ukko[];
-    selectedSaunaId: string | null;
+  draftBoard: Ukko[];
+  buriedUkkos: Ukko[];
+  freeVolunteerRolls: number;
+  selectedSaunaId: string | null;
     selectedUkkoId: string | null;
     buildingBlueprint: string | null;
 	
@@ -57,7 +58,7 @@ export interface GameState {
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
-	loyly: 1000,
+	loyly: 100,
 	sisu: 0,
 	ukkos: [],
 	saunas: [
@@ -72,9 +73,14 @@ export const useGameStore = create<GameState>((set, get) => ({
             healthRegen: 1,
         }
     ],
-	draftBoard: [],
-    buriedUkkos: [],
-    selectedSaunaId: 'initial-sauna',
+	draftBoard: [
+		generateRandomUkko('Volunteer'),
+		generateRandomUkko('Volunteer'),
+		generateRandomUkko('Volunteer')
+	],
+  buriedUkkos: [],
+  freeVolunteerRolls: 3,
+  selectedSaunaId: 'initial-sauna',
     selectedUkkoId: null,
     buildingBlueprint: null,
 
@@ -270,20 +276,36 @@ export const useGameStore = create<GameState>((set, get) => ({
 		};
 	}),
 
-	// --- DRAFTING ACTIONS ---
-	refreshDraft: (tier) => set((state) => {
-		const cost = tier === 'Hero' ? 5 : tier === 'Legend' ? 50 : 0;
-		if (state.sisu < cost) return state;
+// --- DRAFTING ACTIONS ---
+  refreshDraft: (tier) => set((state) => {
+    // Calculate cost based on tier and free rolls
+    let cost = 0;
+    if (tier === 'Hero') {
+      cost = 5;
+    } else if (tier === 'Legend') {
+      cost = 50;
+    } else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
+      cost = 1;
+    }
 
-		return {
-			sisu: state.sisu - cost,
-			draftBoard: [
-				generateRandomUkko(tier),
-				generateRandomUkko(tier),
-				generateRandomUkko(tier)
-			]
-		};
-	}),
+    // Check if player can afford it
+    if (state.sisu < cost) return state;
+
+    // Calculate remaining free rolls
+    const remainingFreeRolls = tier === 'Volunteer' && state.freeVolunteerRolls > 0
+      ? state.freeVolunteerRolls - 1
+      : state.freeVolunteerRolls;
+
+    return {
+      sisu: state.sisu - cost,
+      freeVolunteerRolls: remainingFreeRolls,
+      draftBoard: [
+        generateRandomUkko(tier),
+        generateRandomUkko(tier),
+        generateRandomUkko(tier)
+      ]
+    };
+  }),
 
 	claimDraftUkko: (index) => set((state) => {
 		const ukko = state.draftBoard[index];
