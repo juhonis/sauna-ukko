@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
@@ -16,10 +17,10 @@ export interface GameState {
 	ukkos: Ukko[];
 	saunas: Sauna[];
 	coolingZones: CoolingZone[];
-  draftBoard: Ukko[];
-  buriedUkkos: Ukko[];
-  freeVolunteerRolls: number;
-  selectedSaunaId: string | null;
+	draftBoard: Ukko[];
+	buriedUkkos: Ukko[];
+	freeVolunteerRolls: number;
+	selectedSaunaId: string | null;
     selectedUkkoId: string | null;
     buildingBlueprint: string | null;
 	
@@ -55,293 +56,336 @@ export interface GameState {
 	totalTicks: number; // For counting/visualizing ingame time (tickCount/12=year) 
 	isPaused: boolean;
 	setPaused: (paused: boolean) => void;
+	hasHydrated: boolean;
+	setHasHydrated: (value: boolean) => void;
 }
 
-export const useGameStore = create<GameState>((set, get) => ({
-	loyly: 100,
-	sisu: 0,
-	ukkos: [],
-	saunas: [
-	],
-	coolingZones: [
-        {
-            id: 'basic-shower',
-            name: 'Cold Shower',
-            type: 'shower',
-            slots: 2,
-            staminaRegen: 10,
-            healthRegen: 1,
-        }
-    ],
-	draftBoard: [
-		generateRandomUkko('Volunteer'),
-		generateRandomUkko('Volunteer'),
-		generateRandomUkko('Volunteer')
-	],
-  buriedUkkos: [],
-  freeVolunteerRolls: 3,
-  selectedSaunaId: 'initial-sauna',
-    selectedUkkoId: null,
-    buildingBlueprint: null,
-
-	// --- ECONOMY ACTIONS ---
-	addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
-	addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
-
-    // --- UI ACTIONS ---
-    selectSauna: (id) => set({ selectedSaunaId: id }),
-    selectUkko: (id) => set({ selectedUkkoId: id }),
-    setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
-
-	// --- UKKO ACTIONS ---
-	/*recruitUkko: (newUkko) => set((state) => ({
-		ukkos: [...state.ukkos, {
-			id: uuidv4(),
-			name: 'New Ukko',
-			rarity: 'Common',
-			traits: [],
-			lifeExpectancy: 1000,
-			maxHealth: 100,
-			currentHealth: 100,
-			ageInTicks: 0,
-			heatResist: 0.1,
-			maxStamina: 100,
-			currentStamina: 100,
-			alcoholTolerance: 5,
-			status: 'idle',
-			locationId: null,
-			totalLoylyGenerated: 0,
-			autoCoolDown: false,
-			autoDrink: false,
-			...newUkko
-		}]
-	})),*/
-
-	updateUkko: (id, updates) => set((state) => ({
-		ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)
-	})),
-
-	removeUkko: (id: string) => set((state) => {
-        const ukko = state.ukkos.find(u => u.id === id);
-        if (ukko && ukko.status === 'dead' && ukko.causeOfDeath) {
-            const sisuGain = calculateSisuReward(ukko, ukko.causeOfDeath);
-            return {
-                sisu: state.sisu + sisuGain,
-                ukkos: state.ukkos.filter(u => u.id !== id),
-                buriedUkkos: [...state.buriedUkkos, { ...ukko, status: 'dead' }]
-            };
-        }
-		return {
-            ukkos: state.ukkos.filter(u => u.id !== id)
-        };
-	}),
-
-	// --- SAUNA ACTIONS ---
-    purchaseSauna: (blueprintKey, x, y) => set((state) => {
-		const bp = SAUNA_BLUEPRINTS[blueprintKey];
-		if (!bp) return state;
-
-		// Cost check
-		if (state.loyly < bp.cost) {
-			console.error("Not enough loyly!");
-			return state;
-		}
-
-		// Boundary check: inside the 15x15 grid
-		if (x + bp.width > 15 || y + bp.height > 15) {
-			console.error("Out of bounds!");
-			return state;
-		}
-
-		//Collision check
-		const isAreaBlocked = state.saunas.some(existing => {
-			// Does existing sauna's rectangle overlap with the new sauna's rectangle?
-			return (
-				x < existing.gridX + existing.width &&
-				x + bp.width > existing.gridX &&
-				y < existing.gridY + existing.height &&
-				y + bp.height > existing.gridY
-			);
-		});
-
-        if (isAreaBlocked) {
-			console.error("Area is blocked by another sauna!");
-			return state;
-		}
-
-        const id = uuidv4();
-        const newSauna = { 
-            ...createSaunaFromBlueprint(blueprintKey, id),
-            gridX: x,
-            gridY: y
-        };
-
-        return {
-			loyly: state.loyly - bp.cost,
-            saunas: [...state.saunas, newSauna],
-            selectedSaunaId: id,
-            buildingBlueprint: null
-        };
-    }),
-
-    moveSauna: (id, x, y) => set((state) => ({
-        saunas: state.saunas.map(s => s.id === id ? { ...s, gridX: x, gridY: y } : s)
-    })),
-
-	updateSauna: (id, updates) => set((state) => ({
-		saunas: state.saunas.map(s => s.id === id ? { ...s, ...updates } : s)
-	})),
-
-	setSaunaHeat: (id, heat) => set((state) => ({
-		saunas: state.saunas.map(s => s.id === id ? { ...s, targetTemp: heat } : s)
-	})),
-
-	throwWater: (saunaId) => set((state) => {
-		const s = state.saunas.find(sauna => sauna.id === saunaId);
-		if (!s) return state;
-
-		const now = Date.now();
-		const isReady = (now - s.lastWaterThrownAt) >= 5000;
-		if (!isReady) return state;
-
-		const activeUkkos = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna');
-		if (activeUkkos.length === 0) return state;
-
-		// Multiplier logic
-		let socialMult = 1.0;
-		const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
-		if (avgSocial > 7) socialMult = 1.2;
-		else if (avgSocial < 3) socialMult = 0.8;
-
-		const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
-    	const combinedMult = (s.currentTemp / 50) * socialMult;
-
-		const burstAmount = s.baseLoylyBurst * combinedMult * totalPower;
-
-		return {
-			loyly: state.loyly + burstAmount,
-			saunas: state.saunas.map(sauna => sauna.id === saunaId ? { 
-				...sauna, 
-				lastWaterThrownAt: now,
-				loylyTicksLeft: 3,
-				lifetimeLoyly: sauna.lifetimeLoyly + burstAmount
-			} : sauna),
-			ukkos: state.ukkos.map(u => {
-            if (u.locationId === saunaId && u.status === 'in_sauna') {
-                const myShare = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
-                return { ...u, totalLoylyGenerated: u.totalLoylyGenerated + myShare };
-            }
-				return u;
-			})
-		};
-	}),
-
-    toggleAutoBucket: (saunaId) => set((state) => ({
-        saunas: state.saunas.map(s => s.id === saunaId ? {
-            ...s,
-            upgrades: { ...s.upgrades, autoBucketOn: !s.upgrades.autoBucketOn }
-        } : s)
-    })),
-
-	purchaseSaunaUpgrade: (saunaId, upgradeType, cost) => set((state) => {
-		if (state.loyly < cost) return state;
-
-		return {
-			loyly: state.loyly - cost,
-			saunas: state.saunas.map(s => {
-				if (s.id !== saunaId) return s;
-				const up = { ...s.upgrades };
-				let { slots, coolingSlots, loylyDecay } = s;
-
-				if (upgradeType === 'bench' && s.slots < s.maxSlots) {
-					up.benchLevel += 1;
-					slots += 1;
-				} else if (upgradeType === 'porch' && s.coolingSlots < s.maxCoolingSlots) {
-					up.porchLevel += 1;
-					coolingSlots += 1;
-				} else if (upgradeType === 'autoBucket') {
-					up.hasAutoBucket = true;
-				} else if (upgradeType === 'stone' && up.stoneQuality < s.maxStoneQuality) {
-					up.stoneQuality += 1;
-					loylyDecay += 1;
-				} else if (upgradeType === 'insulation' && up.insulationLevel < s.maxInsulationLevel) {
-					up.insulationLevel += 1;
-				} else {
-					// If limit reached, refund the cost (or just don't subtract in the first place)
-					return s; 
-				}
-
-				return { ...s, upgrades: up, slots, coolingSlots, loylyDecay };
-			})
-		};
-	}),
-
-// --- DRAFTING ACTIONS ---
-  refreshDraft: (tier) => set((state) => {
-    // Calculate cost based on tier and free rolls
-    let cost = 0;
-    if (tier === 'Hero') {
-      cost = 5;
-    } else if (tier === 'Legend') {
-      cost = 50;
-    } else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
-      cost = 1;
-    }
-
-    // Check if player can afford it
-    if (state.sisu < cost) return state;
-
-    // Calculate remaining free rolls
-    const remainingFreeRolls = tier === 'Volunteer' && state.freeVolunteerRolls > 0
-      ? state.freeVolunteerRolls - 1
-      : state.freeVolunteerRolls;
-
-    return {
-      sisu: state.sisu - cost,
-      freeVolunteerRolls: remainingFreeRolls,
-      draftBoard: [
-        generateRandomUkko(tier),
-        generateRandomUkko(tier),
-        generateRandomUkko(tier)
-      ]
-    };
-  }),
-
-	claimDraftUkko: (index) => set((state) => {
-		const ukko = state.draftBoard[index];
-		if (!ukko) return state;
-
-		const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
-
-		const occupiedPositions = new Set(
-			state.ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
-		);
-
-		let yardPosition: number | null = null;
-		for (let i = totalCells - 1; i >= 0; i--) {
-			if (!occupiedPositions.has(i)) {
-				yardPosition = i;
-				break;
+export const useGameStore = create<GameState>()(
+	persist(
+		(set, get) => ({
+		loyly: 100,
+		sisu: 0,
+		ukkos: [],
+		saunas: [
+		],
+		coolingZones: [
+			{
+				id: 'basic-shower',
+				name: 'Cold Shower',
+				type: 'shower',
+				slots: 2,
+				staminaRegen: 10,
+				healthRegen: 1,
 			}
-		}
+		],
+		draftBoard: [
+			generateRandomUkko('Volunteer'),
+			generateRandomUkko('Volunteer'),
+			generateRandomUkko('Volunteer')
+		],
+		buriedUkkos: [],
+		freeVolunteerRolls: 3,
+		selectedSaunaId: 'initial-sauna',
+		selectedUkkoId: null,
+		buildingBlueprint: null,
 
-		const draftedUkko = { ...ukko, yardPosition };
+		// --- ECONOMY ACTIONS ---
+		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
+		addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
 
-		return {
-			ukkos: [...state.ukkos, draftedUkko],
-			draftBoard: state.draftBoard.map((u, i) => i === index ? null : u).filter(Boolean) as Ukko[]
-		};
+		// --- UI ACTIONS ---
+		selectSauna: (id) => set({ selectedSaunaId: id }),
+		selectUkko: (id) => set({ selectedUkkoId: id }),
+		setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
+
+		// --- UKKO ACTIONS ---
+		/*recruitUkko: (newUkko) => set((state) => ({
+			ukkos: [...state.ukkos, {
+				id: uuidv4(),
+				name: 'New Ukko',
+				rarity: 'Common',
+				traits: [],
+				lifeExpectancy: 1000,
+				maxHealth: 100,
+				currentHealth: 100,
+				ageInTicks: 0,
+				heatResist: 0.1,
+				maxStamina: 100,
+				currentStamina: 100,
+				alcoholTolerance: 5,
+				status: 'idle',
+				locationId: null,
+				totalLoylyGenerated: 0,
+				autoCoolDown: false,
+				autoDrink: false,
+				...newUkko
+			}]
+		})),*/
+
+		updateUkko: (id, updates) => set((state) => ({
+			ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)
+		})),
+
+		removeUkko: (id: string) => set((state) => {
+			const ukko = state.ukkos.find(u => u.id === id);
+			if (ukko && ukko.status === 'dead' && ukko.causeOfDeath) {
+				const sisuGain = calculateSisuReward(ukko, ukko.causeOfDeath);
+				return {
+					sisu: state.sisu + sisuGain,
+					ukkos: state.ukkos.filter(u => u.id !== id),
+					buriedUkkos: [...state.buriedUkkos, { ...ukko, status: 'dead' }]
+				};
+			}
+			return {
+				ukkos: state.ukkos.filter(u => u.id !== id)
+			};
+		}),
+
+		// --- SAUNA ACTIONS ---
+		purchaseSauna: (blueprintKey, x, y) => set((state) => {
+			const bp = SAUNA_BLUEPRINTS[blueprintKey];
+			if (!bp) return state;
+
+			// Cost check
+			if (state.loyly < bp.cost) {
+				console.error("Not enough loyly!");
+				return state;
+			}
+
+			// Boundary check: inside the 15x15 grid
+			if (x + bp.width > 15 || y + bp.height > 15) {
+				console.error("Out of bounds!");
+				return state;
+			}
+
+			//Collision check
+			const isAreaBlocked = state.saunas.some(existing => {
+				// Does existing sauna's rectangle overlap with the new sauna's rectangle?
+				return (
+					x < existing.gridX + existing.width &&
+					x + bp.width > existing.gridX &&
+					y < existing.gridY + existing.height &&
+					y + bp.height > existing.gridY
+				);
+			});
+
+			if (isAreaBlocked) {
+				console.error("Area is blocked by another sauna!");
+				return state;
+			}
+
+			const id = uuidv4();
+			const newSauna = { 
+				...createSaunaFromBlueprint(blueprintKey, id),
+				gridX: x,
+				gridY: y
+			};
+
+			return {
+				loyly: state.loyly - bp.cost,
+				saunas: [...state.saunas, newSauna],
+				selectedSaunaId: id,
+				buildingBlueprint: null
+			};
+		}),
+
+		moveSauna: (id, x, y) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === id ? { ...s, gridX: x, gridY: y } : s)
+		})),
+
+		updateSauna: (id, updates) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === id ? { ...s, ...updates } : s)
+		})),
+
+		setSaunaHeat: (id, heat) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === id ? { ...s, targetTemp: heat } : s)
+		})),
+
+		throwWater: (saunaId) => set((state) => {
+			const s = state.saunas.find(sauna => sauna.id === saunaId);
+			if (!s) return state;
+
+			const now = Date.now();
+			const isReady = (now - s.lastWaterThrownAt) >= 5000;
+			if (!isReady) return state;
+
+			const activeUkkos = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna');
+			if (activeUkkos.length === 0) return state;
+
+			// Multiplier logic
+			let socialMult = 1.0;
+			const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
+			if (avgSocial > 7) socialMult = 1.2;
+			else if (avgSocial < 3) socialMult = 0.8;
+
+			const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
+			const combinedMult = (s.currentTemp / 50) * socialMult;
+
+			const burstAmount = s.baseLoylyBurst * combinedMult * totalPower;
+
+			return {
+				loyly: state.loyly + burstAmount,
+				saunas: state.saunas.map(sauna => sauna.id === saunaId ? { 
+					...sauna, 
+					lastWaterThrownAt: now,
+					loylyTicksLeft: 3,
+					lifetimeLoyly: sauna.lifetimeLoyly + burstAmount
+				} : sauna),
+				ukkos: state.ukkos.map(u => {
+				if (u.locationId === saunaId && u.status === 'in_sauna') {
+					const myShare = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
+					return { ...u, totalLoylyGenerated: u.totalLoylyGenerated + myShare };
+				}
+					return u;
+				})
+			};
+		}),
+
+		toggleAutoBucket: (saunaId) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === saunaId ? {
+				...s,
+				upgrades: { ...s.upgrades, autoBucketOn: !s.upgrades.autoBucketOn }
+			} : s)
+		})),
+
+		purchaseSaunaUpgrade: (saunaId, upgradeType, cost) => set((state) => {
+			if (state.loyly < cost) return state;
+
+			return {
+				loyly: state.loyly - cost,
+				saunas: state.saunas.map(s => {
+					if (s.id !== saunaId) return s;
+					const up = { ...s.upgrades };
+					let { slots, coolingSlots, loylyDecay } = s;
+
+					if (upgradeType === 'bench' && s.slots < s.maxSlots) {
+						up.benchLevel += 1;
+						slots += 1;
+					} else if (upgradeType === 'porch' && s.coolingSlots < s.maxCoolingSlots) {
+						up.porchLevel += 1;
+						coolingSlots += 1;
+					} else if (upgradeType === 'autoBucket') {
+						up.hasAutoBucket = true;
+					} else if (upgradeType === 'stone' && up.stoneQuality < s.maxStoneQuality) {
+						up.stoneQuality += 1;
+						loylyDecay += 1;
+					} else if (upgradeType === 'insulation' && up.insulationLevel < s.maxInsulationLevel) {
+						up.insulationLevel += 1;
+					} else {
+						// If limit reached, refund the cost (or just don't subtract in the first place)
+						return s; 
+					}
+
+					return { ...s, upgrades: up, slots, coolingSlots, loylyDecay };
+				})
+			};
+		}),
+
+		// --- DRAFTING ACTIONS ---
+		refreshDraft: (tier) => set((state) => {
+			// Calculate cost based on tier and free rolls
+			let cost = 0;
+			if (tier === 'Hero') {
+				cost = 5;
+			} else if (tier === 'Legend') {
+				cost = 50;
+			} else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
+				cost = 1;
+			}
+
+			// Check if player can afford it
+			if (state.sisu < cost) return state;
+
+			// Calculate remaining free rolls
+			const remainingFreeRolls = tier === 'Volunteer' && state.freeVolunteerRolls > 0
+			? state.freeVolunteerRolls - 1
+			: state.freeVolunteerRolls;
+
+			return {
+				sisu: state.sisu - cost,
+				freeVolunteerRolls: remainingFreeRolls,
+				draftBoard: [
+					generateRandomUkko(tier),
+					generateRandomUkko(tier),
+					generateRandomUkko(tier)
+				]
+			};
+		}),
+
+		claimDraftUkko: (index) => set((state) => {
+			const ukko = state.draftBoard[index];
+			if (!ukko) return state;
+
+			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
+
+			const occupiedPositions = new Set(
+				state.ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
+			);
+
+			let yardPosition: number | null = null;
+			for (let i = totalCells - 1; i >= 0; i--) {
+				if (!occupiedPositions.has(i)) {
+					yardPosition = i;
+					break;
+				}
+			}
+
+			const draftedUkko = { ...ukko, yardPosition };
+
+			return {
+				ukkos: [...state.ukkos, draftedUkko],
+				draftBoard: state.draftBoard.map((u, i) => i === index ? null : u).filter(Boolean) as Ukko[]
+			};
+		}),
+
+		// --- THE HEARTBEAT ---
+		tick: () => {
+			// We use get() to pass the current state into the pure engine function
+			const nextState = runGameTick(get());
+			set(nextState);
+		},
+
+		isPaused: false,
+		setPaused: (paused) => set({ isPaused: paused }),
+
+		hasHydrated: false,
+		setHasHydrated: (value) => set({ hasHydrated: value }),
+
+		totalTicks: 0,
+
+		hardReset: () => {
+			if (window.confirm("Are you sure? This will delete your village forever!")) {
+			localStorage.removeItem('sauna-ukko-storage');
+			window.location.reload();
+			}
+      	},
 	}),
-
-	// --- THE HEARTBEAT ---
-	tick: () => {
-		// We use get() to pass the current state into the pure engine function
-		const nextState = runGameTick(get());
-		set(nextState);
-	},
-
-	isPaused: false,
-	setPaused: (paused) => set({ isPaused: paused }),
-
-	totalTicks: 0
-}));
+	{
+		name: "sauna-ukko-storage",
+		storage: createJSONStorage(() => localStorage),
+		version: 1,
+		partialize: (state) => ({
+			loyly: state.loyly,
+			sisu: state.sisu,
+			ukkos: state.ukkos,
+			saunas: state.saunas,
+			totalTicks: state.totalTicks,
+			buriedUkkos: state.buriedUkkos,
+			draftBoard: state.draftBoard,
+			freeVolunteerRolls: state.freeVolunteerRolls,
+			selectedSaunaId: state.selectedSaunaId,
+			coolingZones: state.coolingZones,
+			selectedUkkoId: state.selectedUkkoId,
+			buildingBlueprint: state.buildingBlueprint
+		}),
+		// Ensure the game starts PAUSED when loading a save
+		onRehydrateStorage: () => {
+			return (state, error) => {
+				if (state) {
+					state.setPaused(true); // Force pause on load for safety
+					state.setHasHydrated(true);
+				}
+			};
+	  	}
+	}
+));

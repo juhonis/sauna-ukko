@@ -31,6 +31,8 @@ const dropAnimation: DropAnimation = {
 };
 
 function App() {
+    // Hook to check if the storage has finished loading
+    const hasHydrated = useGameStore(state => state.hasHydrated);
 	const { tick, isPaused, setPaused, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
     const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -150,6 +152,10 @@ function App() {
 
     const selectedSauna = saunas.find(s => s.id === selectedSaunaId);
     const activeUkko = activeId ? ukkos.find(u => u.id === activeId) : null;
+
+    if (!hasHydrated) {
+        return <div className="h-screen bg-stone-950 flex items-center justify-center text-amber-500">LOADING VILLAGE...</div>;
+    }
 
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
