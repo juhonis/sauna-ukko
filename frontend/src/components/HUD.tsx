@@ -53,7 +53,7 @@ export function HUD() {
 			
 			<div className="text-center">
 				<h1 className="text-xl font-black tracking-tighter text-amber-500 drop-shadow-md leading-tight">SAUNA-UKKO</h1>
-				<p className="text-[8px] tracking-[0.3em] uppercase text-stone-500 font-bold leading-tight">Steam Management Simulator</p>
+				<p className="text-[8px] tracking-[0.3em] uppercase text-stone-500 font-bold leading-tight">Steam Management Simulator (version: alpha.beta.sigma.0000000000001)</p>
 			</div>
 
 			<div className="flex items-center gap-3">
