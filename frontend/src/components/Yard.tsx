@@ -44,8 +44,10 @@ function YardCell({ cellIndex, ukkoId, isSelected, onSelect }: YardCellProps) {
 }
 
 export function Yard() {
-    const { ukkos, selectUkko, selectedUkkoId } = useGameStore();
+    const { ukkos, selectUkko, selectedUkkoId, saunas } = useGameStore();
     const yardUkkos = ukkos.filter(u => u.locationId === null && u.status !== 'dead');
+
+    const showDraftTooltip = saunas.length > 0 && ukkos.length === 0;
 
     const { setNodeRef, isOver } = useDroppable({
         id: 'yard',
@@ -65,8 +67,28 @@ export function Yard() {
     return (
         <section 
             ref={setNodeRef}
-            className={`flex flex-col h-full transition-colors duration-200 rounded-sm p-2 bg-stone-950/60 border-2 border-stone-700`}
+            className={`flex flex-col h-full transition-colors duration-200 rounded-sm p-2 bg-stone-950/60 border-2 border-stone-700 relative`}
         >
+            {/* Draft tooltip - appears when user has saunas but no ukkos */}
+            {showDraftTooltip && (
+                <div className="absolute inset-0 flex items-center justify-center z-10 bg-stone-950/80 rounded-sm">
+                    <div className="flex flex-col items-center gap-3 animate-pulse">
+                        {/* Tooltip text */}
+                        <div className="px-4 py-3 bg-amber-600 border-2 border-amber-400 rounded-lg shadow-xl">
+                            <p className="text-sm font-black text-white uppercase whitespace-nowrap">
+                                Draft your first Sauna-Ukko!
+                            </p>
+                        </div>
+                        {/* Arrow pointing right */}
+                        <div className="flex items-center gap-1 text-amber-400">
+                            <span className="text-2xl animate-bounce">→</span>
+                            <span className="text-lg">Public Sauna</span>
+                            <span className="text-2xl animate-bounce" style={{ animationDelay: '0.2s' }}>→</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <h2 className="text-[10px] font-black text-amber-50/50 uppercase tracking-tighter mb-2">The Yard</h2>
             
             <div 
