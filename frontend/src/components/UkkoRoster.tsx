@@ -66,7 +66,10 @@ export function UkkoRoster() {
 
                         {/* Name & Archetype (Centered) */}
                         <div className="text-center -mt-2">
-                            <h3 className="text-lg font-black text-amber-50 uppercase tracking-tighter leading-none">{selectedUkko.name}</h3>
+                            <h3 className="text-lg font-black text-amber-50 uppercase tracking-tighter leading-none">
+                                {selectedUkko.name}
+                                <span className="text-stone-500 text-sm">(Age: {Math.floor(selectedUkko.ageInTicks / 12)})</span>
+                            </h3>
                             <p className="text-[9px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
                         </div>
 
@@ -210,7 +213,7 @@ export function UkkoRoster() {
                             </span>
                             <div className="min-w-0 flex-1">
                                 <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
-                                    {ukko.name}
+                                  {ukko.name} <span className="text-[9px] text-stone-500 font-normal">({Math.floor(ukko.ageInTicks / 12)})</span>
                                 </h5>
                                 <div className="flex justify-between items-center gap-1">
                                     <div className="h-1 flex-1 bg-stone-950 rounded-full overflow-hidden">
