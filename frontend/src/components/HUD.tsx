@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-	const { loyly, sisu , isPaused, setPaused, totalTicks} = useGameStore();
+	const { loyly, sisu , isPaused, setPaused, totalTicks, hardReset} = useGameStore();
+	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
     const years = Math.floor(totalTicks / 12);
@@ -61,8 +63,33 @@ export function HUD() {
         <p className="text-[8px] tracking-[0.3em] uppercase text-stone-500 font-bold leading-tight">Steam Management Simulator</p>
       </div>
 
-      {/* Right: Empty spacer for balance */}
-      <div className="w-32" />
+      {/* Right: Settings */}
+      <div className="relative">
+        <button
+          onClick={() => setShowSettings(!showSettings)}
+          className="text-xl p-2 bg-stone-800 border border-stone-700 rounded hover:bg-stone-700 hover:border-stone-500 transition-all"
+          title="Settings"
+        >
+          ⚙️
+        </button>
+
+        {/* Settings Dropdown */}
+        {showSettings && (
+          <div className="absolute right-0 top-full mt-2 w-48 bg-stone-900 border-2 border-amber-700/50 rounded-lg shadow-xl z-50">
+            <button
+              onClick={() => {
+                if (window.confirm('Are you sure? This will delete your village forever!')) {
+                  hardReset();
+                }
+                setShowSettings(false);
+              }}
+              className="w-full px-4 py-3 text-left text-xs font-black text-red-400 uppercase hover:bg-red-900/30 transition-colors border-b border-stone-800"
+            >
+              Hard Reset
+            </button>
+          </div>
+        )}
+      </div>
     </header>
   );
 }
