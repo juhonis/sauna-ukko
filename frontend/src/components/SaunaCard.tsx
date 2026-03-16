@@ -249,6 +249,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                         isReady={isReady}
                                         cooldownPercent={(timeSinceLast / 5000) * 100}
                                         onClick={() => throwWater(sauna.id)}
+                                        hasActiveUkkos={ukkosInHeat.length > 0}
                                     />
                                 </div>
 

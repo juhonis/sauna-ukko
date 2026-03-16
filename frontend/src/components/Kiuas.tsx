@@ -242,14 +242,25 @@ function AutoLED({ size }: { size: number }) {
 }
 
 // ─── MAIN KIUAS COMPONENT ─────────────────────────────────────────────────────
-export function Kiuas({ isReady, cooldownPercent, onClick, autoMode }: {
+export function Kiuas({ isReady, cooldownPercent, onClick, autoMode, hasActiveUkkos }: {
     isReady: boolean;
     cooldownPercent: number;
     onClick: () => void;
     autoMode?: boolean;
+    hasActiveUkkos?: boolean;
 }) {
     // Tick for pulsing heat glow
     const [pulse, setPulse] = useState(0);
+    const [showTooltip, setShowTooltip] = useState(false);
+
+    const handleClick = () => {
+        if (isReady && (!hasActiveUkkos || hasActiveUkkos === false)) {
+            setShowTooltip(true);
+            setTimeout(() => setShowTooltip(false), 2000);
+            return;
+        }
+        onClick();
+    };
     useEffect(() => {
         if (!isReady) return;
         const id = setInterval(() => setPulse(p => (p + 1) % 3), 600);
@@ -268,9 +279,20 @@ export function Kiuas({ isReady, cooldownPercent, onClick, autoMode }: {
     return (
         <div className="flex flex-col items-center gap-2 select-none">
 
+            {/* Tooltip for empty sauna */}
+            {showTooltip && (
+                <div className="absolute -top-10 z-50 animate-pulse">
+                    <div className="px-3 py-2 bg-red-600 border-2 border-red-400 rounded shadow-xl">
+                        <p className="text-[10px] font-black text-white uppercase whitespace-nowrap">
+                            Cannot throw löyly with empty sauna!
+                        </p>
+                    </div>
+                </div>
+            )}
+
             {/* ── Pixel Art Kiuas ── */}
             <div
-                onClick={onClick}
+                onClick={handleClick}
                 style={{ position: 'relative', cursor: isReady ? 'pointer' : 'wait' }}
                 className={`transition-transform duration-200 ${isReady ? 'hover:scale-105 active:scale-95' : ''}`}
             >
