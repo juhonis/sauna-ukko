@@ -170,7 +170,7 @@ function App() {
                         {/* (Q1) SELECTED SAUNA */}
                         <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
                             {selectedSauna ? (
-                                <div className="scale-90 origin-top">
+                                <div className="origin-top">
                                     <SaunaCard sauna={selectedSauna} />
                                 </div>
                             ) : (

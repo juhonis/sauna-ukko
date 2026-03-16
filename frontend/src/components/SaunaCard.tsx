@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { type Sauna } from '../types/game';
+import { useState, useMemo } from 'react';
+import { type Sauna, type Ukko } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
 import { DraggableUkko } from './DraggableUkko';
 import { useDroppable } from '@dnd-kit/core';
@@ -8,15 +8,16 @@ import { SaunaThermometer } from './SaunaInterior/SaunaThermometer';
 import { SaunaThermometer2 } from './SaunaInterior/SaunaThermometer2';
 import { SAUNA_XP_THRESHOLDS } from '../types/saunaBlueprints';
 import { SaunaUpgradePanel } from './SaunaUpgradePanel';
+import { SaunaStatsPanel } from './SaunaStatsPanel';
 import {
-    ROOM_W,
-    ROOM_H,
-    Ceiling,
-    BackWall,
-    Floor,
-    BenchPlatform,
-    HeatShimmer,
-    SteamWisp
+  ROOM_W,
+  ROOM_H,
+  Ceiling,
+  BackWall,
+  Floor,
+  BenchPlatform,
+  HeatShimmer,
+  SteamWisp
 } from './SaunaInterior';
 
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
@@ -51,7 +52,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const heat = sauna.currentTemp > 50;
 
     return (
-        <div className="relative p-6 pl-14 bg-stone-950 border-2 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
+        <div className="relative p-6 pl-12 bg-stone-950 border-1 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
 
             {/* Upgrade sidebar trigger */}
             <button
@@ -67,9 +68,14 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                 </div>
             </button>
 
-            {showUpgrades && (
-                <SaunaUpgradePanel sauna={sauna} onClose={() => setShowUpgrades(false)} />
-            )}
+  {showUpgrades && (
+    <SaunaUpgradePanel sauna={sauna} onClose={() => setShowUpgrades(false)} />
+  )}
+
+  {/* Stats Panel - positioned on left, above upgrade panel */}
+  <div className="absolute left-12 top-6 z-30">
+    <SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
+  </div>
 
             {/* Card background — dark wood grain */}
             <div className="absolute inset-0 opacity-25 pointer-events-none"
@@ -79,10 +85,12 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                 }}
             />
 
-            <div className="relative z-10">
-                <div className="flex items-center gap-2">
+  <div className="relative z-10">
+      <div className="flex items-start gap-3">
+        {/* Spacer for stats panel */}
+        <div className="w-40 flex-shrink-0" />
 
-                    {/* ── PIXEL INTERIOR ── */}
+        {/* ── PIXEL INTERIOR ── */}
                     <div className="flex-1 flex justify-center">
                         <div className={`relative transition-all duration-700 ease-in-out ${isIsometric ? 'perspective-[1200px]' : ''}`}
                             style={{ width: ROOM_W, height: ROOM_H }}>
