@@ -1,4 +1,5 @@
 import { useGameStore } from '../store/useGameStore';
+import { UkkoAvatar } from './UkkoAvatar';
 
 export function PublicSauna() {
   const { draftBoard, refreshDraft, claimDraftUkko, sisu, freeVolunteerRolls } = useGameStore();
@@ -44,50 +45,107 @@ export function PublicSauna() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {draftBoard.length > 0 ? (
-                    draftBoard.map((ukko, i) => (
-                        <div key={ukko.id} className="group relative p-4 bg-stone-950/80 border-2 border-stone-800 rounded-lg overflow-hidden transition-all hover:border-stone-600 hover:bg-stone-900">
-                            <div className="relative z-10 flex flex-col h-full">
-                                <div className="mb-3">
-                                    <h4 className="font-black text-lg text-amber-50 leading-tight uppercase tracking-tighter truncate">{ukko.name}</h4>
-                                    <p className={`text-[9px] uppercase font-bold tracking-widest ${rarityColors[ukko.rarity]}`}>
-                                        {ukko.rarity}
-                                    </p>
-                                </div>
-                                
-                                <div className="space-y-1 mb-4 text-[10px] font-bold text-stone-500 uppercase tracking-tight">
-                                    <div className="flex justify-between">
-                                        <span>Heat Res</span>
-                                        <span className="text-stone-300">{(ukko.heatResist * 100).toFixed(0)}%</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Capacity</span>
-                                        <span className="text-stone-300">{Math.floor(ukko.maxStamina)}</span>
-                                    </div>
-                                </div>
-
-                                <button 
-                                    onClick={() => claimDraftUkko(i)}
-                                    className="mt-auto w-full py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-black uppercase rounded transition-all shadow-[0_3px_0_rgb(6,78,59)] active:translate-y-[2px] active:shadow-none"
-                                >
-                                    RECRUIT
-                                </button>
-                            </div>
-
-                            {/* Decorative Icon */}
-                            <span className="absolute -bottom-2 -right-2 text-4xl opacity-5 transform rotate-12 group-hover:rotate-0 transition-transform duration-500">
-                                🧖
-                            </span>
-                        </div>
-                    ))
-                ) : (
-                <div className="col-span-3 py-12 text-center border-2 border-dashed border-stone-800 rounded-xl bg-stone-950/30">
-                    <p className="text-stone-600 font-black uppercase tracking-widest text-sm mb-1">Board is empty</p>
-                    <p className="text-stone-700 text-[10px] uppercase font-bold">Refresh to see visiting Ukkos.</p>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {draftBoard.length > 0 ? (
+        draftBoard.map((ukko, i) => (
+          <div key={ukko.id} className="group relative p-4 bg-stone-950/80 border-2 border-stone-800 rounded-lg overflow-hidden transition-all hover:border-stone-600 hover:bg-stone-900">
+            <div className="relative z-10 flex flex-col h-full">
+              {/* Header: Name, Rarity, Archetype */}
+              <div className="mb-3 border-b border-stone-800 pb-2">
+                <h4 className="font-black text-lg text-amber-50 leading-tight uppercase tracking-tighter truncate">{ukko.name}</h4>
+                <div className="flex justify-between items-center mt-1">
+                  <p className={`text-[9px] uppercase font-bold tracking-widest ${rarityColors[ukko.rarity]}`}>
+                    {ukko.rarity}
+                  </p>
+                  <p className="text-[9px] uppercase font-bold text-stone-500 tracking-widest">
+                    {ukko.archetype}
+                  </p>
                 </div>
-                )}
+              </div>
+
+              {/* Main Content: Avatar + Stats */}
+              <div className="flex gap-3 mb-4 flex-1 min-h-0">
+                {/* Left: Avatar */}
+                <div className="flex-shrink-0">
+                  <UkkoAvatar
+                    appearance={ukko.appearance}
+                    status="idle"
+                    size={4}
+                    className="pointer-events-auto"
+                  />
+                </div>
+
+                {/* Right: Traits + Stats */}
+                <div className="flex-1 min-w-0 space-y-2">
+                  {/* Traits */}
+                  {ukko.traits.length > 0 && (
+                    <div className="space-y-0.5">
+                      <p className="text-[8px] uppercase font-bold text-stone-600 tracking-widest">Traits</p>
+                      <div className="flex flex-wrap gap-1">
+                        {ukko.traits.map((trait) => (
+                          <span
+                            key={trait}
+                            className="px-1.5 py-0.5 bg-stone-800 text-stone-400 text-[8px] font-bold uppercase rounded"
+                          >
+                            {trait}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Stats Grid */}
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] font-bold text-stone-500 uppercase tracking-tight">
+                    <div className="flex justify-between">
+                      <span>Heat Res</span>
+                      <span className="text-stone-300">{(ukko.heatResist * 100).toFixed(0)}%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Stamina</span>
+                      <span className="text-stone-300">{Math.floor(ukko.maxStamina)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Social</span>
+                      <span className="text-stone-300">{ukko.social}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Wisdom</span>
+                      <span className="text-stone-300">{ukko.wisdom}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Health</span>
+                      <span className="text-stone-300">{Math.floor(ukko.maxHealth)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Alcohol</span>
+                      <span className="text-stone-300">{ukko.alcoholTolerance}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recruit Button */}
+              <button
+                onClick={() => claimDraftUkko(i)}
+                className="w-full py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-black uppercase rounded transition-all shadow-[0_3px_0_rgb(6,78,59)] active:translate-y-[2px] active:shadow-none"
+              >
+                RECRUIT
+              </button>
             </div>
+
+            {/* Decorative Icon */}
+            <span className="absolute -bottom-2 -right-2 text-4xl opacity-5 transform rotate-12 group-hover:rotate-0 transition-transform duration-500">
+              🧖
+            </span>
+          </div>
+        ))
+      ) : (
+        <div className="col-span-3 py-12 text-center border-2 border-dashed border-stone-800 rounded-xl bg-stone-950/30">
+          <p className="text-stone-600 font-black uppercase tracking-widest text-sm mb-1">Board is empty</p>
+          <p className="text-stone-700 text-[10px] uppercase font-bold">Refresh to see visiting Ukkos.</p>
+        </div>
+      )}
+    </div>
         </section>
     );
 }
