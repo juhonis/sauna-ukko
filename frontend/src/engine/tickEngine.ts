@@ -94,7 +94,9 @@ export const runGameTick = (state: GameState) => {
                 u.currentStamina = Math.min(u.maxStamina, u.currentStamina + sauna.staminaRegen);
                 u.currentHealth = Math.min(u.maxHealth, u.currentHealth + sauna.healthRegen);
             } else {
-                u.currentStamina = Math.max(0, u.currentStamina - 1);
+                if (sauna.currentTemp >= 50) {
+                    u.currentStamina = Math.max(0, u.currentStamina - 1);
+                }
                 if (sauna.currentTemp > 70) {
                     let damage = (sauna.currentTemp * 0.02) * (1 - u.heatResist);
                     if (u.status === 'fainted') damage *= 2;
