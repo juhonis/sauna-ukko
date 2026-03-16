@@ -281,9 +281,9 @@ export function Kiuas({ isReady, cooldownPercent, onClick, autoMode, hasActiveUk
 
             {/* Tooltip for empty sauna */}
             {showTooltip && (
-                <div className="absolute -top-10 z-50 animate-pulse">
-                    <div className="px-3 py-2 bg-red-600 border-2 border-red-400 rounded shadow-xl">
-                        <p className="text-[10px] font-black text-white uppercase whitespace-nowrap">
+                <div className="absolute right-full top-1/2 -translate-y-1/2 mr-2 z-[100]">
+                    <div className="px-3 py-2 bg-red-600 border-2 border-red-400 rounded shadow-xl animate-pulse whitespace-nowrap">
+                        <p className="text-[10px] font-black text-white uppercase">
                             Cannot throw löyly with empty sauna!
                         </p>
                     </div>
