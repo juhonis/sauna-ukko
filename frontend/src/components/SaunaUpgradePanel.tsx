@@ -18,18 +18,18 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                 onClick={onClose} 
             />
             
-            <div 
-                className="absolute inset-y-0 left-0 w-72 z-50 bg-stone-950/98 backdrop-blur-md p-4 flex flex-col border-r border-amber-900/40 overflow-y-auto shadow-[10px_0_30px_rgba(0,0,0,0.8)] animate-in slide-in-from-left duration-300"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className="flex justify-between items-center mb-4 border-b border-stone-800 pb-2">
-                    <div>
-                        <h2 className="text-lg font-black text-amber-500 uppercase tracking-tighter">Upgrades</h2>
-                        <p className="text-[9px] text-stone-500 font-bold uppercase tracking-widest">
-                            Löyly: <span className="text-amber-200">{Math.floor(loyly)}</span>
-                        </p>
-                    </div>
-                </div>
+    <div
+      className="absolute inset-y-0 left-0 w-80 z-50 bg-stone-950 p-4 flex flex-col border-r-2 border-amber-700/50 overflow-y-auto shadow-[10px_0_30px_rgba(0,0,0,0.9)] animate-in slide-in-from-left duration-300 antialiased"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="flex justify-between items-center mb-4 border-b-2 border-stone-800 pb-3">
+        <div>
+          <h2 className="text-xl font-black text-amber-400 uppercase tracking-tight">Upgrades</h2>
+          <p className="text-xs text-stone-400 font-bold uppercase tracking-widest mt-1">
+            Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
+          </p>
+        </div>
+      </div>
 
                 <div className="space-y-4">
                 {UPGRADE_DEFS.map((def) => {
@@ -74,55 +74,55 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                     const levelMet = !def.levelRequirement || sauna.level >= def.levelRequirement;
 
                     return (
-                        <div key={def.id} className={`p-3 rounded-lg border transition-all ${isMaxed ? 'bg-stone-900/50 border-stone-800 opacity-60' : 'bg-stone-900 border-amber-900/30'}`}>
-                            <div className="flex gap-3">
-                                <div className="text-2xl bg-black/40 w-12 h-12 flex items-center justify-center rounded-lg border border-stone-800">
-                                    {def.icon}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex justify-between items-start mb-1">
-                                        <h3 className="font-bold text-amber-100 text-sm truncate uppercase">{def.name}</h3>
-                                        {def.id !== 'autoBucket' && (
-                                            <span className="text-[10px] font-black text-stone-500">
-                                                {current} / {max}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <p className="text-[10px] text-stone-400 mb-3 leading-tight uppercase font-medium">{def.description}</p>
-                                    
-                                    {!levelMet && !isMaxed && (
-                                        <div className="text-[10px] font-black text-red-500/80 mb-2 uppercase italic">
-                                            Requires Level {def.levelRequirement}
-                                        </div>
-                                    )}
+          <div key={def.id} className={`p-4 rounded-lg border-2 transition-all ${isMaxed ? 'bg-stone-900/80 border-stone-800 opacity-70' : 'bg-stone-900 border-amber-800/50'}`}>
+            <div className="flex gap-4">
+              <div className="text-3xl bg-black/60 w-14 h-14 flex items-center justify-center rounded-lg border-2 border-stone-700">
+                {def.icon}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-black text-amber-100 text-base truncate uppercase tracking-wide">{def.name}</h3>
+                  {def.id !== 'autoBucket' && (
+                    <span className="text-sm font-black text-amber-500">
+                      {current} / {max}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm text-stone-300 mb-3 leading-relaxed">{def.description}</p>
 
-                                    <div className="flex gap-2 items-center">
-                                        <button
-                                            disabled={isMaxed || !canAfford || !levelMet}
-                                            onClick={() => purchaseSaunaUpgrade(sauna.id, def.id, cost)}
-                                            className={`flex-1 py-1.5 px-3 rounded text-[10px] font-black uppercase tracking-widest transition-all
-                                                ${isMaxed 
-                                                    ? 'bg-stone-800 text-stone-500 cursor-not-allowed' 
-                                                    : (!canAfford || !levelMet)
-                                                        ? 'bg-stone-900 border border-stone-800 text-stone-600'
-                                                        : 'bg-amber-700 hover:bg-amber-600 text-white shadow-lg active:scale-95'
-                                                }`}
-                                        >
-                                            {isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`}
-                                        </button>
-                                        
-                                        {def.id !== 'autoBucket' && !isMaxed && (
-                                             <div className="w-16 h-1.5 bg-black/40 rounded-full overflow-hidden border border-stone-800">
-                                                <div 
-                                                    className="h-full bg-amber-600 transition-all duration-500" 
-                                                    style={{ width: `${(current / max) * 100}%` }} 
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                {!levelMet && !isMaxed && (
+                  <div className="text-sm font-black text-red-400 mb-2 uppercase tracking-wide">
+                    Requires Level {def.levelRequirement}
+                  </div>
+                )}
+
+                <div className="flex gap-3 items-center">
+                  <button
+                    disabled={isMaxed || !canAfford || !levelMet}
+                    onClick={() => purchaseSaunaUpgrade(sauna.id, def.id, cost)}
+                    className={`flex-1 py-2 px-4 rounded text-sm font-black uppercase tracking-widest transition-all
+                      ${isMaxed
+                        ? 'bg-stone-800 text-stone-500 cursor-not-allowed'
+                        : (!canAfford || !levelMet)
+                        ? 'bg-stone-900 border-2 border-stone-800 text-stone-600'
+                        : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg active:scale-95'
+                    }`}
+                  >
+                    {isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`}
+                  </button>
+
+                  {def.id !== 'autoBucket' && !isMaxed && (
+                    <div className="w-20 h-2 bg-black/60 rounded-full overflow-hidden border border-stone-700">
+                      <div
+                        className="h-full bg-amber-500 transition-all duration-500"
+                        style={{ width: `${(current / max) * 100}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
                     );
                 })}
             </div>
