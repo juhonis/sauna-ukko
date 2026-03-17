@@ -78,8 +78,12 @@ export function HUD() {
           <div className="absolute right-0 top-full mt-2 w-48 bg-stone-900 border-2 border-amber-700/50 rounded-lg shadow-xl z-50">
             <button
               onClick={() => {
+                console.log('Hard Reset button clicked in HUD');
                 if (window.confirm('Are you sure? This will delete your village forever!')) {
+                  console.log('Hard Reset confirmed in HUD, calling hardReset()');
                   hardReset();
+                } else {
+                  console.log('Hard Reset cancelled in HUD');
                 }
                 setShowSettings(false);
               }}

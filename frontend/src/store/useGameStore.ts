@@ -58,6 +58,8 @@ export interface GameState {
 	setPaused: (paused: boolean) => void;
 	hasHydrated: boolean;
 	setHasHydrated: (value: boolean) => void;
+	hardReset: () => void;
+	isResetting: boolean;
 }
 
 export const useGameStore = create<GameState>()(
@@ -361,38 +363,57 @@ export const useGameStore = create<GameState>()(
 		setHasHydrated: (value) => set({ hasHydrated: value }),
 
 		totalTicks: 0,
+		isResetting: false,
 
 		hardReset: () => {
-			if (window.confirm("Are you sure? This will delete your village forever!")) {
+			console.log("hardReset called in useGameStore");
+			// 1. Mark as resetting to prevent any further 'persist' calls from current store
+			set({ isResetting: true, isPaused: true });
+
+			// 2. Clear localStorage
 			localStorage.removeItem('sauna-ukko-storage');
+			console.log("Storage cleared. localStorage value for 'sauna-ukko-storage':", localStorage.getItem('sauna-ukko-storage'));
+
+			// 3. Clear storage using Zustand's persist API if available (best practice)
+			useGameStore.persist.clearStorage();
+			
+			// 4. Reload the page
 			window.location.reload();
-			}
       	},
 	}),
 	{
 		name: "sauna-ukko-storage",
 		storage: createJSONStorage(() => localStorage),
 		version: 1,
-		partialize: (state) => ({
-			loyly: state.loyly,
-			sisu: state.sisu,
-			ukkos: state.ukkos,
-			saunas: state.saunas,
-			totalTicks: state.totalTicks,
-			buriedUkkos: state.buriedUkkos,
-			draftBoard: state.draftBoard,
-			freeVolunteerRolls: state.freeVolunteerRolls,
-			selectedSaunaId: state.selectedSaunaId,
-			coolingZones: state.coolingZones,
-			selectedUkkoId: state.selectedUkkoId,
-			buildingBlueprint: state.buildingBlueprint,
-			isPaused: state.isPaused,
-		}),
+		partialize: (state) => {
+			// If we are resetting, don't save anything to storage
+			if (state.isResetting) return {} as any;
+
+			return {
+				loyly: state.loyly,
+				sisu: state.sisu,
+				ukkos: state.ukkos,
+				saunas: state.saunas,
+				totalTicks: state.totalTicks,
+				buriedUkkos: state.buriedUkkos,
+				draftBoard: state.draftBoard,
+				freeVolunteerRolls: state.freeVolunteerRolls,
+				selectedSaunaId: state.selectedSaunaId,
+				coolingZones: state.coolingZones,
+				selectedUkkoId: state.selectedUkkoId,
+				buildingBlueprint: state.buildingBlueprint,
+				isPaused: state.isPaused,
+			};
+		},
 		// Ensure the game starts PAUSED when loading a save
 		onRehydrateStorage: () => {
+			console.log("Store rehydration started...");
 			return (state, error) => {
+				if (error) {
+					console.error("Error during rehydration:", error);
+				}
 				if (state) {
-					//tate.setPaused(true); // Force pause on load for safety
+					console.log("Store rehydrated. Current state:", state);
 					state.setHasHydrated(true);
 				}
 			};
