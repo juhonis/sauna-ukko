@@ -1,4 +1,43 @@
-import { type Ukko } from '../types/game';
+import { type Ukko, type Sauna } from '../types/game';
+
+export interface LoylyDistribution {
+    totalLoyly: number;
+    perUkko: Map<string, number>; // ukkoId -> löyly amount
+}
+
+export const calculateLoylyDistribution = (
+    sauna: Sauna,
+    activeUkkos: Ukko[]
+): LoylyDistribution => {
+    if (activeUkkos.length === 0) {
+        return { totalLoyly: 0, perUkko: new Map() };
+    }
+
+    // Calculate social multiplier
+    let socialMult = 1.0;
+    const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
+    if (avgSocial > 7) socialMult = 1.2;
+    else if (avgSocial < 3) socialMult = 0.8;
+
+    // Calculate total ukko power
+    const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
+
+    // Combined multiplier: heat * social
+    const combinedMult = (sauna.currentTemp / 50) * socialMult;
+
+    // Total löyly for this burst/tick
+    const totalLoyly = sauna.baseLoylyBurst * combinedMult * totalPower;
+
+    // Distribute proportionally to each ukko based on their contribution
+    const perUkko = new Map<string, number>();
+    activeUkkos.forEach(u => {
+        const ukkoPower = 1 + (u.wisdom * 0.03);
+        const ukkoShare = sauna.baseLoylyBurst * combinedMult * ukkoPower;
+        perUkko.set(u.id, ukkoShare);
+    });
+
+    return { totalLoyly, perUkko };
+};
 
 export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): number => {
     const rarityMultipliers = {
