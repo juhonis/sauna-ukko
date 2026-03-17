@@ -20,6 +20,46 @@ import {
   SteamWisp
 } from './SaunaInterior';
 
+// Helper component for individual sauna slots (to satisfy Rules of Hooks)
+function SaunaSlot({ 
+    id, 
+    ukko, 
+    type = 'hot',
+    showBorder = false,
+    onClick,
+    isometricTransform 
+}: { 
+    id: string; 
+    ukko: Ukko | undefined;
+    type?: 'hot' | 'cool';
+    showBorder?: boolean;
+    onClick?: () => void;
+    isometricTransform?: string;
+}) {
+    const { setNodeRef, isOver } = useDroppable({ id });
+    const isHot = type === 'hot';
+    const overClass = isHot 
+        ? 'bg-orange-500/15 border-orange-500/50' 
+        : 'bg-cyan-500/10 border-cyan-500/50';
+    const borderStyle = showBorder 
+        ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
+        : '';
+
+    return (
+        <div 
+            ref={setNodeRef}
+            className={`flex-1 flex items-end justify-center pb-1 relative border transition-all ${borderStyle}
+                ${isOver ? overClass : ''}`}
+        >
+            {ukko && (
+                <div className="transition-all duration-700" style={{ transform: isometricTransform }}>
+                <DraggableUkko ukko={ukko} onClick={onClick} />
+            </div>
+            )}
+        </div>
+    );
+}
+
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const [isIsometric, setIsIsometric] = useState(false);
@@ -150,22 +190,14 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                 >
                                     {Array.from({ length: sauna.slots }).map((_, i) => {
                                         const ukko = getUkkoAtHotSlot(i);
-                                        const { setNodeRef, isOver } = useDroppable({ id: `sauna:${sauna.id}:hot:${i}` });
                                         return (
-                                            <div key={i}
-                                                ref={setNodeRef}
-                                                className={`flex-1 flex items-end justify-center pb-1 relative border transition-all
-                                                    ${isOver ? 'bg-orange-500/15 border-orange-500/50' : ''}`}
-                                                style={{ borderRight: i < sauna.slots - 1 ? '1px solid rgba(100,40,10,0.25)' : 'none' }}
-                                            >
-                                                {ukko ? (
-                                                    <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                        <DraggableUkko ukko={ukko}
-                                                            onClick={() => selectUkko(ukko.id)}
-                                                        />
-                                                    </div>
-                                                ) : null}
-                                            </div>
+                                            <SaunaSlot
+                                                key={`hot-${i}`}
+                                                id={`sauna:${sauna.id}:hot:${i}`}
+                                                ukko={ukko}
+                                                isometricTransform={ukkoTransform}
+                                                onClick={() => ukko && selectUkko(ukko.id)}
+                                            />
                                         );
                                     })}
 
@@ -187,22 +219,15 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     >
                                         {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
                                             const ukko = getUkkoAtCoolSlot(i);
-                                            const { setNodeRef, isOver } = useDroppable({ id: `sauna:${sauna.id}:cool:${i}` });
                                             return (
-                                                <div key={i}
-                                                    ref={setNodeRef}
-                                                    className={`flex-1 flex items-end justify-center pb-1 relative border transition-all
-                                                        ${isOver ? 'bg-cyan-500/10 border-cyan-500/50' : ''}`}
-                                                    style={{ borderRight: i < sauna.coolingSlots - 1 ? '1px solid rgba(20,60,80,0.25)' : 'none' }}
-                                                >
-                                                    {ukko ? (
-                                                        <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                            <DraggableUkko ukko={ukko} 
-                                                                onClick={() => selectUkko(ukko.id)}
-                                                            />
-                                                        </div>
-                                                    ) : null}
-                                                </div>
+                                                <SaunaSlot
+                                                    key={`cool-${i}`}
+                                                    id={`sauna:${sauna.id}:cool:${i}`}
+                                                    ukko={ukko}
+                                                    type="cool"
+                                                    isometricTransform={ukkoTransform}
+                                                    onClick={() => ukko && selectUkko(ukko.id)}
+                                                />
                                             );
                                         })}
                                         <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
