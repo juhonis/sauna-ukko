@@ -120,22 +120,24 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-                                {/* 5. Upper bench platform */}
-                                <BenchPlatform
-                                    top={44} left={16} right={110}
-                                    height={130} depth={10}
-                                    color1="#3d1e06" color2="#2e1504"
-                                    isUpper
-                                />
+      {/* 5. Upper bench platform */}
+      <BenchPlatform
+        top={44} left={16} right={110}
+        height={130} depth={10}
+        color1="#3d1e06" color2="#2e1504"
+        isUpper
+        slots={sauna.slots}
+      />
 
-                                {/* 6. Lower bench platform */}
-                                {sauna.coolingSlots > 0 && (
-                                    <BenchPlatform
-                                        bottom={60} left={32} right={130}
-                                        height={80} depth={8}
-                                        color1="#2a1204" color2="#200e03"
-                                    />
-                                )}
+      {/* 6. Lower bench platform */}
+      {sauna.coolingSlots > 0 && (
+        <BenchPlatform
+          bottom={60} left={32} right={130}
+          height={80} depth={8}
+          color1="#2a1204" color2="#200e03"
+          slots={sauna.coolingSlots}
+        />
+      )}
 
                                 {/* ── HOT BENCH DROP ZONE ── */}
                                 <div
