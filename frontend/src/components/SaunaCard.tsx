@@ -27,8 +27,12 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const [isRoundThermometer, setIsRoundThermometer] = useState(false);
     const { ukkos, selectUkko, throwWater, setSaunaHeat } = useGameStore();
 
-    const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
-    const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.status === 'cooling_off');
+    const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && u.hotSlotIndex !== null);
+    const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.coolSlotIndex !== null);
+
+    // Helper to find ukko at specific hot slot index
+    const getUkkoAtHotSlot = (index: number) => ukkosInHeat.find(u => u.hotSlotIndex === index);
+    const getUkkoAtCoolSlot = (index: number) => ukkosCooling.find(u => u.coolSlotIndex === index);
 
     const now            = Date.now();
     const timeSinceLast  = now - sauna.lastWaterThrownAt;
@@ -41,9 +45,6 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const progressInLevel = sauna.lifetimeLoyly - prevThreshold;
     const goalInLevel    = nextThreshold - prevThreshold;
     const progressPercent = Math.min(100, (progressInLevel / goalInLevel) * 100);
-
-    const { setNodeRef: setHotRef,  isOver: isHotOver  } = useDroppable({ id: `sauna:${sauna.id}:hot`  });
-    const { setNodeRef: setCoolRef, isOver: isCoolOver } = useDroppable({ id: `sauna:${sauna.id}:cool` });
 
     const floorTransform  = isIsometric ? 'rotateX(60deg) rotateZ(-45deg)' : 'none';
     const ukkoTransform   = isIsometric ? 'rotateX(-60deg) rotateZ(45deg)' : 'none';
@@ -139,23 +140,22 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
         />
       )}
 
-                                {/* ── HOT BENCH DROP ZONE ── */}
+                                {/* ── HOT BENCH SLOTS ── */}
                                 <div
-                                    ref={setHotRef}
-                                    className={`absolute flex gap-1.5 p-2 transition-all duration-300 z-10
-                                        ${isHotOver ? 'bg-orange-500/15' : ''}`}
+                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
                                     style={{
                                         top: 50, left: 20, right: 114,
                                         height: 120,
-                                        outline: isHotOver ? '2px solid rgba(249,115,22,0.7)' : '1px solid rgba(139,69,19,0.3)',
-                                        outlineOffset: -1,
                                     }}
                                 >
                                     {Array.from({ length: sauna.slots }).map((_, i) => {
-                                        const ukko = ukkosInHeat[i];
+                                        const ukko = getUkkoAtHotSlot(i);
+                                        const { setNodeRef, isOver } = useDroppable({ id: `sauna:${sauna.id}:hot:${i}` });
                                         return (
                                             <div key={i}
-                                                className="flex-1 flex items-end justify-center pb-1 relative"
+                                                ref={setNodeRef}
+                                                className={`flex-1 flex items-end justify-center pb-1 relative border transition-all
+                                                    ${isOver ? 'bg-orange-500/15 border-orange-500/50' : ''}`}
                                                 style={{ borderRight: i < sauna.slots - 1 ? '1px solid rgba(100,40,10,0.25)' : 'none' }}
                                             >
                                                 {ukko ? (
@@ -164,11 +164,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                             onClick={() => selectUkko(ukko.id)}
                                                         />
                                                     </div>
-                                                ) : (
-                                                    <span className="text-[7px] text-amber-900/30 font-black uppercase mb-2">
-                                                        {i + 1}
-                                                    </span>
-                                                )}
+                                                ) : null}
                                             </div>
                                         );
                                     })}
@@ -180,24 +176,23 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     </div>
                                 </div>
 
-                                {/* ── COOL BENCH DROP ZONE ── */}
+                                {/* ── COOL BENCH SLOTS ── */}
                                 {sauna.coolingSlots > 0 && (
                                     <div
-                                        ref={setCoolRef}
-                                        className={`absolute flex gap-1.5 p-2 transition-all duration-300 z-10
-                                            ${isCoolOver ? 'bg-cyan-500/10' : ''}`}
+                                        className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
                                         style={{
                                             bottom: 64, left: 36, right: 134,
                                             height: 70,
-                                            outline: isCoolOver ? '2px solid rgba(34,211,238,0.6)' : '1px solid rgba(30,80,100,0.25)',
-                                            outlineOffset: -1,
                                         }}
                                     >
                                         {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
-                                            const ukko = ukkosCooling[i];
+                                            const ukko = getUkkoAtCoolSlot(i);
+                                            const { setNodeRef, isOver } = useDroppable({ id: `sauna:${sauna.id}:cool:${i}` });
                                             return (
                                                 <div key={i}
-                                                    className="flex-1 flex items-end justify-center pb-1 relative"
+                                                    ref={setNodeRef}
+                                                    className={`flex-1 flex items-end justify-center pb-1 relative border transition-all
+                                                        ${isOver ? 'bg-cyan-500/10 border-cyan-500/50' : ''}`}
                                                     style={{ borderRight: i < sauna.coolingSlots - 1 ? '1px solid rgba(20,60,80,0.25)' : 'none' }}
                                                 >
                                                     {ukko ? (
@@ -206,11 +201,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                                                 onClick={() => selectUkko(ukko.id)}
                                                             />
                                                         </div>
-                                                    ) : (
-                                                        <span className="text-[7px] text-cyan-900/30 font-black uppercase mb-1">
-                                                            {i + 1}
-                                                        </span>
-                                                    )}
+                                                    ) : null}
                                                 </div>
                                             );
                                         })}
