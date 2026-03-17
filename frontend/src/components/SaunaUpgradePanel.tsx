@@ -65,7 +65,7 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                             break;
                         case 'autoRest':
                             alreadyOwned = sauna.upgrades.hasAutoRest;
-                            isMaxed = alreadyOwned;
+                            isMaxed = alreadyOwned || sauna.coolingSlots === 0;
                             break;
                     }
 
@@ -100,6 +100,12 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                   </div>
                 )}
 
+                {def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned && (
+                  <div className="text-sm font-black text-red-400 mb-2 uppercase tracking-wide">
+                    Requires Cooling Porch
+                  </div>
+                )}
+
                 <div className="flex gap-3 items-center">
                   <button
                     disabled={isMaxed || !canAfford || !levelMet}
@@ -112,7 +118,9 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                         : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg active:scale-95'
                     }`}
                   >
-                    {isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`}
+                    {def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned 
+                    ? 'No Cooling' 
+                    : (isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`)}
                   </button>
 
                   {def.id !== 'autoBucket' && def.id !== 'autoRest' && !isMaxed && (
