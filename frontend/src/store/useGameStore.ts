@@ -248,6 +248,20 @@ export const useGameStore = create<GameState>()(
 			} : s)
 		})),
 
+		toggleAutoRest: (saunaId) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === saunaId ? {
+				...s,
+				upgrades: { ...s.upgrades, autoRestOn: !s.upgrades.autoRestOn }
+			} : s)
+		})),
+
+		setAutoRestThreshold: (saunaId, threshold: number) => set((state) => ({
+			saunas: state.saunas.map(s => s.id === saunaId ? {
+				...s,
+				upgrades: { ...s.upgrades, autoRestThreshold: Math.max(1, Math.min(100, threshold)) }
+			} : s)
+		})),
+
 		purchaseSaunaUpgrade: (saunaId, upgradeType, cost) => set((state) => {
 			if (state.loyly < cost) return state;
 
@@ -266,6 +280,8 @@ export const useGameStore = create<GameState>()(
 						coolingSlots += 1;
 					} else if (upgradeType === 'autoBucket') {
 						up.hasAutoBucket = true;
+					} else if (upgradeType === 'autoRest') {
+						up.hasAutoRest = true;
 					} else if (upgradeType === 'stone' && up.stoneQuality < s.maxStoneQuality) {
 						up.stoneQuality += 1;
 						loylyDecay += 1;
