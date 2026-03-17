@@ -48,7 +48,7 @@ function SaunaSlot({
     return (
         <div 
             ref={setNodeRef}
-            className={`flex-1 flex items-end justify-center pb-1 relative border transition-all ${borderStyle}
+            className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
                 ${isOver ? overClass : ''}`}
         >
             {ukko && (
