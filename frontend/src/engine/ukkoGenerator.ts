@@ -107,5 +107,8 @@ export const generateRandomUkko = (tier: string): Ukko => {
         totalLoylyGenerated: 0,
         autoCoolDown: false,
         autoDrink: false,
+
+        hotSlotIndex: null,
+        coolSlotIndex: null
     };
 };
