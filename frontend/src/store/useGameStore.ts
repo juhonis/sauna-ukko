@@ -63,7 +63,7 @@ export interface GameState {
 export const useGameStore = create<GameState>()(
 	persist(
 		(set, get) => ({
-		loyly: 1000,
+		loyly: 100,
 		sisu: 0,
 		ukkos: [],
 		saunas: [
