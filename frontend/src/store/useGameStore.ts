@@ -385,13 +385,14 @@ export const useGameStore = create<GameState>()(
 			selectedSaunaId: state.selectedSaunaId,
 			coolingZones: state.coolingZones,
 			selectedUkkoId: state.selectedUkkoId,
-			buildingBlueprint: state.buildingBlueprint
+			buildingBlueprint: state.buildingBlueprint,
+			isPaused: state.isPaused,
 		}),
 		// Ensure the game starts PAUSED when loading a save
 		onRehydrateStorage: () => {
 			return (state, error) => {
 				if (state) {
-					state.setPaused(true); // Force pause on load for safety
+					//tate.setPaused(true); // Force pause on load for safety
 					state.setHasHydrated(true);
 				}
 			};
