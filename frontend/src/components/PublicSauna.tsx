@@ -31,17 +31,39 @@ export function PublicSauna() {
         >
           Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free)` : '(1 Sisu)'}
         </button>
-                    <button 
-                        onClick={() => refreshDraft('Hero')} 
-                        disabled={sisu < 5}
-                        className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
-                            ${sisu >= 5 
-                                ? 'bg-amber-800 hover:bg-amber-700 text-amber-100 border-amber-900' 
-                                : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
-                            }`}
-                    >
-                        Village Hero (5 Sisu)
-                    </button>
+        <button 
+            onClick={() => refreshDraft('Hero')} 
+            disabled={sisu < 5}
+            className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
+                ${sisu >= 5 
+                    ? 'bg-amber-800 hover:bg-amber-700 text-amber-100 border-amber-900' 
+                    : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
+                }`}
+        >
+            Hero (5)
+        </button>
+        <button 
+            onClick={() => refreshDraft('Legend')} 
+            disabled={sisu < 20}
+            className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
+                ${sisu >= 20 
+                    ? 'bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700' 
+                    : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
+                }`}
+        >
+            Legend (20)
+        </button>
+        <button 
+            onClick={() => refreshDraft('Grandmaster')} 
+            disabled={sisu < 100}
+            className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
+                ${sisu >= 100 
+                    ? 'bg-amber-700 hover:bg-amber-600 text-amber-100 border-amber-500' 
+                    : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
+                }`}
+        >
+            Grandmaster (100)
+        </button>
                 </div>
             </div>
 

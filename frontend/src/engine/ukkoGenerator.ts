@@ -54,18 +54,27 @@ export const generateRandomUkko = (tier: string): Ukko => {
     let rarity: Rarity = 'Common';
     const roll = Math.random() * 100;
 
-    if (tier === 'Legend') {
-        rarity = roll > 30 ? 'Legendary' : 'Epic';
-  } else if (tier === 'Hero') {
-    if (roll > 95) rarity = 'Legendary';
-    else if (roll > 80) rarity = 'Epic';
-    else if (roll > 20) rarity = 'Rare';
-    // else remains Common (0-20%)
-  } else {
-    // Volunteer tier: Free (10m refresh) - 85/14/1/0% distribution
-    if (roll > 99) rarity = 'Epic';
-    else if (roll > 85) rarity = 'Rare';
-    // else remains Common (0-85%)
+    if (tier === 'Grandmaster') {
+        // 10% Rare, 60% Epic, 30% Legendary
+        if (roll > 70) rarity = 'Legendary';
+        else if (roll > 10) rarity = 'Epic';
+        // else remains Rare (0-10%)
+    } else if (tier === 'Legend') {
+        // 40% Rare, 45% Epic, 15% Legendary
+        if (roll > 85) rarity = 'Legendary';
+        else if (roll > 40) rarity = 'Epic';
+        // else remains Rare (0-40%)
+    } else if (tier === 'Hero') {
+        // 20% Common, 60% Rare, 15% Epic, 5% Legendary
+        if (roll > 95) rarity = 'Legendary';
+        else if (roll > 80) rarity = 'Epic';
+        else if (roll > 20) rarity = 'Rare';
+        // else remains Common (0-20%)
+    } else {
+        // Volunteer tier: 85/14/1/0% distribution
+        if (roll > 99) rarity = 'Epic';
+        else if (roll > 85) rarity = 'Rare';
+        // else remains Common (0-85%)
     }
 
     const archKeys = Object.keys(ARCHETYPES);

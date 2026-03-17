@@ -48,7 +48,7 @@ export interface GameState {
     toggleAutoBucket: (saunaId: string) => void;
 
 	// Actions - Drafting
-	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend') => void;
+	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend' | 'Grandmaster') => void;
 	claimDraftUkko: (index: number) => void;
 
 	// The Loop
@@ -295,7 +295,9 @@ export const useGameStore = create<GameState>()(
 			if (tier === 'Hero') {
 				cost = 5;
 			} else if (tier === 'Legend') {
-				cost = 50;
+				cost = 20;
+			} else if (tier === 'Grandmaster') {
+				cost = 100;
 			} else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
 				cost = 1;
 			}
