@@ -96,7 +96,7 @@ function App() {
             }
             const newStatus = ukko.currentStamina <= 0 ? 'fainted' : 'idle';
             console.log(`Ukko status updated ${newStatus}`)
-            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition: cellIndex });
+            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition: cellIndex, hotSlotIndex: null, coolSlotIndex: null });
         } else if (destination === 'yard') {
             const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
             
@@ -119,32 +119,45 @@ function App() {
             
             const newStatus = ukko.currentStamina <= 0 ? 'fainted' : 'idle';
             console.log(`Ukko status updated ${newStatus}`)
-            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition });
+            updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition, hotSlotIndex: null, coolSlotIndex: null });
         } else if (destination.startsWith('sauna:')) {
-            const [, saunaId, type] = destination.split(':');
+            const parts = destination.split(':');
+            const saunaId = parts[1];
+            const type = parts[2];
+            const slotIndex = parts[3] ? parseInt(parts[3], 10) : null;
+            
             const targetSauna = saunas.find(s => s.id === saunaId);
-            if (!targetSauna) return;
+            if (!targetSauna || slotIndex === null) return;
 
             const isHot = type === 'hot';
-            const currentOccupants = ukkos.filter(u => 
-                u.locationId === saunaId && 
-                (isHot 
-                    ? (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead') 
-                    : u.status === 'cooling_off')
-            );
-
             const maxSlots = isHot ? targetSauna.slots : targetSauna.coolingSlots;
 
-            // Prevent drop if slot is full (and ukko isn't already in this specific zone)
-            const isAlreadyInZone = ukko.locationId === saunaId && (isHot ? (ukko.status === 'in_sauna' || ukko.status === 'fainted' || ukko.status === 'dead') : ukko.status === 'cooling_off');
+            // Validate slot index is within bounds
+            if (slotIndex < 0 || slotIndex >= maxSlots) {
+                console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
+                return;
+            }
+
+            // Check if the specific slot is occupied
+            const isSlotOccupied = ukkos.some(u => 
+                u.locationId === saunaId && 
+                (isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
+            );
+
+            // Prevent drop if slot is occupied (and ukko isn't already in this specific slot)
+            const isAlreadyInSlot = ukko.locationId === saunaId && 
+                (isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
             
-            if (currentOccupants.length >= maxSlots && !isAlreadyInZone) {
-                console.log(`[DND] Prevented drop: ${isHot ? 'Hot' : 'Cool'} area in ${targetSauna.name} is full.`);
+            if (isSlotOccupied && !isAlreadyInSlot) {
+                console.log(`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`);
                 return;
             }
 
             const status = isHot ? 'in_sauna' : 'cooling_off';
-            updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null });
+            const slotUpdate = isHot 
+                ? { hotSlotIndex: slotIndex, coolSlotIndex: null }
+                : { coolSlotIndex: slotIndex, hotSlotIndex: null };
+            updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
         }
     };
 

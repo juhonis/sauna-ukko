@@ -65,6 +65,49 @@ export const runGameTick = (state: GameState) => {
             s.loylyTicksLeft -= 1;
         }
 
+        // --- 4b. AUTO-REST ---
+        if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
+            const threshold = s.upgrades.autoRestThreshold;
+            const ukkosInSauna = state.ukkos.filter(u => u.locationId === s.id);
+            const ukkosHeating = ukkosInSauna.filter(u => u.status === 'in_sauna' && u.hotSlotIndex !== null);
+            const ukkosCooling = ukkosInSauna.filter(u => u.status === 'cooling_off' && u.coolSlotIndex !== null);
+
+            // Find available cooling slot
+            const occupiedCoolSlots = new Set(ukkosCooling.map(u => u.coolSlotIndex));
+            const availableCoolSlot = Array.from({ length: s.coolingSlots })
+                .findIndex((_, i) => !occupiedCoolSlots.has(i));
+
+            // Find available heating slot
+            const occupiedHotSlots = new Set(ukkosHeating.map(u => u.hotSlotIndex));
+            const availableHotSlot = Array.from({ length: s.slots })
+                .findIndex((_, i) => !occupiedHotSlots.has(i));
+
+            // Check for ukkos needing to move to cooling
+            if (availableCoolSlot !== -1) {
+                const ukkoToCool = ukkosHeating.find(u => u.currentStamina <= threshold);
+                if (ukkoToCool) {
+                    // We'll mark this ukko for moving - handled below
+                    state.ukkos = state.ukkos.map(u => 
+                        u.id === ukkoToCool.id 
+                            ? { ...u, hotSlotIndex: null, coolSlotIndex: availableCoolSlot, status: 'cooling_off' }
+                            : u
+                    );
+                }
+            }
+
+            // Check for ukkos needing to move back to heating
+            if (availableHotSlot !== -1) {
+                const ukkoToHeat = ukkosCooling.find(u => u.currentStamina >= u.maxStamina);
+                if (ukkoToHeat) {
+                    state.ukkos = state.ukkos.map(u => 
+                        u.id === ukkoToHeat.id 
+                            ? { ...u, coolSlotIndex: null, hotSlotIndex: availableHotSlot, status: 'in_sauna' }
+                            : u
+                    );
+                }
+            }
+        }
+
         // --- 5. LEVELING ---
         const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
         if (newLevel !== s.level) {

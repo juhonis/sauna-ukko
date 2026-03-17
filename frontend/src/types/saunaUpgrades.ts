@@ -1,5 +1,5 @@
 export interface UpgradeDef {
-    id: 'bench' | 'porch' | 'stone' | 'insulation' | 'autoBucket';
+    id: 'bench' | 'porch' | 'stone' | 'insulation' | 'autoBucket' | 'autoRest';
     name: string;
     description: string;
     icon: string;
@@ -15,6 +15,15 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
         description: 'Automatically throws water when ready.',
         icon: '🪣',
         baseCost: 50,
+        costMultiplier: 1,
+        levelRequirement: 1,
+    },
+    {
+        id: 'autoRest',
+        name: 'Auto-Rest',
+        description: 'Auto-moves ukkos to cooling when stamina low, back to heat when full.',
+        icon: '💤',
+        baseCost: 75,
         costMultiplier: 1,
         levelRequirement: 1,
     },
@@ -55,6 +64,6 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
 ];
 
 export const calculateUpgradeCost = (def: UpgradeDef, currentLevel: number): number => {
-    if (def.id === 'autoBucket') return def.baseCost;
+    if (def.id === 'autoBucket' || def.id === 'autoRest') return def.baseCost;
     return Math.floor(def.baseCost * Math.pow(def.costMultiplier, currentLevel));
 };

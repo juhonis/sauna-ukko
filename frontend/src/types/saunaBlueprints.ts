@@ -288,7 +288,10 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
             insulationLevel: 0,
             stoneQuality: 0,
             hasAutoBucket: false,
-            autoBucketOn: false
+            autoBucketOn: false,
+            hasAutoRest: false,
+            autoRestOn: false,
+            autoRestThreshold: 10
         }
     };
 };

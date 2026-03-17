@@ -20,6 +20,46 @@ import {
   SteamWisp
 } from './SaunaInterior';
 
+// Helper component for individual sauna slots (to satisfy Rules of Hooks)
+function SaunaSlot({ 
+    id, 
+    ukko, 
+    type = 'hot',
+    showBorder = false,
+    onClick,
+    isometricTransform 
+}: { 
+    id: string; 
+    ukko: Ukko | undefined;
+    type?: 'hot' | 'cool';
+    showBorder?: boolean;
+    onClick?: () => void;
+    isometricTransform?: string;
+}) {
+    const { setNodeRef, isOver } = useDroppable({ id });
+    const isHot = type === 'hot';
+    const overClass = isHot 
+        ? 'bg-orange-500/15 border-orange-500/50' 
+        : 'bg-cyan-500/10 border-cyan-500/50';
+    const borderStyle = showBorder 
+        ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
+        : '';
+
+    return (
+        <div 
+            ref={setNodeRef}
+            className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
+                ${isOver ? overClass : ''}`}
+        >
+            {ukko && (
+                <div className="transition-all duration-700" style={{ transform: isometricTransform }}>
+                <DraggableUkko ukko={ukko} onClick={onClick} />
+            </div>
+            )}
+        </div>
+    );
+}
+
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
 export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const [isIsometric, setIsIsometric] = useState(false);
@@ -27,8 +67,12 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const [isRoundThermometer, setIsRoundThermometer] = useState(false);
     const { ukkos, selectUkko, throwWater, setSaunaHeat } = useGameStore();
 
-    const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && (u.status === 'in_sauna' || u.status === 'fainted' || u.status === 'dead'));
-    const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.status === 'cooling_off');
+    const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && u.hotSlotIndex !== null);
+    const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.coolSlotIndex !== null);
+
+    // Helper to find ukko at specific hot slot index
+    const getUkkoAtHotSlot = (index: number) => ukkosInHeat.find(u => u.hotSlotIndex === index);
+    const getUkkoAtCoolSlot = (index: number) => ukkosCooling.find(u => u.coolSlotIndex === index);
 
     const now            = Date.now();
     const timeSinceLast  = now - sauna.lastWaterThrownAt;
@@ -41,9 +85,6 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const progressInLevel = sauna.lifetimeLoyly - prevThreshold;
     const goalInLevel    = nextThreshold - prevThreshold;
     const progressPercent = Math.min(100, (progressInLevel / goalInLevel) * 100);
-
-    const { setNodeRef: setHotRef,  isOver: isHotOver  } = useDroppable({ id: `sauna:${sauna.id}:hot`  });
-    const { setNodeRef: setCoolRef, isOver: isCoolOver } = useDroppable({ id: `sauna:${sauna.id}:cool` });
 
     const floorTransform  = isIsometric ? 'rotateX(60deg) rotateZ(-45deg)' : 'none';
     const ukkoTransform   = isIsometric ? 'rotateX(-60deg) rotateZ(45deg)' : 'none';
@@ -120,54 +161,43 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-                                {/* 5. Upper bench platform */}
-                                <BenchPlatform
-                                    top={44} left={16} right={110}
-                                    height={130} depth={10}
-                                    color1="#3d1e06" color2="#2e1504"
-                                    isUpper
-                                />
+      {/* 5. Upper bench platform */}
+      <BenchPlatform
+        top={44} left={16} right={110}
+        height={130} depth={10}
+        color1="#3d1e06" color2="#2e1504"
+        isUpper
+        slots={sauna.slots}
+      />
 
-                                {/* 6. Lower bench platform */}
-                                {sauna.coolingSlots > 0 && (
-                                    <BenchPlatform
-                                        bottom={60} left={32} right={130}
-                                        height={80} depth={8}
-                                        color1="#2a1204" color2="#200e03"
-                                    />
-                                )}
+      {/* 6. Lower bench platform */}
+      {sauna.coolingSlots > 0 && (
+        <BenchPlatform
+          bottom={60} left={32} right={130}
+          height={80} depth={8}
+          color1="#2a1204" color2="#200e03"
+          slots={sauna.coolingSlots}
+        />
+      )}
 
-                                {/* ── HOT BENCH DROP ZONE ── */}
+                                {/* ── HOT BENCH SLOTS ── */}
                                 <div
-                                    ref={setHotRef}
-                                    className={`absolute flex gap-1.5 p-2 transition-all duration-300 z-10
-                                        ${isHotOver ? 'bg-orange-500/15' : ''}`}
+                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
                                     style={{
                                         top: 50, left: 20, right: 114,
                                         height: 120,
-                                        outline: isHotOver ? '2px solid rgba(249,115,22,0.7)' : '1px solid rgba(139,69,19,0.3)',
-                                        outlineOffset: -1,
                                     }}
                                 >
                                     {Array.from({ length: sauna.slots }).map((_, i) => {
-                                        const ukko = ukkosInHeat[i];
+                                        const ukko = getUkkoAtHotSlot(i);
                                         return (
-                                            <div key={i}
-                                                className="flex-1 flex items-end justify-center pb-1 relative"
-                                                style={{ borderRight: i < sauna.slots - 1 ? '1px solid rgba(100,40,10,0.25)' : 'none' }}
-                                            >
-                                                {ukko ? (
-                                                    <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                        <DraggableUkko ukko={ukko}
-                                                            onClick={() => selectUkko(ukko.id)}
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-[7px] text-amber-900/30 font-black uppercase mb-2">
-                                                        {i + 1}
-                                                    </span>
-                                                )}
-                                            </div>
+                                            <SaunaSlot
+                                                key={`hot-${i}`}
+                                                id={`sauna:${sauna.id}:hot:${i}`}
+                                                ukko={ukko}
+                                                isometricTransform={ukkoTransform}
+                                                onClick={() => ukko && selectUkko(ukko.id)}
+                                            />
                                         );
                                     })}
 
@@ -178,38 +208,26 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     </div>
                                 </div>
 
-                                {/* ── COOL BENCH DROP ZONE ── */}
+                                {/* ── COOL BENCH SLOTS ── */}
                                 {sauna.coolingSlots > 0 && (
                                     <div
-                                        ref={setCoolRef}
-                                        className={`absolute flex gap-1.5 p-2 transition-all duration-300 z-10
-                                            ${isCoolOver ? 'bg-cyan-500/10' : ''}`}
+                                        className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
                                         style={{
                                             bottom: 64, left: 36, right: 134,
                                             height: 70,
-                                            outline: isCoolOver ? '2px solid rgba(34,211,238,0.6)' : '1px solid rgba(30,80,100,0.25)',
-                                            outlineOffset: -1,
                                         }}
                                     >
                                         {Array.from({ length: sauna.coolingSlots }).map((_, i) => {
-                                            const ukko = ukkosCooling[i];
+                                            const ukko = getUkkoAtCoolSlot(i);
                                             return (
-                                                <div key={i}
-                                                    className="flex-1 flex items-end justify-center pb-1 relative"
-                                                    style={{ borderRight: i < sauna.coolingSlots - 1 ? '1px solid rgba(20,60,80,0.25)' : 'none' }}
-                                                >
-                                                    {ukko ? (
-                                                        <div className="transition-all duration-700" style={{ transform: ukkoTransform }}>
-                                                            <DraggableUkko ukko={ukko} 
-                                                                onClick={() => selectUkko(ukko.id)}
-                                                            />
-                                                        </div>
-                                                    ) : (
-                                                        <span className="text-[7px] text-cyan-900/30 font-black uppercase mb-1">
-                                                            {i + 1}
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                <SaunaSlot
+                                                    key={`cool-${i}`}
+                                                    id={`sauna:${sauna.id}:cool:${i}`}
+                                                    ukko={ukko}
+                                                    type="cool"
+                                                    isometricTransform={ukkoTransform}
+                                                    onClick={() => ukko && selectUkko(ukko.id)}
+                                                />
                                             );
                                         })}
                                         <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
@@ -270,6 +288,27 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                         >
                                             <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all ${sauna.upgrades.autoBucketOn ? 'left-4' : 'left-0.5'}`} />
                                         </button>
+                                    </div>
+                                )}
+
+                                {/* Auto Rest toggle */}
+                                {sauna.upgrades?.hasAutoRest && (
+                                    <div className="absolute bottom-4 left-20 flex items-center gap-2 z-20"
+                                        style={{
+                                            background: 'rgba(10,6,2,0.7)',
+                                            border: '1px solid rgba(100,50,10,0.4)',
+                                            borderRadius: 4, padding: '3px 8px',
+                                        }}
+                                    >
+                                        <span className="text-[8px] font-black uppercase tracking-widest"
+                                            style={{ color: 'rgba(160,80,20,0.7)' }}>Rest</span>
+                                        <button
+                                            onClick={() => useGameStore.getState().toggleAutoRest(sauna.id)}
+                                            className={`w-8 h-4 rounded-full relative transition-colors ${sauna.upgrades.autoRestOn ? 'bg-cyan-600' : 'bg-stone-800'}`}
+                                        >
+                                            <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all ${sauna.upgrades.autoRestOn ? 'left-4' : 'left-0.5'}`} />
+                                        </button>
+                                        <span className="text-[6px] text-cyan-400">≤{sauna.upgrades.autoRestThreshold}</span>
                                     </div>
                                 )}
 

@@ -31,7 +31,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
                     ${ukko.status === 'cooling_off' ? 'bg-cyan-950/20' : ''}
                     ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing' : ''}
                 `}
-                title={ukko.name}
+                title={`${ukko.name} (Age: ${Math.floor(ukko.ageInTicks / 12)})`}
             >
                 <UkkoAvatar appearance={ukko.appearance} status={ukko.status} size={3} />
             </button>
@@ -85,7 +85,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
 
             {/* Name (Tiny) */}
             <span className="text-[9px] font-black uppercase text-stone-400 tracking-tighter truncate max-w-[60px]">
-                {ukko.name}
+              {ukko.name} <span className="text-[8px] text-stone-600">({Math.floor(ukko.ageInTicks / 12)})</span>
             </span>
 
             {/* Actions (Floating bottom) */}

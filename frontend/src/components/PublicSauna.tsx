@@ -52,7 +52,9 @@ export function PublicSauna() {
             <div className="relative z-10 flex flex-col h-full">
               {/* Header: Name, Rarity, Archetype */}
               <div className="mb-3 border-b border-stone-800 pb-2">
-                <h4 className="font-black text-lg text-amber-50 leading-tight uppercase tracking-tighter truncate">{ukko.name}</h4>
+                <h4 className="font-black text-lg text-amber-50 leading-tight uppercase tracking-tighter truncate">
+                  {ukko.name} <span className="text-stone-500 text-sm">(Age: {Math.floor(ukko.ageInTicks / 12)})</span>
+                </h4>
                 <div className="flex justify-between items-center mt-1">
                   <p className={`text-[9px] uppercase font-bold tracking-widest ${rarityColors[ukko.rarity]}`}>
                     {ukko.rarity}

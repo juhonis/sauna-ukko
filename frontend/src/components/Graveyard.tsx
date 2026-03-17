@@ -14,7 +14,7 @@ export function Graveyard() {
                 {deadUkkos.map(ukko => (
                     <div key={ukko.id} className="p-4 bg-stone-900/40 border-2 border-stone-800 rounded-lg flex items-center justify-between gap-4 grayscale">
                         <div className="flex flex-col">
-                            <h4 className="font-bold text-stone-400 text-sm leading-tight uppercase tracking-tighter">{ukko.name} (RIP)</h4>
+                            <h4 className="font-bold text-stone-400 text-sm leading-tight uppercase tracking-tighter">{ukko.name} (RIP, Age: {Math.floor(ukko.ageInTicks / 12)})</h4>
                             <p className="text-[10px] text-stone-600 font-bold uppercase tracking-widest mt-1">
                                 {Math.floor(ukko.totalLoylyGenerated)} Löyly Generated
                             </p>

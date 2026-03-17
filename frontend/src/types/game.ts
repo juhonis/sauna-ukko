@@ -53,6 +53,8 @@ export interface Ukko {
     causeOfDeath?: 'heat' | 'age' | null;
     locationId: string | null;
     yardPosition: number | null;
+    hotSlotIndex: number | null;
+    coolSlotIndex: number | null;
     totalLoylyGenerated: number;
 
     // Automation
@@ -67,6 +69,9 @@ export interface SaunaUpgrades {
     stoneQuality: number;    // +1 Loyly Decay per level
     hasAutoBucket: boolean;  // Toggleable
     autoBucketOn: boolean;   // The actual toggle state
+    hasAutoRest: boolean;    // Auto-rest upgrade purchased
+    autoRestOn: boolean;     // Auto-rest enabled
+    autoRestThreshold: number; // Stamina threshold to move to cooling (default 10)
 }
 
 export interface Sauna {

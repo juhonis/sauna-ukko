@@ -63,6 +63,10 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                             alreadyOwned = sauna.upgrades.hasAutoBucket;
                             isMaxed = alreadyOwned;
                             break;
+                        case 'autoRest':
+                            alreadyOwned = sauna.upgrades.hasAutoRest;
+                            isMaxed = alreadyOwned || sauna.coolingSlots === 0;
+                            break;
                     }
 
                     const currentUpgradeLevel = (def.id === 'bench' || def.id === 'porch') 
@@ -82,7 +86,7 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-black text-amber-100 text-base truncate uppercase tracking-wide">{def.name}</h3>
-                  {def.id !== 'autoBucket' && (
+                  {def.id !== 'autoBucket' && def.id !== 'autoRest' && (
                     <span className="text-sm font-black text-amber-500">
                       {current} / {max}
                     </span>
@@ -93,6 +97,12 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                 {!levelMet && !isMaxed && (
                   <div className="text-sm font-black text-red-400 mb-2 uppercase tracking-wide">
                     Requires Level {def.levelRequirement}
+                  </div>
+                )}
+
+                {def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned && (
+                  <div className="text-sm font-black text-red-400 mb-2 uppercase tracking-wide">
+                    Requires Cooling Porch
                   </div>
                 )}
 
@@ -108,10 +118,12 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                         : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg active:scale-95'
                     }`}
                   >
-                    {isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`}
+                    {def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned 
+                    ? 'No Cooling' 
+                    : (isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`)}
                   </button>
 
-                  {def.id !== 'autoBucket' && !isMaxed && (
+                  {def.id !== 'autoBucket' && def.id !== 'autoRest' && !isMaxed && (
                     <div className="w-20 h-2 bg-black/60 rounded-full overflow-hidden border border-stone-700">
                       <div
                         className="h-full bg-amber-500 transition-all duration-500"

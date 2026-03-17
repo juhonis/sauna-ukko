@@ -17,7 +17,9 @@ export function CoolingZoneCard({ zone }) {
                             {ukko ? (
                                 <div className="text-center">
                                     <span className="text-2xl">🧊</span>
-                                    <div className="text-[10px] truncate w-20">{ukko.name}</div>
+                                    <div className="text-[10px] truncate w-20">
+                                      {ukko.name} <span className="text-[9px] text-stone-500">({Math.floor(ukko.ageInTicks / 12)})</span>
+                                    </div>
                                     <button 
                                         className="text-[10px] bg-blue-700 px-1 mt-1"
                                         onClick={() => updateUkko(ukko.id, { status: 'idle', locationId: null })}
