@@ -1,6 +1,6 @@
 # SAUNA-UKKO: Balance Values & Development TODOs
 
-> **Last Updated:** March 15, 2026
+> **Last Updated:** March 17, 2026
 > **Purpose:** Track all balance values, TODOs, and known discrepancies between design docs and implementation
 
 ---
@@ -19,11 +19,15 @@
 
 ### 1.3 Draft Probabilities (Fixed)
 - **Issue:** Hero tier probabilities didn't match docs
-- **Fix:** Updated `ukkoGenerator.ts`
-- **Current Distribution:**
-  - **Volunteer (Free):** 85% Common, 14% Rare, 1% Epic, 0% Legendary
-  - **Village Hero (5 Sisu):** 20% Common, 60% Rare, 15% Epic, 5% Legendary
-  - **Sisu Legend (50 Sisu):** 0% Common, 20% Rare, 50% Epic, 30% Legendary
+- **Fix:** Updated `ukkoGenerator.ts` with 4-tier system
+- **Current Distribution (4 Tiers):**
+
+| Tier | Cost | Common | Rare | Epic | Legendary |
+|------|------|--------|------|------|-----------|
+| **Volunteer** | 3 Free → 1 Sisu | 85% | 14% | 1% | 0% |
+| **Village Hero** | 5 Sisu | 20% | 60% | 15% | 5% |
+| **Regional Legend** | 20 Sisu | 0% | 40% | 45% | 15% |
+| **Sauna Grandmaster** | 100 Sisu | 0% | 10% | 60% | 30% |
 
 ### 1.4 Traits System (Fixed)
 - **Issue:** Ukkos generated with empty traits array
@@ -36,13 +40,14 @@
 
 ### 2.1 Sauna Upgrades
 
-| Upgrade | Base Cost | Cost Multiplier | Max Level | Level Req |
-|---------|-----------|-----------------|-----------|-----------|
-| Auto-Bucket | 50 Löyly | 1.0 (fixed) | 1 | Level 1 |
-| Bench Expansion | 500 Löyly | 2.5 | Blueprint defined | - |
-| Porch (Cooling Slot) | 800 Löyly | 3.0 | Blueprint defined | Level 2 |
-| Stone Quality | 300 Löyly | 1.8 | Blueprint defined | - |
-| Insulation | 1,000 Löyly | 4.0 | Blueprint defined | Level 3 |
+| Upgrade | Base Cost | Cost Multiplier | Max Level | Level Req | Notes |
+|---------|-----------|-----------------|-----------|-----------|-------|
+| Auto-Bucket | 50 Löyly | 1.0 (fixed) | 1 | Level 1 | Auto-throws water when ready |
+| **Auto-Rest** | **75 Löyly** | **1.0 (fixed)** | **1** | **Level 1** | **Auto-moves ukkos between hot/cooling slots** |
+| Bench Expansion | 500 Löyly | 2.5 | Blueprint defined | - | +1 Hot slot |
+| Porch (Cooling Slot) | 800 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot (required for Auto-Rest) |
+| Stone Quality | 300 Löyly | 1.8 | Blueprint defined | - | +Löyly decay per tick |
+| Insulation | 1,000 Löyly | 4.0 | Blueprint defined | Level 3 | -10% damage per level |
 
 ### 2.2 Sauna XP Thresholds
 
@@ -85,11 +90,17 @@
 Sisu = Floor(Total_Loyly_Generated / 100) × Rarity_Multiplier × Age_Multiplier × Death_Cause_Multiplier
 ```
 
-**Age Multiplier:**
-- < 50% life: 0.5x
-- 50-80% life: 1.0x
-- 80-100% life: 1.5x
-- > 100% life: 2.0x
+**Age Multiplier (Linear Formula):**
+- **≤ 40 years:** 1.0x (base value)
+- **> 40 years:** `1.0 + ((Age - 40) × 0.02)` per year above 40
+
+**Examples:**
+| Age | Calculation | Multiplier |
+|-----|-------------|------------|
+| 40 | 1.0 + ((40-40) × 0.02) | **1.0x** |
+| 50 | 1.0 + ((50-40) × 0.02) | **1.2x** |
+| 70 | 1.0 + ((70-40) × 0.02) | **1.6x** |
+| 100 | 1.0 + ((100-40) × 0.02) | **2.2x** |
 
 **Death Cause Multiplier:**
 - Heatstroke: 1.5x
@@ -171,9 +182,10 @@ Löyly Bonus per Wisdom Point: +3%
   - Iron Heart: Reduce fainted vulnerability
   - Gene Editing: +Base Stats
 
-- [ ] **UI/UX** - Implement drag-and-drop system
+- [x] **~~UI/UX - Drag-and-Drop System~~** ✅ COMPLETED
   - From Yard to Sauna slots
   - Between hot/cooling slots
+  - Implemented with proper slot index tracking
 
 ### 3.3 Low Priority
 
@@ -263,6 +275,12 @@ At 40°C starter max:
 
 | Date | Change | File |
 |------|--------|------|
+| 2026-03-17 | Fixed sauna leveling temp scaling bug | tickEngine.ts |
+| 2026-03-17 | Added Auto-Rest upgrade | saunaUpgrades.ts, tickEngine.ts, SaunaCard.tsx |
+| 2026-03-17 | Implemented 4-tier draft system (added Legend/Grandmaster) | ukkoGenerator.ts, PublicSauna.tsx, useGameStore.ts |
+| 2026-03-17 | Centralized löyly calculation in calculations.ts | calculations.ts, tickEngine.ts, useGameStore.ts |
+| 2026-03-17 | Updated Sisu formula to linear age multiplier | calculations.ts |
+| 2026-03-17 | Implemented drag-and-drop system | App.tsx, SaunaCard.tsx, Yard.tsx |
 | 2026-03-15 | Fixed auto-bucket cost 5→50 | saunaUpgrades.ts |
 | 2026-03-15 | Fixed aging death chance 0.005→0.05 | tickEngine.ts |
 | 2026-03-15 | Fixed Hero tier probabilities | ukkoGenerator.ts |
