@@ -120,10 +120,13 @@ export const runGameTick = (state: GameState) => {
         const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
         if (newLevel !== s.level) {
             s.level = newLevel;
-            // Scale stats based on blueprints (assuming Starter for now)
-            const bp = SAUNA_BLUEPRINTS.STARTER_ELECTRIC;
-            s.baseLoylyBurst = bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
-            s.maxTemp = bp.baseMaxTemp + (newLevel - 1) * bp.tempPerLevel;
+            // Scale stats based on actual sauna blueprint
+            const bp = SAUNA_BLUEPRINTS[s.blueprintKey as keyof typeof SAUNA_BLUEPRINTS];
+            if (bp) {
+                s.baseLoylyBurst = bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
+                s.minTemp = bp.baseMinTemp + (newLevel - 1) * bp.tempPerLevel;
+                s.maxTemp = bp.baseMaxTemp + (newLevel - 1) * bp.tempPerLevel;
+            }
         }
 
         return s;
