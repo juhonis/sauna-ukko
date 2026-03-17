@@ -147,6 +147,7 @@ export function UkkoRoster() {
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     removeUkko(selectedUkko.id);
+                                    selectUkko(null);
                                 }}
                                 className="w-full py-2 bg-red-900 hover:bg-red-700 text-white text-[10px] font-black uppercase rounded transition-all border border-red-800 flex flex-col items-center gap-1"
                             >
