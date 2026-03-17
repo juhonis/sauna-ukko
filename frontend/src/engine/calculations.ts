@@ -1,4 +1,43 @@
-import { type Ukko } from '../types/game';
+import { type Ukko, type Sauna } from '../types/game';
+
+export interface LoylyDistribution {
+    totalLoyly: number;
+    perUkko: Map<string, number>; // ukkoId -> löyly amount
+}
+
+export const calculateLoylyDistribution = (
+    sauna: Sauna,
+    activeUkkos: Ukko[]
+): LoylyDistribution => {
+    if (activeUkkos.length === 0) {
+        return { totalLoyly: 0, perUkko: new Map() };
+    }
+
+    // Calculate social multiplier
+    let socialMult = 1.0;
+    const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
+    if (avgSocial > 7) socialMult = 1.2;
+    else if (avgSocial < 3) socialMult = 0.8;
+
+    // Calculate total ukko power
+    const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
+
+    // Combined multiplier: heat * social
+    const combinedMult = (sauna.currentTemp / 50) * socialMult;
+
+    // Total löyly for this burst/tick
+    const totalLoyly = sauna.baseLoylyBurst * combinedMult * totalPower;
+
+    // Distribute proportionally to each ukko based on their contribution
+    const perUkko = new Map<string, number>();
+    activeUkkos.forEach(u => {
+        const ukkoPower = 1 + (u.wisdom * 0.03);
+        const ukkoShare = sauna.baseLoylyBurst * combinedMult * ukkoPower;
+        perUkko.set(u.id, ukkoShare);
+    });
+
+    return { totalLoyly, perUkko };
+};
 
 export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): number => {
     const rarityMultipliers = {
@@ -8,19 +47,21 @@ export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): n
         Legendary: 20,
     };
 
-    // 1. Age Multiplier
-    const ageFactor = ukko.ageInTicks / (ukko.lifeExpectancy * 12);
-    let ageMult = 0.5;
-    if (ageFactor >= 1.0) ageMult = 2.0;
-    else if (ageFactor >= 0.8) ageMult = 1.5;
-    else if (ageFactor >= 0.5) ageMult = 1.0;
+    // Age Multiplier: Age ≤ 40 = 1.0, Age > 40 = 1.0 + ((age - 40) * 0.02)
+    const ageInYears = ukko.ageInTicks / 12;
+    let ageFactor: number;
+    if (ageInYears <= 40) {
+        ageFactor = 1.0;
+    } else {
+        ageFactor = 1.0 + ((ageInYears - 40) * 0.02);
+    }
 
-    // 2. Heat Multiplier
+    // Heat Multiplier
     const heatMult = causeOfDeath === 'heat' ? 1.5 : 1.0;
 
     const baseSisu = Math.floor(ukko.totalLoylyGenerated / 100);
     const finalSisu = Math.floor(
-        baseSisu * rarityMultipliers[ukko.rarity] * ageMult * heatMult
+        baseSisu * rarityMultipliers[ukko.rarity] * ageFactor * heatMult
     );
 
     return Math.max(1, finalSisu);

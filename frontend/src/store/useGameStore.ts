@@ -5,7 +5,7 @@ import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
-import { calculateSisuReward } from '../engine/calculations';
+import { calculateSisuReward, calculateLoylyDistribution } from '../engine/calculations';
 import { YARD_CONFIG } from '../constants/game';
 
 export interface GameState {
@@ -48,7 +48,7 @@ export interface GameState {
     toggleAutoBucket: (saunaId: string) => void;
 
 	// Actions - Drafting
-	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend') => void;
+	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend' | 'Grandmaster') => void;
 	claimDraftUkko: (index: number) => void;
 
 	// The Loop
@@ -212,16 +212,7 @@ export const useGameStore = create<GameState>()(
 			const activeUkkos = state.ukkos.filter(u => u.locationId === saunaId && u.status === 'in_sauna');
 			if (activeUkkos.length === 0) return state;
 
-			// Multiplier logic
-			let socialMult = 1.0;
-			const avgSocial = activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
-			if (avgSocial > 7) socialMult = 1.2;
-			else if (avgSocial < 3) socialMult = 0.8;
-
-			const totalPower = activeUkkos.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
-			const combinedMult = (s.currentTemp / 50) * socialMult;
-
-			const burstAmount = s.baseLoylyBurst * combinedMult * totalPower;
+			const { totalLoyly: burstAmount, perUkko } = calculateLoylyDistribution(s, activeUkkos);
 
 			return {
 				loyly: state.loyly + burstAmount,
@@ -232,10 +223,10 @@ export const useGameStore = create<GameState>()(
 					lifetimeLoyly: sauna.lifetimeLoyly + burstAmount
 				} : sauna),
 				ukkos: state.ukkos.map(u => {
-				if (u.locationId === saunaId && u.status === 'in_sauna') {
-					const myShare = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
-					return { ...u, totalLoylyGenerated: u.totalLoylyGenerated + myShare };
-				}
+					const ukkoLoyly = perUkko.get(u.id);
+					if (ukkoLoyly !== undefined) {
+						return { ...u, totalLoylyGenerated: u.totalLoylyGenerated + ukkoLoyly };
+					}
 					return u;
 				})
 			};
@@ -304,7 +295,9 @@ export const useGameStore = create<GameState>()(
 			if (tier === 'Hero') {
 				cost = 5;
 			} else if (tier === 'Legend') {
-				cost = 50;
+				cost = 20;
+			} else if (tier === 'Grandmaster') {
+				cost = 100;
 			} else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
 				cost = 1;
 			}
@@ -392,13 +385,14 @@ export const useGameStore = create<GameState>()(
 			selectedSaunaId: state.selectedSaunaId,
 			coolingZones: state.coolingZones,
 			selectedUkkoId: state.selectedUkkoId,
-			buildingBlueprint: state.buildingBlueprint
+			buildingBlueprint: state.buildingBlueprint,
+			isPaused: state.isPaused,
 		}),
 		// Ensure the game starts PAUSED when loading a save
 		onRehydrateStorage: () => {
 			return (state, error) => {
 				if (state) {
-					state.setPaused(true); // Force pause on load for safety
+					//tate.setPaused(true); // Force pause on load for safety
 					state.setHasHydrated(true);
 				}
 			};

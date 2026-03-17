@@ -1,11 +1,14 @@
 import { type GameState } from '../store/useGameStore';
-import { calculateSisuReward } from './calculations';
+import { calculateSisuReward, calculateLoylyDistribution } from './calculations';
 import { calculateSaunaLevel, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 
 export const runGameTick = (state: GameState) => {
     let extraLoyly = 0;
     let sisuGainedThisTick = 0;
     const now = Date.now();
+
+    // Accumulator for per-ukko löyly generated this tick
+    const perUkkoLoylyAccumulator: { id: string; amount: number }[] = [];
 
     // 1. UPDATE SAUNAS (Heat, Auto-bucket, Steam)
     const updatedSaunas = state.saunas.map(sauna => {
@@ -42,27 +45,32 @@ export const runGameTick = (state: GameState) => {
             
             // Only fire if ready AND there are Ukkos to enjoy it
             if (isReady && activeUkkosInSauna.length > 0) {
-                const burst = s.baseLoylyBurst * combinedMult * totalUkkoPower;
+                const { totalLoyly: burst, perUkko } = calculateLoylyDistribution(s, activeUkkosInSauna);
                 
                 extraLoyly += burst;
                 s.lifetimeLoyly += burst;
                 s.lastWaterThrownAt = now;
                 s.loylyTicksLeft = 3; // Start the +1, +1, +1 sequence
 
-                // Distribute burst to individual Ukkos for Sisu tracking
-                activeUkkosInSauna.forEach(u => {
-                    const individualBurst = s.baseLoylyBurst * combinedMult * (1 + (u.wisdom * 0.03));
-                    // We'll update the Ukko objects later in the map
-                });
+                // Store per-ukko löyly for tracking in ukko updates
+                perUkkoLoylyAccumulator.push(...Array.from(perUkko.entries()).map(([id, amount]) => ({ id, amount })));
             }
         }
 
         // --- 4. STEAM TICKS (Continuous generation) ---
         if (s.loylyTicksLeft > 0) {
-            const tickLoyly = (s.loylyDecay * combinedMult * totalUkkoPower);
-            extraLoyly += tickLoyly;
-            s.lifetimeLoyly += tickLoyly;
+            const { totalLoyly: tickLoyly, perUkko } = calculateLoylyDistribution(s, activeUkkosInSauna);
+            const adjustedTickLoyly = (s.loylyDecay / s.baseLoylyBurst) * tickLoyly;
+            extraLoyly += adjustedTickLoyly;
+            s.lifetimeLoyly += adjustedTickLoyly;
             s.loylyTicksLeft -= 1;
+
+            // Store per-ukko löyly for tracking
+            const adjustedPerUkko = new Map<string, number>();
+            perUkko.forEach((amount, id) => {
+                adjustedPerUkko.set(id, (s.loylyDecay / s.baseLoylyBurst) * amount);
+            });
+            perUkkoLoylyAccumulator.push(...Array.from(adjustedPerUkko.entries()).map(([id, amount]) => ({ id, amount })));
         }
 
         // --- 4b. AUTO-REST ---
@@ -126,7 +134,11 @@ export const runGameTick = (state: GameState) => {
         if (ukko.status === 'dead') return ukko;
         let u = { ...ukko };
 
-        
+        // Apply accumulated löyly from auto-bucket and steam ticks
+        const ukkoLoyly = perUkkoLoylyAccumulator.find(entry => entry.id === ukko.id);
+        if (ukkoLoyly) {
+            u.totalLoylyGenerated += ukkoLoyly.amount;
+        }
 
         const sauna = updatedSaunas.find(s => s.id === u.locationId);
         const agingFactor = u.ageInTicks / u.lifeExpectancy;
