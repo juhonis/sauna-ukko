@@ -49,7 +49,7 @@ export function Yard() {
 
     const showDraftTooltip = saunas.length > 0 && ukkos.length === 0;
 
-    const { setNodeRef, isOver } = useDroppable({
+    const { setNodeRef } = useDroppable({
         id: 'yard',
     });
 

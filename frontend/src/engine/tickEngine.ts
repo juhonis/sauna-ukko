@@ -26,18 +26,6 @@ export const runGameTick = (state: GameState) => {
             u.locationId === s.id && u.status === 'in_sauna'
         );
 
-        // Calculate multipliers
-        // --- SOCIAL SYNERGY ---
-        let socialMult = 1.0;
-        if (activeUkkosInSauna.length > 0) {
-            const avgSocial = activeUkkosInSauna.reduce((acc, u) => acc + u.social, 0) / activeUkkosInSauna.length;
-            if (avgSocial > 7) socialMult = 1.2;
-            else if (avgSocial < 3) socialMult = 0.8;
-        }
-        const totalUkkoPower = activeUkkosInSauna.reduce((acc, u) => acc + (1 + (u.wisdom * 0.03)), 0);
-        const heatMult = s.currentTemp / 50;
-        const combinedMult = heatMult * socialMult;
-
         // --- 3. AUTO-LÖYLY ---
         if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
             const cooldownMs = 5000;
