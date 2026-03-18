@@ -3,7 +3,7 @@ import { SKIN_PALETTES, HAIR_COLORS, TOWEL_COLORS, } from "../engine/appearanceD
 
 
 // ─── DETERMINISTIC RNG ────────────────────────────────────────────────────────
-function splitmix32(seed) {
+function splitmix32(seed : number) {
   return () => {
     seed |= 0; seed = seed + 0x9e3779b9 | 0;
     let t = seed ^ seed >>> 16;
@@ -12,9 +12,9 @@ function splitmix32(seed) {
     return ((t ^ t >>> 15) >>> 0) / 4294967296;
   };
 }
-function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+function pick(rng: () => number, arr: string[]) { return arr[Math.floor(rng() * arr.length)]; }
  
-export function generateAppearance(seed): UkkoAppearance {
+export function generateAppearance(seed : number): UkkoAppearance {
   const rng = splitmix32(seed);
   const skinKey   = pick(rng, Object.keys(SKIN_PALETTES));
   const hairKey   = pick(rng, [...Object.keys(HAIR_COLORS), 'bald']);

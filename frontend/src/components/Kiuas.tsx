@@ -138,14 +138,14 @@ const BODY = [
 // Body when COLD (door interior dark)
 const BODY_COLD = BODY.map((row, ri) =>
     ri === 8 || ri === 9
-        ? row.map((c,ci) => (c === C.H2 || c === C.H3 || c === C.H4) ? C.M1 : c)
+        ? row.map((c) => (c === C.H2 || c === C.H3 || c === C.H4) ? C.M1 : c)
         : row
 );
 
 // Body when HOT
 const BODY_HOT = BODY.map((row, ri) =>
     ri === 13
-        ? row.map((c,ci) => (c === C.H1 || c === C.H2) ? C.H4 : c)
+        ? row.map((c) => (c === C.H1 || c === C.H2) ? C.H4 : c)
         : row
 );
 
@@ -254,7 +254,7 @@ export function Kiuas({ isReady, cooldownPercent, onClick, autoMode, hasActiveUk
     const [showTooltip, setShowTooltip] = useState(false);
 
     const handleClick = () => {
-        if (isReady && (!hasActiveUkkos || hasActiveUkkos === false)) {
+        if (isReady && (!hasActiveUkkos)) {
             setShowTooltip(true);
             setTimeout(() => setShowTooltip(false), 2000);
             return;
@@ -274,7 +274,6 @@ export function Kiuas({ isReady, cooldownPercent, onClick, autoMode, hasActiveUk
     const totalW = 14 * PX;
     const ladleH  = 2  * PX;
     const basketH = 8  * PX;
-    const bodyH   = 18 * PX;
 
     return (
         <div className="flex flex-col items-center gap-2 select-none">

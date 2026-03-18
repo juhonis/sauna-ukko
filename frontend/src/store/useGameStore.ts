@@ -46,6 +46,8 @@ export interface GameState {
 	throwWater: (saunaId: string) => void;
 	purchaseSaunaUpgrade: (saunaId: string, upgradeType: string, cost: number) => void;
     toggleAutoBucket: (saunaId: string) => void;
+	toggleAutoRest: (saunaId: string) => void;
+	setAutoRestThreshold: (saunaId: string, threshold: number) => void;
 
 	// Actions - Drafting
 	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend' | 'Grandmaster') => void;
@@ -99,30 +101,6 @@ export const useGameStore = create<GameState>()(
 		selectSauna: (id) => set({ selectedSaunaId: id }),
 		selectUkko: (id) => set({ selectedUkkoId: id }),
 		setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
-
-		// --- UKKO ACTIONS ---
-		/*recruitUkko: (newUkko) => set((state) => ({
-			ukkos: [...state.ukkos, {
-				id: uuidv4(),
-				name: 'New Ukko',
-				rarity: 'Common',
-				traits: [],
-				lifeExpectancy: 1000,
-				maxHealth: 100,
-				currentHealth: 100,
-				ageInTicks: 0,
-				heatResist: 0.1,
-				maxStamina: 100,
-				currentStamina: 100,
-				alcoholTolerance: 5,
-				status: 'idle',
-				locationId: null,
-				totalLoylyGenerated: 0,
-				autoCoolDown: false,
-				autoDrink: false,
-				...newUkko
-			}]
-		})),*/
 
 		updateUkko: (id, updates) => set((state) => ({
 			ukkos: state.ukkos.map(u => u.id === id ? { ...u, ...updates } : u)

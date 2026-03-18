@@ -104,7 +104,7 @@ export function buildRoofRows(roof: RoofStyle, colW: number, p: Palette): (strin
 // ─── CHIMNEY OVERLAY ─────────────────────────────────────────────────────────
 // Returns sparse overlay: { row, col, color }[] to paint on top of roof rows
 
-interface PixelOverlay { row: number; col: number; color: string }
+interface PixelOverlay { row: number; col: number; color: string | null}
 
 export function chimneyOverlay(
   chimney: ChimneyStyle,
