@@ -1,5 +1,6 @@
 import { useGameStore } from '../store/useGameStore';
 import { UkkoAvatar } from './UkkoAvatar';
+import { DRAFT_COSTS } from '../constants/game';
 
 export function PublicSauna() {
   const { draftBoard, refreshDraft, claimDraftUkko, sisu, freeVolunteerRolls } = useGameStore();
@@ -22,47 +23,47 @@ export function PublicSauna() {
       <div className="flex gap-2">
         <button
           onClick={() => refreshDraft('Volunteer')}
-          disabled={freeVolunteerRolls === 0 && sisu < 1}
+          disabled={freeVolunteerRolls === 0 && sisu < DRAFT_COSTS.Volunteer}
           className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all shadow-[0_2px_0_rgb(41,37,36)] active:translate-y-[2px] active:shadow-none ${
-            freeVolunteerRolls > 0 || sisu >= 1
+            freeVolunteerRolls > 0 || sisu >= DRAFT_COSTS.Volunteer
               ? 'bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700'
               : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
           }`}
         >
-          Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free)` : '(1 Sisu)'}
+          Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free)` : `(${DRAFT_COSTS.Volunteer} Sisu)`}
         </button>
         <button 
             onClick={() => refreshDraft('Hero')} 
-            disabled={sisu < 5}
+            disabled={sisu < DRAFT_COSTS.Hero}
             className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
-                ${sisu >= 5 
+                ${sisu >= DRAFT_COSTS.Hero 
                     ? 'bg-amber-800 hover:bg-amber-700 text-amber-100 border-amber-900' 
                     : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
                 }`}
         >
-            Hero (5)
+            Hero ({DRAFT_COSTS.Hero})
         </button>
         <button 
             onClick={() => refreshDraft('Legend')} 
-            disabled={sisu < 20}
+            disabled={sisu < DRAFT_COSTS.Legend}
             className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
-                ${sisu >= 20 
+                ${sisu >= DRAFT_COSTS.Legend 
                     ? 'bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700' 
                     : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
                 }`}
         >
-            Legend (20)
+            Legend ({DRAFT_COSTS.Legend})
         </button>
         <button 
             onClick={() => refreshDraft('Grandmaster')} 
-            disabled={sisu < 100}
+            disabled={sisu < DRAFT_COSTS.Grandmaster}
             className={`px-3 py-1 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none
-                ${sisu >= 100 
+                ${sisu >= DRAFT_COSTS.Grandmaster 
                     ? 'bg-amber-700 hover:bg-amber-600 text-amber-100 border-amber-500' 
                     : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
                 }`}
         >
-            Grandmaster (100)
+            Grandmaster ({DRAFT_COSTS.Grandmaster})
         </button>
                 </div>
             </div>

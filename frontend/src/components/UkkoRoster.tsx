@@ -5,7 +5,7 @@ import { UkkoAvatar } from './UkkoAvatar';
 import { TRAIT_DESCRIPTIONS } from '../types/game';
 
 export function UkkoRoster() {
-    const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko } = useGameStore();
+    const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko, selectSauna } = useGameStore();
     const [activeTab, setActiveTab] = useState<'living' | 'dead' | 'buried'>('living');
 
     const livingUkkos = ukkos.filter(u => u.status !== 'dead');
@@ -209,7 +209,12 @@ export function UkkoRoster() {
                     {currentList.map(ukko => (
                         <div 
                             key={ukko.id}
-                            onClick={() => selectUkko(ukko.id)}
+                            onClick={() => {
+                                selectUkko(ukko.id);
+                                if (ukko.locationId) {
+                                    selectSauna(ukko.locationId);
+                                }
+                            }}
                             className={`p-2 rounded border cursor-pointer transition-all flex items-center gap-2 group
                                 ${selectedUkkoId === ukko.id 
                                     ? 'bg-amber-500/10 border-amber-500/50' 

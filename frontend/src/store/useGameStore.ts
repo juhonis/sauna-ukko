@@ -6,7 +6,7 @@ import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 import { calculateSisuReward, calculateLoylyDistribution } from '../engine/calculations';
-import { YARD_CONFIG } from '../constants/game';
+import { YARD_CONFIG, DRAFT_COSTS } from '../constants/game';
 
 export interface GameState {
 	// Currencies
@@ -272,14 +272,14 @@ export const useGameStore = create<GameState>()(
 		refreshDraft: (tier) => set((state) => {
 			// Calculate cost based on tier and free rolls
 			let cost = 0;
-			if (tier === 'Hero') {
-				cost = 5;
+			if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
+				cost = DRAFT_COSTS.Volunteer;
+			} else if (tier === 'Hero') {
+				cost = DRAFT_COSTS.Hero;
 			} else if (tier === 'Legend') {
-				cost = 20;
+				cost = DRAFT_COSTS.Legend;
 			} else if (tier === 'Grandmaster') {
-				cost = 100;
-			} else if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
-				cost = 1;
+				cost = DRAFT_COSTS.Grandmaster;
 			}
 
 			// Check if player can afford it
