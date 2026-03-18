@@ -37,9 +37,9 @@ export function UkkoRoster() {
                                         {(selectedUkko.heatResist * 100).toFixed(0)}% 
                                         ({selectedUkko.traits.includes('HeatLover') && '+20%'})
                                     </span>
-                                    <span className="text-[10px] font-bold text-amber-200">
-                                        ~{selectedUkko.heatResist + 70 + (selectedUkko.traits.includes('HeatLover') ? 20 : 0)}°C
-                                    </span>
+                        <span className="text-[10px] font-bold text-amber-200">
+                            ~{70 + (selectedUkko.heatResist * 100) + (selectedUkko.traits.includes('HeatLover') ? 20 : 0)}°C
+                        </span>
                                 </div>
                                 <div className="flex flex-col">
                                     <span className="text-[10px] font-black text-stone-600 uppercase leading-tight">Alcohol</span>
