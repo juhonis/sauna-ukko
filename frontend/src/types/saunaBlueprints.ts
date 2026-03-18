@@ -32,7 +32,28 @@ export interface SaunaBlueprint {
     // Size
     width: number;
     height: number;
-    visualID: '2x1' | '2x2' | '3x2' | '3x3' | '4x2' | '4x3';
+    visual: {
+        width:    number;        // grid cells
+        height:   number;        // grid cells
+        roof:     RoofStyle;
+        material: MaterialStyle;
+        chimney:  ChimneyStyle;
+        extras:   ExtraStyle[];
+    };
+}
+
+export type RoofStyle    = 'aframe' | 'shed' | 'flat' | 'hip' | 'gambrel';
+export type MaterialStyle = 'wood_classic' | 'wood_dark' | 'wood_red' | 'log' | 'stone' | 'modern';
+export type ChimneyStyle  = 'none' | 'pipe' | 'brick' | 'wide_stone';
+export type ExtraStyle    = 'woodpile' | 'dock' | 'barrel' | 'hot_tub' | 'none';
+
+export interface SaunaVisual {
+    width:    number;        // grid cells
+    height:   number;        // grid cells
+    roof:     RoofStyle;
+    material: MaterialStyle;
+    chimney:  ChimneyStyle;
+    extras:   ExtraStyle[];
 }
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
@@ -62,7 +83,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 2, height: 1,
+            roof: 'shed',
+            material: 'wood_dark',
+            chimney: 'none',
+            extras: ['barrel'],
+        }
     },
     MODERN_ELECTRIC: {
         id: 'MODERN_ELECTRIC',
@@ -90,7 +117,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 2, height: 1,
+            roof: 'flat',
+            material: 'modern',
+            chimney: 'none',
+            extras: [],
+        }
     },
     WOOD_BURNING: {
         id: 'WOOD_BURNING',
@@ -118,7 +151,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 2,
-        visualID: '2x2',
+        visual: {
+            width: 2, height: 2,
+            roof: 'aframe',
+            material: 'wood_red',
+            chimney: 'brick',
+            extras: ['woodpile'],
+        }   
     },
     PREMIUM_WOOD: {
         id: 'PREMIUM_WOOD',
@@ -146,7 +185,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 2,
         height: 2,
-        visualID: '2x2',
+        visual: { 
+            width: 2, height: 2,
+            roof: 'hip',
+            material: 'wood_classic',
+            chimney: 'brick',
+            extras: ['woodpile', 'barrel'],
+        },
     },
     LUXURY_WOOD: {
         id: 'LUXURY_WOOD',
@@ -174,7 +219,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 3,
         height: 2,
-        visualID: '3x2',
+        visual: { 
+            width: 3, height: 2,
+            roof: 'gambrel',
+            material: 'wood_classic',
+            chimney: 'brick',
+            extras: ['woodpile', 'dock'],        
+        },
     },
     SMOKE_SAUNA: {
         id: 'SMOKE_SAUNA',
@@ -202,7 +253,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 
         width: 3,
         height: 2,
-        visualID: '3x2',
+        visual: {
+            width: 3, height: 2,
+            roof: 'shed',
+            material: 'log',
+            chimney: 'wide_stone',
+            extras: ['woodpile'],
+        }
     },
     BARREL: {
         id: 'BARREL',
@@ -228,9 +285,15 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 8,
         healthRegen: 1.0,
 
-        width: 2,
+        width: 1,
         height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 1, height: 1,
+            roof: 'aframe',
+            material: 'log',
+            chimney: 'pipe',
+            extras: [],
+        },
     },
 };
 
@@ -256,7 +319,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         tier: bp.tier,
         width: bp.width,
         height: bp.height,
-        visualID: bp.visualID,
+        visual: bp.visual,
 
         level: 1,
         lifetimeLoyly: 0,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
-import { SaunaBuilding } from './SaunaBuilding';
+import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 
 export function VillageMap() {
@@ -85,7 +85,7 @@ export function VillageMap() {
                                 top: `${hoverPos.y * (cellSize + gap)}px`,
                             }}
                         >
-                            <SaunaBuilding visualId={bp.visualID} isHot={false} isSelected={false} />
+                            <SaunaBuilding visual={bp.visual} isHot={false} isSelected={false} />
                             {!isValid && (
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <span className="bg-red-600 text-white text-[7px] font-black px-1 rounded-sm shadow-xl">BLOCKED</span>
@@ -129,7 +129,7 @@ export function VillageMap() {
                             >
                                 {/* THE PIXEL ART BUILDING */}
                                 <SaunaBuilding 
-                                    visualId={sauna.visualID} 
+                                    visual={sauna.visual} 
                                     isHot={sauna.currentTemp > 60 || sauna.loylyTicksLeft > 0} 
                                     isSelected={isSelected} 
                                 />

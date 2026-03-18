@@ -1,3 +1,4 @@
+import { type SaunaVisual } from "./saunaBlueprints";
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
 export type UkkoTrait = 
@@ -119,7 +120,7 @@ export interface Sauna {
 
     upgrades: SaunaUpgrades;
 
-    visualID: string;
+    visual: SaunaVisual;
 }
 
 export interface CoolingZone {
