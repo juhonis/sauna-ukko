@@ -64,6 +64,7 @@ export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): n
         baseSisu * rarityMultipliers[ukko.rarity] * ageFactor * heatMult
     );
 
+    // SisuSpirit trait
     if (ukko.traits.includes("SisuSpirit")) {
         finalSisu = finalSisu*1.5
     }
