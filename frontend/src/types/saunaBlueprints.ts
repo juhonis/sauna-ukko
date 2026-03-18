@@ -272,9 +272,9 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         healthRegen: 1.0,
 
         visual: {
-            width: 1, height: 1,
+            width: 1, height: 2,
             roof: 'aframe',
-            material: 'log',
+            material: 'stone',
             chimney: 'pipe',
             extras: [],
         },

@@ -13,8 +13,8 @@ export function VillageMap() {
 
     const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
     const gridWidth = VILLAGE_MAP_CONFIG.COLS;
-    const cellSize = 48; // w-12 (48px)
-    const gap = 2;      // This matches gap-0.5 (2px)
+    const cellSize = 36; // w-12 (48px)
+    const gap = 18;      // This matches gap-0.5 (2px)
 
     // --- GHOST VALIDATION LOGIC ---
     const getGhostStatus = () => {
@@ -46,7 +46,7 @@ export function VillageMap() {
     return (
         <div className="flex h-full gap-2">
             {/* Grid Container */}
-            <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar">
+            <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar flex items-center justify-center">
                 
                 {/* 1. The Interactive Background Layer */}
                 <div 
@@ -135,7 +135,7 @@ export function VillageMap() {
                                 />
 
                                 {/* Status Indicators */}
-                                <div className="absolute top-0 right-0 flex items-center gap-1 p-1.5">
+                                <div className="absolute -bottom-4 right-0 flex flex-col-reverse items-end p-1.5">
                                     <span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
                                         {takenSlots}/{sauna.slots}
                                     </span>
