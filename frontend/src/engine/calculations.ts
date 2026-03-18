@@ -60,9 +60,13 @@ export const calculateSisuReward = (ukko: Ukko, causeOfDeath: 'heat' | 'age'): n
     const heatMult = causeOfDeath === 'heat' ? 1.5 : 1.0;
 
     const baseSisu = Math.floor(ukko.totalLoylyGenerated / 100);
-    const finalSisu = Math.floor(
+    let finalSisu = Math.floor(
         baseSisu * rarityMultipliers[ukko.rarity] * ageFactor * heatMult
     );
+
+    if (ukko.traits.includes("SisuSpirit")) {
+        finalSisu = finalSisu*1.5
+    }
 
     return Math.max(1, finalSisu);
 };

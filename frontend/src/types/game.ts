@@ -16,7 +16,7 @@ export type UkkoTrait =
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
     HeatLover: '+20% Heat Resistance - withstand +20°C higher temps',
-    SisuSpirit: '+50% Sisu value upon death (not yet implemented)',
+    SisuSpirit: '+50% Sisu value upon death',
     IronLungs: 'Immune to smoke sauna damage (not yet implemented)',
     FastRecover: '+50% Stamina regen while cooling off (not yet implemented)',
     Masochist: '20% more Löyly when Health < 50% (not yet implemented)',
