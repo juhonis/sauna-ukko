@@ -1,3 +1,4 @@
+import { type SaunaVisual } from "./saunaBlueprints";
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
 export type UkkoTrait = 
@@ -12,6 +13,17 @@ export type UkkoTrait =
   | 'Fragile'         // -25% Max Health
   | 'HeavyDrinker'    // Must drink every 12 ticks or -50% Stamina
   | 'Stubborn';       // Cannot be moved out of hot seat unless fainted
+
+export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
+    HeatLover: '+20% Heat Resistance - withstand +20°C higher temps',
+    SisuSpirit: '+50% Sisu value upon death (not yet implemented)',
+    IronLungs: 'Immune to smoke sauna damage (not yet implemented)',
+    FastRecover: '+50% Stamina regen while cooling off (not yet implemented)',
+    Masochist: '20% more Löyly when Health < 50% (not yet implemented)',
+    Fragile: '-25% Max Health(not yet implemented)',
+    HeavyDrinker: 'Drink every 12 ticks or -50% Stamina (not yet implemented)',
+    Stubborn: 'Cannot be moved out of hot seat unless fainted (not yet implemented)',
+};
 
 export interface UkkoAppearance {
     seed: number;
@@ -110,8 +122,7 @@ export interface Sauna {
     // Grid Position
     gridX: number;
     gridY: number;
-    width: number;
-    height: number;
+
     blueprintKey: string;
 
     minTemp: number;
@@ -119,7 +130,7 @@ export interface Sauna {
 
     upgrades: SaunaUpgrades;
 
-    visualID: string;
+    visual: SaunaVisual;
 }
 
 export interface CoolingZone {

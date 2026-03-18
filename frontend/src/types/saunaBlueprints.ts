@@ -29,10 +29,29 @@ export interface SaunaBlueprint {
     staminaRegen: number;
     healthRegen: number;
 
-    // Size
-    width: number;
-    height: number;
-    visualID: '2x1' | '2x2' | '3x2' | '3x3' | '4x2' | '4x3';
+    // Size and visuals
+    visual: {
+        width:    number;        // grid cells
+        height:   number;        // grid cells
+        roof:     RoofStyle;
+        material: MaterialStyle;
+        chimney:  ChimneyStyle;
+        extras:   ExtraStyle[];
+    };
+}
+
+export type RoofStyle    = 'aframe' | 'shed' | 'flat' | 'hip' | 'gambrel';
+export type MaterialStyle = 'wood_classic' | 'wood_dark' | 'wood_red' | 'log' | 'stone' | 'modern';
+export type ChimneyStyle  = 'none' | 'pipe' | 'brick' | 'wide_stone';
+export type ExtraStyle    = 'woodpile' | 'dock' | 'barrel' | 'hot_tub' | 'none';
+
+export interface SaunaVisual {
+    width:    number;        // grid cells
+    height:   number;        // grid cells
+    roof:     RoofStyle;
+    material: MaterialStyle;
+    chimney:  ChimneyStyle;
+    extras:   ExtraStyle[];
 }
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
@@ -60,16 +79,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 5,
         healthRegen: 0.5,
 
-        width: 2,
-        height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 2, height: 1,
+            roof: 'shed',
+            material: 'wood_dark',
+            chimney: 'none',
+            extras: ['barrel'],
+        }
     },
     MODERN_ELECTRIC: {
         id: 'MODERN_ELECTRIC',
         name: 'Modern Electric',
         icon: '🔌',
         type: 'Electric',
-        cost: 250,
+        cost: 1000,
         tier: 1,
         baseSlots: 3,
         baseCoolingSlots: 1,
@@ -88,16 +111,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 6,
         healthRegen: 0.8,
 
-        width: 2,
-        height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 2, height: 1,
+            roof: 'flat',
+            material: 'modern',
+            chimney: 'none',
+            extras: [],
+        }
     },
     WOOD_BURNING: {
         id: 'WOOD_BURNING',
         name: 'Classic Wood-Fired',
         icon: '🔥',
         type: 'Wood',
-        cost: 200,
+        cost: 5000,
         tier: 1,
         baseSlots: 3,
         baseCoolingSlots: 1,
@@ -116,16 +143,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 3,
         healthRegen: 0.8,
 
-        width: 2,
-        height: 2,
-        visualID: '2x2',
+        visual: {
+            width: 2, height: 2,
+            roof: 'aframe',
+            material: 'wood_red',
+            chimney: 'brick',
+            extras: ['woodpile'],
+        }   
     },
     PREMIUM_WOOD: {
         id: 'PREMIUM_WOOD',
         name: 'Premium Wood-Fired',
         icon: '🏠',
         type: 'Wood',
-        cost: 400,
+        cost: 10000,
         tier: 2,
         baseSlots: 4,
         baseCoolingSlots: 2,
@@ -144,16 +175,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 4,
         healthRegen: 1.0,
 
-        width: 2,
-        height: 2,
-        visualID: '2x2',
+        visual: { 
+            width: 2, height: 2,
+            roof: 'hip',
+            material: 'wood_classic',
+            chimney: 'brick',
+            extras: ['woodpile', 'barrel'],
+        },
     },
     LUXURY_WOOD: {
         id: 'LUXURY_WOOD',
         name: 'Grand Lodge',
         icon: '🏰',
         type: 'Wood',
-        cost: 600,
+        cost: 20000,
         tier: 3,
         baseSlots: 5,
         baseCoolingSlots: 3,
@@ -172,16 +207,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 5,
         healthRegen: 1.5,
 
-        width: 3,
-        height: 2,
-        visualID: '3x2',
+        visual: { 
+            width: 3, height: 2,
+            roof: 'gambrel',
+            material: 'wood_classic',
+            chimney: 'brick',
+            extras: ['woodpile', 'dock'],        
+        },
     },
     SMOKE_SAUNA: {
         id: 'SMOKE_SAUNA',
         name: 'Traditional Savu',
         icon: '🌪️',
         type: 'Smoke',
-        cost: 300,
+        cost: 50000,
         tier: 2,
         baseSlots: 6,
         baseCoolingSlots: 3,
@@ -200,16 +239,20 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 1,
         healthRegen: 1.5,
 
-        width: 3,
-        height: 2,
-        visualID: '3x2',
+        visual: {
+            width: 3, height: 2,
+            roof: 'shed',
+            material: 'stone',
+            chimney: 'wide_stone',
+            extras: ['woodpile'],
+        }
     },
     BARREL: {
         id: 'BARREL',
         name: 'Compact Barrel',
         icon: '🛢️',
         type: 'Barrel',
-        cost: 300,
+        cost: 20000,
         tier: 2,
         baseSlots: 1,
         baseCoolingSlots: 0,
@@ -228,9 +271,13 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 8,
         healthRegen: 1.0,
 
-        width: 2,
-        height: 1,
-        visualID: '2x1',
+        visual: {
+            width: 1, height: 2,
+            roof: 'aframe',
+            material: 'stone',
+            chimney: 'pipe',
+            extras: [],
+        },
     },
 };
 
@@ -254,9 +301,8 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         icon: bp.icon,
         type: bp.type,
         tier: bp.tier,
-        width: bp.width,
-        height: bp.height,
-        visualID: bp.visualID,
+
+        visual: bp.visual,
 
         level: 1,
         lifetimeLoyly: 0,

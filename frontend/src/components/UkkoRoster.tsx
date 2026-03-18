@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { calculateSisuReward } from '../engine/calculations';
 import { UkkoAvatar } from './UkkoAvatar';
+import { TRAIT_DESCRIPTIONS } from '../types/game';
 
 export function UkkoRoster() {
     const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko } = useGameStore();
@@ -31,11 +32,17 @@ export function UkkoRoster() {
                             {/* Left Side: Attributes 1 & 2 */}
                             <div className="flex-1 space-y-2">
                                 <div className="flex flex-col">
-                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Heat Res</span>
-                                    <span className="text-[10px] font-bold text-amber-200">{(selectedUkko.heatResist * 100).toFixed(0)}%</span>
+                                    <span className="text-[10px] font-black text-stone-600 uppercase leading-tight">Heat Res</span>
+                                    <span className="text-[10px] font-bold text-amber-200">
+                                        {(selectedUkko.heatResist * 100).toFixed(0)}% 
+                                        ({selectedUkko.traits.includes('HeatLover') && '+20%'})
+                                    </span>
+                                    <span className="text-[10px] font-bold text-amber-200">
+                                        ~{selectedUkko.heatResist + 70 + (selectedUkko.traits.includes('HeatLover') ? 20 : 0)}°C
+                                    </span>
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Alcohol</span>
+                                    <span className="text-[10px] font-black text-stone-600 uppercase leading-tight">Alcohol</span>
                                     <span className="text-[10px] font-bold text-blue-200">{selectedUkko.alcoholTolerance}</span>
                                 </div>
                             </div>
@@ -54,11 +61,11 @@ export function UkkoRoster() {
                             {/* Right Side: Attributes 3 & 4 */}
                             <div className="flex-1 space-y-2 text-right">
                                 <div className="flex flex-col">
-                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Social</span>
+                                    <span className="text-[10px] font-black text-stone-600 uppercase leading-tight">Social</span>
                                     <span className="text-[10px] font-bold text-purple-200">{selectedUkko.social}/10</span>
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-[7px] font-black text-stone-600 uppercase leading-tight">Wisdom</span>
+                                    <span className="text-[10px] font-black text-stone-600 uppercase leading-tight">Wisdom</span>
                                     <span className="text-[10px] font-bold text-indigo-200">{selectedUkko.wisdom}</span>
                                 </div>
                             </div>
@@ -70,12 +77,12 @@ export function UkkoRoster() {
                                 {selectedUkko.name}
                                 <span className="text-stone-500 text-sm">(Age: {Math.floor(selectedUkko.ageInTicks / 12)})</span>
                             </h3>
-                            <p className="text-[9px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
+                            <p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest mt-1">{selectedUkko.rarity} {selectedUkko.archetype}</p>
                         </div>
 
                         {/* Status Bar */}
                         <div className="flex justify-between items-center px-2 py-1 bg-stone-900 rounded border border-stone-800">
-                            <span className="text-[9px] font-black uppercase text-stone-500">Status</span>
+                            <span className="text-[10px] font-black uppercase text-stone-500">Status</span>
                             <span className={`text-[10px] font-black uppercase ${selectedUkko.status === 'dead' ? 'text-red-500' : 'text-emerald-500'}`}>
                                 {selectedUkko.status.replace('_', ' ')}
                             </span>
@@ -113,29 +120,34 @@ export function UkkoRoster() {
 
                         {/* Traits */}
                         <div className="space-y-2">
-                            <h4 className="text-[9px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">Traits</h4>
-                            <div className="flex flex-wrap gap-1">
+                            <h4 className="text-[10px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">Traits</h4>
+                            <div className="flex flex-col gap-1">
                                 {selectedUkko.traits.length > 0 ? selectedUkko.traits.map(trait => (
-                                    <span key={trait} className="px-1.5 py-0.5 bg-amber-900/20 border border-amber-900/50 rounded text-[9px] font-bold text-amber-500 uppercase">
-                                        {trait}
-                                    </span>
+                                    <div key={trait} className="flex flex-col">
+                                        <span className="px-1.5 py-0.5 bg-amber-900/20 border border-amber-900/50 rounded text-[10px] font-bold text-amber-500 uppercase">
+                                            {trait}
+                                        </span>
+                                        <span className="text-[10px] text-stone-400 pl-1.5 mt-0.5">
+                                            {TRAIT_DESCRIPTIONS[trait]}
+                                        </span>
+                                    </div>
                                 )) : (
-                                    <span className="text-[9px] text-stone-600 italic">No special traits</span>
+                                    <span className="text-[10px] text-stone-600 italic">No special traits</span>
                                 )}
                             </div>
                         </div>
 
                         {/* Life Info */}
                         <div className="p-2 bg-stone-950 rounded border border-stone-800/50 space-y-1">
-                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                            <div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
                                 <span>Lifetime Löyly</span>
                                 <span className="text-amber-500">{Math.floor(selectedUkko.totalLoylyGenerated)}</span>
                             </div>
-                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                            <div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
                                 <span>Age</span>
                                 <span>{Math.floor(selectedUkko.ageInTicks / 12)}y {selectedUkko.ageInTicks % 12}m</span>
                             </div>
-                            <div className="flex justify-between text-[8px] font-bold uppercase text-stone-500">
+                            <div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
                                 <span>Expectancy</span>
                                 <span>~{selectedUkko.lifeExpectancy}y</span>
                             </div>
@@ -214,7 +226,7 @@ export function UkkoRoster() {
                             </span>
                             <div className="min-w-0 flex-1">
                                 <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
-                                  {ukko.name} <span className="text-[9px] text-stone-500 font-normal">({Math.floor(ukko.ageInTicks / 12)})</span>
+                                  {ukko.name} <span className="text-[10px] text-stone-500 font-normal">({Math.floor(ukko.ageInTicks / 12)})</span>
                                 </h5>
                                 {/* HP Bar - Red */}
                                 <div className="flex justify-between items-center gap-1">
@@ -224,7 +236,7 @@ export function UkkoRoster() {
                                             style={{ width: `${(ukko.currentHealth / ukko.maxHealth) * 100}%` }}
                                         />
                                     </div>
-                                    <span className="text-[7px] font-bold text-red-500 uppercase">{Math.floor(ukko.currentHealth)}</span>
+                                    <span className="text-[10px] font-bold text-red-500 uppercase">{Math.floor(ukko.currentHealth)}</span>
                                 </div>
                                 {/* Stamina Bar - Yellow */}
                                 <div className="flex justify-between items-center gap-1 mt-0.5">
@@ -234,14 +246,14 @@ export function UkkoRoster() {
                                             style={{ width: `${(ukko.currentStamina / ukko.maxStamina) * 100}%` }}
                                         />
                                     </div>
-                                    <span className="text-[7px] font-bold text-yellow-500 uppercase">{Math.floor(ukko.currentStamina)}</span>
+                                    <span className="text-[10px] font-bold text-yellow-500 uppercase">{Math.floor(ukko.currentStamina)}</span>
                                 </div>
                             </div>
                         </div>
                     ))}
                     {currentList.length === 0 && (
                         <div className="py-8 text-center text-stone-700">
-                            <p className="text-[9px] font-black uppercase tracking-widest opacity-30">Empty</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest opacity-30">Empty</p>
                         </div>
                     )}
                 </div>

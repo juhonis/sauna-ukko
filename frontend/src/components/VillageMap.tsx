@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
-import { SaunaBuilding } from './SaunaBuilding';
+import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 
 export function VillageMap() {
@@ -13,8 +13,8 @@ export function VillageMap() {
 
     const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
     const gridWidth = VILLAGE_MAP_CONFIG.COLS;
-    const cellSize = 48; // w-12 (48px)
-    const gap = 2;      // This matches gap-0.5 (2px)
+    const cellSize = 36; // w-12 (48px)
+    const gap = 18;      // This matches gap-0.5 (2px)
 
     // --- GHOST VALIDATION LOGIC ---
     const getGhostStatus = () => {
@@ -24,17 +24,17 @@ export function VillageMap() {
         const { x, y } = hoverPos;
 
         // 1. Check Bounds
-        if (x + bp.width > gridWidth || y + bp.height > gridHeight) {
+        if (x + bp.visual.width > gridWidth || y + bp.visual.height > gridHeight) {
             return { isValid: false, bp };
         }
 
         // 2. Check Collisions with existing saunas
         const isBlocked = saunas.some(s => {
             return (
-                x < s.gridX + s.width &&
-                x + bp.width > s.gridX &&
-                y < s.gridY + s.height &&
-                y + bp.height > s.gridY
+                x < s.gridX + s.visual.width &&
+                x + bp.visual.width > s.gridX &&
+                y < s.gridY + s.visual.height &&
+                y + bp.visual.height > s.gridY
             );
         });
 
@@ -46,7 +46,7 @@ export function VillageMap() {
     return (
         <div className="flex h-full gap-2">
             {/* Grid Container */}
-            <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar">
+            <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar flex items-center justify-center">
                 
                 {/* 1. The Interactive Background Layer */}
                 <div 
@@ -79,13 +79,13 @@ export function VillageMap() {
                                 ${isValid ? 'opacity-60' : 'opacity-40 grayscale sepia-[1] hue-rotate-[-50deg] saturate-[5]'}
                             `}
                             style={{
-                                width: `${(bp.width * cellSize) + ((bp.width - 1) * gap)}px`,
-                                height: `${(bp.height * cellSize) + ((bp.height - 1) * gap)}px`,
+                                width: `${(bp.visual.width * cellSize) + ((bp.visual.width - 1) * gap)}px`,
+                                height: `${(bp.visual.height * cellSize) + ((bp.visual.height - 1) * gap)}px`,
                                 left: `${hoverPos.x * (cellSize + gap)}px`,
                                 top: `${hoverPos.y * (cellSize + gap)}px`,
                             }}
                         >
-                            <SaunaBuilding visualId={bp.visualID} isHot={false} isSelected={false} />
+                            <SaunaBuilding visual={bp.visual} isHot={false} isSelected={false} />
                             {!isValid && (
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <span className="bg-red-600 text-white text-[7px] font-black px-1 rounded-sm shadow-xl">BLOCKED</span>
@@ -97,8 +97,8 @@ export function VillageMap() {
                     {/* 2. The Sauna Overlay Layer */}
                     {saunas.map((sauna) => {
                         // Calculate dimensions based on width/height in cells
-                        const widthPx = (sauna.width * cellSize) + ((sauna.width - 1) * gap);
-                        const heightPx = (sauna.height * cellSize) + ((sauna.height - 1) * gap);
+                        const widthPx = (sauna.visual.width * cellSize) + ((sauna.visual.width - 1) * gap);
+                        const heightPx = (sauna.visual.height * cellSize) + ((sauna.visual.height - 1) * gap);
                         const leftPx = sauna.gridX * (cellSize + gap);
                         const topPx = sauna.gridY * (cellSize + gap);
 
@@ -129,15 +129,15 @@ export function VillageMap() {
                             >
                                 {/* THE PIXEL ART BUILDING */}
                                 <SaunaBuilding 
-                                    visualId={sauna.visualID} 
+                                    visual={sauna.visual} 
                                     isHot={sauna.currentTemp > 60 || sauna.loylyTicksLeft > 0} 
                                     isSelected={isSelected} 
                                 />
 
                                 {/* Status Indicators */}
-                                <div className="absolute top-0 right-0 flex items-center gap-1 p-1.5">
+                                <div className="absolute -bottom-4 right-0 flex flex-col-reverse items-end p-1.5">
                                     <span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
-                                        {takenSlots}/{sauna.slots}
+                                       {sauna.currentTemp}° {takenSlots}/{sauna.slots}
                                     </span>
                                     {hasFainted && (
                                         <span className="text-[12px] font-bold text-red-500 animate-pulse">⚠</span>

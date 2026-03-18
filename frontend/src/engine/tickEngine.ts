@@ -12,7 +12,7 @@ export const runGameTick = (state: GameState) => {
 
     // 1. UPDATE SAUNAS (Heat, Auto-bucket, Steam)
     const updatedSaunas = state.saunas.map(sauna => {
-        let s = { ...sauna };
+        const s = { ...sauna };
 
         // --- 1. HEAT TRANSITION ---
         if (s.currentTemp !== s.targetTemp) {
@@ -135,7 +135,7 @@ export const runGameTick = (state: GameState) => {
     // 2. UPDATE UKKOS (Health, Stamina, Aging)
     const updatedUkkos = state.ukkos.map(ukko => {
         if (ukko.status === 'dead') return ukko;
-        let u = { ...ukko };
+        const u = { ...ukko };
 
         // Apply accumulated löyly from auto-bucket and steam ticks
         const ukkoLoyly = perUkkoLoylyAccumulator.find(entry => entry.id === ukko.id);
@@ -155,8 +155,15 @@ export const runGameTick = (state: GameState) => {
                 if (sauna.currentTemp >= 50) {
                     u.currentStamina = Math.max(0, u.currentStamina - 1);
                 }
-                if (sauna.currentTemp > 70) {
-                    let damage = (sauna.currentTemp * 0.02) * (1 - u.heatResist);
+                // Calculate damage threshold based on heat resistance
+                // Every 10% heatResist = +10°C to damage threshold (base 70°C)
+                // HeatLover trait adds additional +20% (+20°C)
+                const heatResistTotal = u.heatResist + (u.traits.includes('HeatLover') ? 0.2 : 0);
+                const damageThreshold = 70 + (heatResistTotal * 100);
+                
+                if (sauna.currentTemp > damageThreshold) {
+                    // Damage calculation uses total heat resistance (base + trait)
+                    let damage = (sauna.currentTemp * 0.02) * (1 - heatResistTotal);
                     if (u.status === 'fainted') damage *= 2;
                     if (agingFactor > 1.0) damage *= 2;
                     u.currentHealth -= damage;

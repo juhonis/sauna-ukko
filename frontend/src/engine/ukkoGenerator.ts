@@ -98,8 +98,8 @@ export const generateRandomUkko = (tier: string): Ukko => {
         maxHealth: 100 * arch.health * rarityMult,
         currentHealth: 100 * arch.health * rarityMult,
         ageInTicks: 0,
-        
-        heatResist: Math.min(0.8, (0.1 * arch.heatRes * rarityMult)),
+
+        heatResist: 0.1 * arch.heatRes * rarityMult,
         maxStamina: 100 * arch.stamina * rarityMult,
         currentStamina: 100 * arch.stamina * rarityMult,
         

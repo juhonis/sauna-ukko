@@ -155,7 +155,7 @@ export const useGameStore = create<GameState>()(
 			}
 
 			// Boundary check: inside the 15x15 grid
-			if (x + bp.width > 15 || y + bp.height > 15) {
+			if (x + bp.visual.width > 15 || y + bp.visual.height > 15) {
 				console.error("Out of bounds!");
 				return state;
 			}
@@ -164,10 +164,10 @@ export const useGameStore = create<GameState>()(
 			const isAreaBlocked = state.saunas.some(existing => {
 				// Does existing sauna's rectangle overlap with the new sauna's rectangle?
 				return (
-					x < existing.gridX + existing.width &&
-					x + bp.width > existing.gridX &&
-					y < existing.gridY + existing.height &&
-					y + bp.height > existing.gridY
+					x < existing.gridX + existing.visual.width &&
+					x + bp.visual.width > existing.gridX &&
+					y < existing.gridY + existing.visual.height &&
+					y + bp.visual.height > existing.gridY
 				);
 			});
 

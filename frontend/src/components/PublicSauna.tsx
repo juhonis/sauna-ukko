@@ -125,12 +125,12 @@ export function PublicSauna() {
                       <span className="text-stone-300">{(ukko.heatResist * 100).toFixed(0)}%</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Stamina</span>
-                      <span className="text-stone-300">{Math.floor(ukko.maxStamina)}</span>
-                    </div>
-                    <div className="flex justify-between">
                       <span>Social</span>
                       <span className="text-stone-300">{ukko.social}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Alcohol</span>
+                      <span className="text-stone-300">{ukko.alcoholTolerance}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Wisdom</span>
@@ -141,8 +141,8 @@ export function PublicSauna() {
                       <span className="text-stone-300">{Math.floor(ukko.maxHealth)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Alcohol</span>
-                      <span className="text-stone-300">{ukko.alcoholTolerance}</span>
+                      <span>Stamina</span>
+                      <span className="text-stone-300">{Math.floor(ukko.maxStamina)}</span>
                     </div>
                   </div>
                 </div>
