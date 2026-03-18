@@ -24,17 +24,17 @@ export function VillageMap() {
         const { x, y } = hoverPos;
 
         // 1. Check Bounds
-        if (x + bp.width > gridWidth || y + bp.height > gridHeight) {
+        if (x + bp.visual.width > gridWidth || y + bp.visual.height > gridHeight) {
             return { isValid: false, bp };
         }
 
         // 2. Check Collisions with existing saunas
         const isBlocked = saunas.some(s => {
             return (
-                x < s.gridX + s.width &&
-                x + bp.width > s.gridX &&
-                y < s.gridY + s.height &&
-                y + bp.height > s.gridY
+                x < s.gridX + s.visual.width &&
+                x + bp.visual.width > s.gridX &&
+                y < s.gridY + s.visual.height &&
+                y + bp.visual.height > s.gridY
             );
         });
 
@@ -79,8 +79,8 @@ export function VillageMap() {
                                 ${isValid ? 'opacity-60' : 'opacity-40 grayscale sepia-[1] hue-rotate-[-50deg] saturate-[5]'}
                             `}
                             style={{
-                                width: `${(bp.width * cellSize) + ((bp.width - 1) * gap)}px`,
-                                height: `${(bp.height * cellSize) + ((bp.height - 1) * gap)}px`,
+                                width: `${(bp.visual.width * cellSize) + ((bp.visual.width - 1) * gap)}px`,
+                                height: `${(bp.visual.height * cellSize) + ((bp.visual.height - 1) * gap)}px`,
                                 left: `${hoverPos.x * (cellSize + gap)}px`,
                                 top: `${hoverPos.y * (cellSize + gap)}px`,
                             }}
@@ -97,8 +97,8 @@ export function VillageMap() {
                     {/* 2. The Sauna Overlay Layer */}
                     {saunas.map((sauna) => {
                         // Calculate dimensions based on width/height in cells
-                        const widthPx = (sauna.width * cellSize) + ((sauna.width - 1) * gap);
-                        const heightPx = (sauna.height * cellSize) + ((sauna.height - 1) * gap);
+                        const widthPx = (sauna.visual.width * cellSize) + ((sauna.visual.width - 1) * gap);
+                        const heightPx = (sauna.visual.height * cellSize) + ((sauna.visual.height - 1) * gap);
                         const leftPx = sauna.gridX * (cellSize + gap);
                         const topPx = sauna.gridY * (cellSize + gap);
 

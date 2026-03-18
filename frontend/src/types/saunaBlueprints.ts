@@ -29,9 +29,7 @@ export interface SaunaBlueprint {
     staminaRegen: number;
     healthRegen: number;
 
-    // Size
-    width: number;
-    height: number;
+    // Size and visuals
     visual: {
         width:    number;        // grid cells
         height:   number;        // grid cells
@@ -81,8 +79,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 5,
         healthRegen: 0.5,
 
-        width: 2,
-        height: 1,
         visual: {
             width: 2, height: 1,
             roof: 'shed',
@@ -115,8 +111,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 6,
         healthRegen: 0.8,
 
-        width: 2,
-        height: 1,
         visual: {
             width: 2, height: 1,
             roof: 'flat',
@@ -149,8 +143,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 3,
         healthRegen: 0.8,
 
-        width: 2,
-        height: 2,
         visual: {
             width: 2, height: 2,
             roof: 'aframe',
@@ -183,8 +175,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 4,
         healthRegen: 1.0,
 
-        width: 2,
-        height: 2,
         visual: { 
             width: 2, height: 2,
             roof: 'hip',
@@ -217,8 +207,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 5,
         healthRegen: 1.5,
 
-        width: 3,
-        height: 2,
         visual: { 
             width: 3, height: 2,
             roof: 'gambrel',
@@ -251,8 +239,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 1,
         healthRegen: 1.5,
 
-        width: 3,
-        height: 2,
         visual: {
             width: 3, height: 2,
             roof: 'shed',
@@ -285,8 +271,6 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
         staminaRegen: 8,
         healthRegen: 1.0,
 
-        width: 1,
-        height: 1,
         visual: {
             width: 1, height: 1,
             roof: 'aframe',
@@ -317,8 +301,7 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         icon: bp.icon,
         type: bp.type,
         tier: bp.tier,
-        width: bp.width,
-        height: bp.height,
+
         visual: bp.visual,
 
         level: 1,
