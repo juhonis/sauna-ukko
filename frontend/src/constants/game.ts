@@ -9,8 +9,8 @@ export const VILLAGE_MAP_CONFIG = {
 } as const;
 
 export const DRAFT_COSTS = {
-  Volunteer: 5,      // Cost when no free rolls left
-  Hero: 20,
-  Legend: 100,
-  Grandmaster: 500,
+  Volunteer: 20,      // Cost when no free rolls left
+  Hero: 100,
+  Legend: 500,
+  Grandmaster: 1000,
 } as const;
