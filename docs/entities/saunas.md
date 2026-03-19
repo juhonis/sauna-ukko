@@ -34,28 +34,32 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | :--- | :--- | :--- |
 | **benchLevel** | Integer | +1 Worker Slot per level |
 | **porchLevel** | Integer | +1 Cooling Slot per level |
-| **insulationLevel** | Integer | -10% heat damage per level |
+| **insulationLevel** | Integer | -10% heat damage per level (threshold system: +10°C per level) |
 | **stoneQuality** | Integer | +1 Löyly Decay per level |
 | **hasAutoBucket** | Boolean | Whether auto-bucket is owned |
 | **autoBucketOn** | Boolean | Whether auto-bucket is currently active |
+| **hasAutoRest** | Boolean | Whether auto-rest is purchased |
+| **autoRestOn** | Boolean | Whether auto-rest is currently active |
+| **autoRestThreshold** | Integer | Stamina threshold (0-100) to trigger auto-rest |
 
 ---
 
-## 2. Sauna Blueprints
+## 2. Sauna Blueprints (Current Implementation)
+
+All sauna data is in `saunaBlueprints.ts`.
 
 ### A. STARTER_ELECTRIC: "Old Rusty Electric"
-The starter sauna is designed to be a safe introduction to the game. It is stable and low-risk.
+The starter sauna is designed to be a safe introduction to the game.
 
-*   **Purchase Cost:** 100 Löyly
-*   **Type:** Electric
-*   **Tier:** 1
-*   **Heating Speed:** 1.0°C / second
-*   **Base Worker Slots:** 2
-*   **Base Cooling Slots:** 0
-*   **Base Löyly Decay:** 1
-*   **Size:** 2x1
+* **Purchase Cost:** 100 Löyly
+* **Type:** Electric
+* **Tier:** 1
+* **Heating Speed:** 1.0°C / second
+* **Base Worker Slots:** 2
+* **Base Cooling Slots:** 0
+* **Size:** 2x1
 
-| Level | XP Needed | Max Temp | Löyly Base | Note |
+| Level | XP Needed | Max Temp | Löyly Base | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | 0 | 60°C | 3 | Starting stats |
 | **2** | 500 | 65°C | 5 | +2 Base |
@@ -63,19 +67,37 @@ The starter sauna is designed to be a safe introduction to the game. It is stabl
 | **4** | 10,000 | 75°C | 9 | +2 Base |
 | **5** | 50,000 | 80°C | 11 | +2 Base |
 
-### B. WOOD_BURNING: "Classic Wood-Fired"
+### B. MODERN_ELECTRIC
+A better electric option for mid-game.
+
+* **Purchase Cost:** 1,000 Löyly
+* **Type:** Electric
+* **Tier:** 1
+* **Heating Speed:** 2.0°C / second
+* **Base Worker Slots:** 3
+* **Base Cooling Slots:** 1
+* **Size:** 2x1
+
+| Level | XP Needed | Max Temp | Löyly Base |
+| :--- | :--- | :--- | :--- |
+| **1** | 0 | 80°C | 5 |
+| **2** | 500 | 85°C | 8 |
+| **3** | 2,500 | 90°C | 11 |
+| **4** | 10,000 | 95°C | 14 |
+| **5** | 50,000 | 100°C | 17 |
+
+### C. WOOD_BURNING: "Classic Wood-Fired"
 A step up from electric - hotter and more efficient.
 
-*   **Purchase Cost:** 200 Löyly
-*   **Type:** Wood
-*   **Tier:** 1
-*   **Heating Speed:** 5.0°C / second
-*   **Base Worker Slots:** 3
-*   **Base Cooling Slots:** 1
-*   **Base Löyly Decay:** 1
-*   **Size:** 2x2
+* **Purchase Cost:** 5,000 Löyly
+* **Type:** Wood
+* **Tier:** 1
+* **Heating Speed:** 5.0°C / second
+* **Base Worker Slots:** 3
+* **Base Cooling Slots:** 1
+* **Size:** 2x2
 
-| Level | XP Needed | Max Temp | Löyly Base | Note |
+| Level | XP Needed | Max Temp | Löyly Base | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | 0 | 100°C | 6 | Starting stats |
 | **2** | 500 | 108°C | 10 | +4 Base |
@@ -83,25 +105,82 @@ A step up from electric - hotter and more efficient.
 | **4** | 10,000 | 124°C | 18 | +4 Base |
 | **5** | 50,000 | 132°C | 22 | +4 Base |
 
-### C. SMOKE_SAUNA: "Traditional Savu"
+### D. PREMIUM_WOOD
+Higher tier wood-fired sauna.
+
+* **Purchase Cost:** 10,000 Löyly
+* **Type:** Wood
+* **Tier:** 2
+* **Heating Speed:** 4.0°C / second
+* **Base Worker Slots:** 4
+* **Base Cooling Slots:** 2
+* **Size:** 2x2
+
+| Level | XP Needed | Max Temp | Löyly Base |
+| :--- | :--- | :--- | :--- |
+| **1** | 0 | 110°C | 8 |
+| **2** | 500 | 118°C | 13 |
+| **3** | 2,500 | 126°C | 18 |
+| **4** | 10,000 | 134°C | 23 |
+| **5** | 50,000 | 142°C | 28 |
+
+### E. LUXURY_WOOD: "Grand Lodge"
+High-end large capacity sauna.
+
+* **Purchase Cost:** 20,000 Löyly
+* **Type:** Wood
+* **Tier:** 3
+* **Heating Speed:** 3.0°C / second
+* **Base Worker Slots:** 5
+* **Base Cooling Slots:** 3
+* **Size:** 3x2
+
+| Level | XP Needed | Max Temp | Löyly Base |
+| :--- | :--- | :--- | :--- |
+| **1** | 0 | 130°C | 10 |
+| **2** | 500 | 140°C | 17 |
+| **3** | 2,500 | 150°C | 24 |
+| **4** | 10,000 | 160°C | 31 |
+| **5** | 50,000 | 170°C | 38 |
+
+### F. SMOKE_SAUNA: "Traditional Savu"
 A traditional Finnish smoke sauna with high capacity but slow heating.
 
-*   **Purchase Cost:** 300 Löyly
-*   **Type:** Smoke
-*   **Tier:** 2
-*   **Heating Speed:** 0.2°C / second (very slow!)
-*   **Base Worker Slots:** 6
-*   **Base Cooling Slots:** 3
-*   **Base Löyly Decay:** 1
-*   **Size:** 3x2
+* **Purchase Cost:** 50,000 Löyly
+* **Type:** Smoke
+* **Tier:** 2
+* **Heating Speed:** 0.2°C / second (very slow!)
+* **Base Worker Slots:** 6
+* **Base Cooling Slots:** 3
+* **Size:** 3x2
+* **Special:** IronLungs trait prevents choke damage (not yet implemented)
 
-| Level | XP Needed | Max Temp | Löyly Base | Note |
+| Level | XP Needed | Max Temp | Löyly Base | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | 0 | 120°C | 12 | Starting stats |
 | **2** | 500 | 130°C | 20 | +8 Base |
 | **3** | 2,500 | 140°C | 28 | +8 Base |
 | **4** | 10,000 | 150°C | 36 | +8 Base |
 | **5** | 50,000 | 160°C | 44 | +8 Base |
+
+### G. BARREL
+Compact 1-person sauna with massive buffs.
+
+* **Purchase Cost:** 20,000 Löyly
+* **Type:** Barrel
+* **Tier:** 2
+* **Heating Speed:** 6.0°C / second
+* **Base Worker Slots:** 1
+* **Base Cooling Slots:** 0
+* **Size:** 1x2
+
+| Level | XP Needed | Max Temp | Löyly Base |
+| :--- | :--- | :--- | :--- |
+| **1** | 0 | 140°C | 15 |
+| **2** | 500 | 155°C | 25 |
+| **3** | 2,500 | 170°C | 35 |
+| **4** | 10,000 | 185°C | 45 |
+| **5** | 50,000 | 200°C | 55 |
 
 ---
 
@@ -110,26 +189,30 @@ Purchased using **Löyly**. Costs scale with current level.
 
 | Upgrade | ID | Max Rank | Base Cost | Multiplier | Req. Level | Effect |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Auto-Löyly** | autoBucket | 1 | 50 | 1 | 1 | Adds "Auto" toggle to water throws. |
-| **Cooling Porch** | porch | 3 | 200 | 3x | 2 | +1 Cooling Slot per level. |
-| **Extra Bench** | bench | 3 | 500 | 2.5x | 1 | +1 Worker Slot per level. |
-| **Premium Stones** | stone | 3 | 300 | 1.8x | 1 | +1 Löyly Decay per level. |
-| **Log Insulation** | insulation | 1 | 1000 | 4x | 3 | Reduces heat damage. |
+| **Auto-Löyly** | autoBucket | 1 | 50 | 1.0 | 1 | Auto-throws water when ready |
+| **Auto-Rest** | autoRest | 1 | 75 | 1.0 | 1 | Auto-moves ukkos between hot/cooling |
+| **Cooling Porch** | porch | Varies | 800 | 3.0 | 2 | +1 Cooling Slot per level |
+| **Extra Bench** | bench | Varies | 500 | 2.5 | 1 | +1 Worker Slot per level |
+| **Premium Stones** | stone | Varies | 300 | 1.8 | 1 | +1 Löyly Decay per level |
+| **Log Insulation** | insulation | Varies | 1,000 | 4.0 | 3 | +10°C damage threshold per level |
+
+**Note:** Max upgrade levels vary by sauna blueprint (see blueprint `limitSlots`, `limitCoolingSlots`, etc.)
 
 ### Cost Calculation Formula
 ```
 cost = floor(baseCost * (multiplier ^ currentLevel))
 ```
-Except for autoBucket which is always a flat 50 Löyly.
+Except for autoBucket and autoRest which are always flat costs.
 
 ---
 
 ## 4. Heating & Cooling Logic
-*   **Heating:** If `Target_Temp > Current_Temp`, `Current_Temp` increases by `Heating_Speed` per second.
-*   **Ambient Cooling:** If the sauna is turned down, it cools at the same `Heating_Speed`.
-*   **Steam Generation:** Steam (+1 ticks) only occurs if there is at least one non-fainted Ukko in a Worker Slot.
-*   **Auto-Bucket Logic:** If Auto-Bucket is ON and Cooldown (5 seconds) is ready, the sauna automatically triggers `throwWater()` IF an active Ukko is present.
-*   **Cooldown:** Fixed at 5 seconds (5000ms) for all saunas.
+* **Heating:** If `Target_Temp > Current_Temp`, `Current_Temp` increases by `Heating_Speed` per second.
+* **Ambient Cooling:** If the sauna is turned down, it cools at the same `Heating_Speed`.
+* **Steam Generation:** Steam (+1 ticks) only occurs if there is at least one non-fainted Ukko in a Worker Slot.
+* **Auto-Bucket Logic:** If Auto-Bucket is ON and Cooldown (5 seconds) is ready, the sauna automatically triggers `throwWater()` IF an active Ukko is present.
+* **Cooldown:** Fixed at 5 seconds (5000ms) for all saunas.
+* **Auto-Rest:** Moves Ukkos from hot to cooling when stamina drops below threshold, and back when fully recovered. Stubborn trait blocks manual movement but fainted Ukkos can still be moved by Auto-Rest.
 
 ### Löyly Generation Formula
 ```
@@ -141,6 +224,10 @@ totalUkkoPower = sum of (1 + ukko.wisdom * 0.03) for all active Ukkos
 burstLoyly = baseLoylyBurst * combinedMult * totalUkkoPower
 tickLoyly = loylyDecay * combinedMult * totalUkkoPower
 ```
+
+### Wisdom & Trait Modifiers
+- **Wisdom:** `BaseWisdom + Floor(AgeInTicks / 120)` (+1 per 10 years)
+- **Masochist Trait:** When Health < 50%, gains +6.67 wisdom (+20% Löyly)
 
 ---
 
@@ -155,8 +242,30 @@ tickLoyly = loylyDecay * combinedMult * totalUkkoPower
 
 ---
 
-## 6. Implementation Notes for the Store/Logic:
+## 6. Heat Damage System
+
+### Damage Threshold
+- **Base Threshold:** 70°C
+- **Bonus per 10% heatResist:** +10°C
+- **HeatLover Trait:** Additional +20% (+20°C)
+- **Insulation Upgrade:** +10°C per level
+
+### Damage Formula
+```
+damage = (currentTemp * 0.02) * (1 - totalHeatResist)
+```
+
+**Multipliers:**
+- Fainted: 2x damage
+- Over-age (>100% life expectancy): 2x damage
+- Both: 4x damage (stacks multiplicatively)
+
+---
+
+## 7. Implementation Notes
+
 - The **Heating Speed** requires the `tick` function to use floats for `currentTemp`.
-- The **XP** (`lifetimeLoyly`) should be updated every time Löyly is added to the global balance, provided that Löyly came from that specific sauna.
-- **Level Up Notification:** When a sauna levels up, the UI should highlight the "Max Temp" and "Löyly Base" increases.
-- **Stamina Loss:** Ukkos lose 1 stamina per tick when in a sauna at 50°C or above. Below 50°C, no stamina is lost.
+- The **XP** (`lifetimeLoyly`) is updated every time Löyly is generated by that sauna.
+- **Level Up Notification:** When a sauna levels up, UI highlights "Max Temp" and "Löyly Base" increases.
+- **Stamina Loss:** Ukkos lose 1 stamina per tick when in a sauna at 50°C or above.
+- **Smoke Sauna:** Not yet implemented - will cause "Choke" damage to Ukkos without IronLungs trait.

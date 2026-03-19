@@ -5,10 +5,11 @@ import { UkkoAvatar } from './UkkoAvatar';
 import { TRAIT_DESCRIPTIONS } from '../types/game';
 
 export function UkkoRoster() {
-    const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko, selectSauna } = useGameStore();
-    const [activeTab, setActiveTab] = useState<'living' | 'dead' | 'buried'>('living');
+	const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, removeUkko, selectSauna } = useGameStore();
+	const [activeTab, setActiveTab] = useState<'living' | 'dead' | 'buried'>('living');
+	const [sortBy, setSortBy] = useState<'age' | 'heatResist'>('age');
 
-    const livingUkkos = ukkos.filter(u => u.status !== 'dead');
+	const livingUkkos = ukkos.filter(u => u.status !== 'dead');
     const unclaimedDeadUkkos = ukkos.filter(u => u.status === 'dead');
 
     const selectedUkko = [...ukkos, ...buriedUkkos].find(u => u.id === selectedUkkoId) || null;
@@ -17,9 +18,21 @@ export function UkkoRoster() {
         { id: 'living', label: 'Living', count: livingUkkos.length, color: 'text-emerald-500' },
         { id: 'dead', label: 'Graveyard', count: unclaimedDeadUkkos.length, color: 'text-red-500' },
         { id: 'buried', label: 'History', count: buriedUkkos.length, color: 'text-stone-500' },
-    ] as const;
+	] as const;
 
-    const currentList = activeTab === 'living' ? livingUkkos : activeTab === 'dead' ? unclaimedDeadUkkos : buriedUkkos;
+	const currentList = (() => {
+		const list = activeTab === 'living' ? livingUkkos : activeTab === 'dead' ? unclaimedDeadUkkos : buriedUkkos;
+		
+		if (sortBy === 'age') {
+			// Sort by age (oldest first)
+			return [...list].sort((a, b) => b.ageInTicks - a.ageInTicks);
+		} else {
+			// Sort by heat resistance threshold (highest first)
+			const getThreshold = (u: typeof list[0]) => 
+				70 + (u.heatResist * 100) + (u.traits.includes('HeatLover') ? 20 : 0);
+			return [...list].sort((a, b) => getThreshold(b) - getThreshold(a));
+		}
+	})();
 
     return (
         <div className="flex h-full gap-2 overflow-hidden">
@@ -204,6 +217,32 @@ export function UkkoRoster() {
                     ))}
                 </div>
 
+                {/* Sort Controls */}
+                <div className="flex border-b border-stone-800 bg-stone-950/30">
+                    <button
+                    onClick={() => setSortBy('age')}
+                    className={`flex-1 py-1.5 text-[9px] font-black uppercase transition-all
+                        ${sortBy === 'age' 
+                        ? 'bg-stone-800 text-amber-500' 
+                        : 'text-stone-600 hover:text-stone-400 hover:bg-stone-900'
+                        }
+                    `}
+                    >
+                    Sort: Age
+                    </button>
+                    <button
+                    onClick={() => setSortBy('heatResist')}
+                    className={`flex-1 py-1.5 text-[9px] font-black uppercase transition-all
+                        ${sortBy === 'heatResist' 
+                        ? 'bg-stone-800 text-amber-500' 
+                        : 'text-stone-600 hover:text-stone-400 hover:bg-stone-900'
+                        }
+                    `}
+                    >
+                    Sort: Heat Resist
+                    </button>
+                </div>
+
                 {/* List */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-1 space-y-1">
                     {currentList.map(ukko => (
@@ -231,7 +270,18 @@ export function UkkoRoster() {
                             </span>
                             <div className="min-w-0 flex-1">
                                 <h5 className={`text-[10px] font-bold truncate leading-tight ${selectedUkkoId === ukko.id ? 'text-amber-200' : 'text-stone-300'}`}>
-                                  {ukko.name} <span className="text-[10px] text-stone-500 font-normal">({Math.floor(ukko.ageInTicks / 12)})</span>
+                                    {ukko.name} 
+                                    <span className="text-[10px] text-stone-500 font-normal">
+                                        ({Math.floor(ukko.ageInTicks / 12)})
+                                    </span>
+                                    <div className="flex justify-start gap-1">
+                                        <span className="text-[10px] text-stone-500 font-normal">
+                                            Max temperature before dmg:
+                                        </span>
+                                        <span className="text-[10px] text-amber-500 font-normal">
+                                             ~{70 + (ukko.heatResist * 100) + (ukko.traits.includes('HeatLover') ? 20 : 0)}°C 
+                                        </span>
+                                    </div>
                                 </h5>
                                 {/* HP Bar - Red */}
                                 <div className="flex justify-between items-center gap-1">

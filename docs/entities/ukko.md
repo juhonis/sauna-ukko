@@ -75,7 +75,7 @@ Every Ukko is born with **1-3 Traits**.
 | **IronLungs** | Pos | Does not take damage from Smoke Saunas. |
 | **FastRecover** | Pos | +50% Stamina regeneration while cooling off. |
 | **Masochist** | Neu | 20% More Löyly generated when Health < 50%. |
-| **Fragile** | Neg | -25% Max Health. |
+| **Fragile** | Neg | -50% Max Health. |
 | **HeavyDrinker** | Neg | Must have Alcohol every 12 ticks or -50% Stamina. |
 | **Stubborn** | Neg | Cannot be moved out of a hot seat unless fainted. |
 
