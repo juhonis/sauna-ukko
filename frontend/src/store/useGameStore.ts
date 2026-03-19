@@ -62,6 +62,10 @@ export interface GameState {
 	setHasHydrated: (value: boolean) => void;
 	hardReset: () => void;
 	isResetting: boolean;
+	
+	// Löyly tracking
+	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
+	loylyPerSecond: number;
 }
 
 export const useGameStore = create<GameState>()(
@@ -92,6 +96,10 @@ export const useGameStore = create<GameState>()(
 		selectedSaunaId: 'initial-sauna',
 		selectedUkkoId: null,
 		buildingBlueprint: null,
+
+		// Löyly tracking (5 second rolling window = 60 ticks)
+		loylyHistory: [],
+		loylyPerSecond: 0,
 
 		// --- ECONOMY ACTIONS ---
 		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
@@ -329,9 +337,19 @@ export const useGameStore = create<GameState>()(
 
 		// --- THE HEARTBEAT ---
 		tick: () => {
-			// We use get() to pass the current state into the pure engine function
-			const nextState = runGameTick(get());
-			set(nextState);
+			const currentState = get();
+			const nextState = runGameTick(currentState);
+			
+			// Track löyly for per-second calculation
+			const loylyGained = nextState.loyly - currentState.loyly;
+			const newHistory = [...currentState.loylyHistory, loylyGained].slice(-60); // Keep last 60 ticks (5 sec)
+			const newLoylyPerSecond = newHistory.reduce((sum, val) => sum + val, 0) / 5;
+			
+			set({
+				...nextState,
+				loylyHistory: newHistory,
+				loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10 // Round to 1 decimal
+			});
 		},
 
 		isPaused: false,

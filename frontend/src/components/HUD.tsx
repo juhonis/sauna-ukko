@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-	const { loyly, sisu , isPaused, setPaused, totalTicks, hardReset} = useGameStore();
+	const { loyly, sisu, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
 	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
@@ -17,7 +17,10 @@ export function HUD() {
           <span className="text-xl">💨</span>
           <div>
             <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
-            <p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
+              <p className="text-xs font-bold text-stone-500 leading-tight">+{loylyPerSecond}/s</p>
+            </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
