@@ -45,9 +45,10 @@ export interface GameState {
 	setSaunaHeat: (id: string, heat: number) => void;
 	throwWater: (saunaId: string) => void;
 	purchaseSaunaUpgrade: (saunaId: string, upgradeType: string, cost: number) => void;
-    toggleAutoBucket: (saunaId: string) => void;
+	toggleAutoBucket: (saunaId: string) => void;
 	toggleAutoRest: (saunaId: string) => void;
 	setAutoRestThreshold: (saunaId: string, threshold: number) => void;
+	burnSauna: (saunaId: string) => void;
 
 	// Actions - Drafting
 	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend' | 'Grandmaster') => void;
@@ -273,6 +274,49 @@ export const useGameStore = create<GameState>()(
 
 					return { ...s, upgrades: up, slots, coolingSlots, loylyDecay };
 				})
+			};
+		}),
+
+		burnSauna: (saunaId) => set((state) => {
+			const sauna = state.saunas.find(s => s.id === saunaId);
+			if (!sauna) return state;
+
+			// Check if all upgrades are maxed
+			const allUpgradesMaxed = (
+				sauna.slots >= sauna.maxSlots &&
+				sauna.coolingSlots >= sauna.maxCoolingSlots &&
+				sauna.upgrades.stoneQuality >= sauna.maxStoneQuality &&
+				sauna.upgrades.insulationLevel >= sauna.maxInsulationLevel &&
+				sauna.upgrades.hasAutoBucket &&
+				sauna.upgrades.hasAutoRest
+			);
+
+			if (!allUpgradesMaxed) return state;
+			if (state.loyly < 10000) return state;
+
+			// Find all ukkos in this sauna and kill them (heat death)
+			const ukkosInSauna = state.ukkos.filter(u => u.locationId === saunaId);
+			let totalSisuGained = 0;
+
+			const updatedUkkos = state.ukkos.map(u => {
+				if (u.locationId === saunaId) {
+					const sisuReward = calculateSisuReward(u, 'heat');
+					totalSisuGained += sisuReward;
+					return { ...u, status: 'dead' as const, causeOfDeath: 'heat' as const, locationId: null, hotSlotIndex: null, coolSlotIndex: null };
+				}
+				return u;
+			});
+
+			// Add dead ukkos to buried
+			const newlyDeadUkkos = ukkosInSauna.map(u => ({ ...u, status: 'dead' as const, causeOfDeath: 'heat' as const, locationId: null, hotSlotIndex: null, coolSlotIndex: null }));
+
+			return {
+				loyly: state.loyly - 10000,
+				sisu: state.sisu + totalSisuGained,
+				ukkos: updatedUkkos.filter(u => u.locationId !== saunaId || u.status !== 'dead'),
+				buriedUkkos: [...state.buriedUkkos, ...newlyDeadUkkos],
+				saunas: state.saunas.filter(s => s.id !== saunaId),
+				selectedSaunaId: state.selectedSaunaId === saunaId ? null : state.selectedSaunaId
 			};
 		}),
 

@@ -8,7 +8,26 @@ interface SaunaUpgradePanelProps {
 }
 
 export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
-    const { loyly, purchaseSaunaUpgrade } = useGameStore();
+	const { loyly, purchaseSaunaUpgrade, burnSauna } = useGameStore();
+
+	// Check if all upgrades are maxed
+	const allUpgradesMaxed = (
+		sauna.slots >= sauna.maxSlots &&
+		sauna.coolingSlots >= sauna.maxCoolingSlots &&
+		sauna.upgrades.stoneQuality >= sauna.maxStoneQuality &&
+		sauna.upgrades.insulationLevel >= sauna.maxInsulationLevel &&
+		sauna.upgrades.hasAutoBucket &&
+		sauna.upgrades.hasAutoRest
+	);
+
+	const canAffordBurn = loyly >= 10000;
+
+	const handleBurnSauna = () => {
+		if (window.confirm('Are you sure? This will burn down the sauna and kill all Ukkos inside! This cannot be undone.')) {
+			burnSauna(sauna.id);
+			onClose();
+		}
+	};
 
     return (
         <>
@@ -22,14 +41,27 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
       className="absolute inset-y-0 left-0 w-80 z-50 bg-stone-950 p-4 flex flex-col border-r-2 border-amber-700/50 overflow-y-auto shadow-[10px_0_30px_rgba(0,0,0,0.9)] animate-in slide-in-from-left duration-300 antialiased"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex justify-between items-center mb-4 border-b-2 border-stone-800 pb-3">
-        <div>
-          <h2 className="text-xl font-black text-amber-400 uppercase tracking-tight">Upgrades</h2>
-          <p className="text-xs text-stone-400 font-bold uppercase tracking-widest mt-1">
-            Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
-          </p>
-        </div>
-      </div>
+			<div className="flex justify-between items-center mb-4 border-b-2 border-stone-800 pb-3">
+				<div>
+					<h2 className="text-xl font-black text-amber-400 uppercase tracking-tight">Upgrades</h2>
+					<p className="text-xs text-stone-400 font-bold uppercase tracking-widest mt-1">
+						Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
+					</p>
+				</div>
+				<button
+					disabled={!allUpgradesMaxed || !canAffordBurn}
+					onClick={handleBurnSauna}
+					className={`px-3 py-2 rounded text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2
+						${!allUpgradesMaxed || !canAffordBurn
+							? 'bg-stone-900 border-2 border-stone-800 text-stone-600 cursor-not-allowed'
+							: 'bg-red-900/80 hover:bg-red-700 border-2 border-red-600 text-red-100 shadow-lg active:scale-95'
+						}
+					`}
+				>
+					<span className="text-lg">🔥</span>
+					<span>{!allUpgradesMaxed ? 'Max All First' : !canAffordBurn ? '10K Löyly' : 'Burn Sauna'}</span>
+				</button>
+			</div>
 
                 <div className="space-y-4">
                 {UPGRADE_DEFS.map((def) => {
