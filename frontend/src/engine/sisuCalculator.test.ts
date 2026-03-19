@@ -21,6 +21,8 @@ const TEST_CONFIG = {
 
   // Cause of death: 'heat' or 'age'
   causeOfDeath: 'age',
+
+  trait: 'SisuSpirit'
 };
 
 // ============================================
@@ -38,7 +40,7 @@ function calculateSisuReward(
   totalLoylyGenerated: number,
   age: number,
   rarity: string,
-  causeOfDeath: 'heat' | 'age'
+  causeOfDeath: string, trait: string
 ): { ageMult: number; finalSisu: number; ageFactor: number } {
   // === NEW AGE FACTOR FORMULA ===
   // Age 40 and under: ageFactor = 1.0
@@ -55,9 +57,13 @@ function calculateSisuReward(
   const heatMult = causeOfDeath === 'heat' ? 1.5 : 1.0;
 
   const baseSisu = Math.floor(totalLoylyGenerated / 100);
-  const finalSisu = Math.floor(
+  let finalSisu = Math.floor(
     baseSisu * rarityMultipliers[rarity] * ageMult * heatMult
   );
+
+  if (trait === "SisuSpirit") {
+    finalSisu = finalSisu*1.5
+  }
 
   return { ageMult, finalSisu: Math.max(1, finalSisu), ageFactor };
 }
@@ -84,7 +90,8 @@ function runTest() {
     cfg.totalLoylyGenerated,
     cfg.age,
     cfg.rarity,
-    cfg.causeOfDeath
+    cfg.causeOfDeath,
+    cfg.trait
   );
 
   const heatMult = cfg.causeOfDeath === 'heat' ? 1.5 : 1.0;

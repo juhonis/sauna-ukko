@@ -82,21 +82,24 @@ export const generateRandomUkko = (tier: string): Ukko => {
     const arch = ARCHETYPES[archKey];
 
     const rarityMult = { Common: 1, Rare: 1.2, Epic: 1.5, Legendary: 2.5 }[rarity];
+    const traits = rollTraits(rarity === 'Legendary' ? 3 : rarity === 'Epic' ? 2 : 1);
 
     // 2. Generate Stats
     const socialBase = Math.floor(Math.random() * (arch.social[1] - arch.social[0] + 1)) + arch.social[0];
+    let baseHealth = 100 * arch.health * rarityMult;
+    if (traits.includes('Fragile')) baseHealth *= 0.5;
     
     return {
         id: uuidv4(),
         name: NAMES[Math.floor(Math.random() * NAMES.length)],
         rarity,
         archetype: archKey,
-        traits: rollTraits(rarity === 'Legendary' ? 3 : rarity === 'Epic' ? 2 : 1),
+        traits,
         appearance,
         
         lifeExpectancy: Math.floor((70 + Math.random() * 30)),
-        maxHealth: 100 * arch.health * rarityMult,
-        currentHealth: 100 * arch.health * rarityMult,
+        maxHealth: baseHealth,
+        currentHealth: baseHealth,
         ageInTicks: 0,
 
         heatResist: 0.1 * arch.heatRes * rarityMult,

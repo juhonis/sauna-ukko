@@ -16,13 +16,13 @@ export type UkkoTrait =
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
     HeatLover: '+20% Heat Resistance - withstand +20°C higher temps',
-    SisuSpirit: '+50% Sisu value upon death (not yet implemented)',
+    SisuSpirit: '+50% Sisu value upon death',
     IronLungs: 'Immune to smoke sauna damage (not yet implemented)',
-    FastRecover: '+50% Stamina regen while cooling off (not yet implemented)',
-    Masochist: '20% more Löyly when Health < 50% (not yet implemented)',
-    Fragile: '-25% Max Health(not yet implemented)',
+    FastRecover: '+50% Stamina regen while cooling off',
+    Masochist: '20% more Löyly when Health < 50%',
+    Fragile: '-50% Max Health',
     HeavyDrinker: 'Drink every 12 ticks or -50% Stamina (not yet implemented)',
-    Stubborn: 'Cannot be moved out of hot seat unless fainted (not yet implemented)',
+    Stubborn: 'Cannot be moved from hot seat unless fainted',
 };
 
 export interface UkkoAppearance {

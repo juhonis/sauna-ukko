@@ -98,6 +98,13 @@ function App() {
             console.log(`Ukko status updated ${newStatus}`)
             updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition: cellIndex, hotSlotIndex: null, coolSlotIndex: null });
         } else if (destination === 'yard') {
+            // Stubborn trait: cannot be moved from hot seat unless fainted
+            const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
+            if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat) {
+                console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`);
+                return;
+            }
+            
             const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
             
             const occupiedPositions = new Set(
@@ -150,6 +157,13 @@ function App() {
             
             if (isSlotOccupied && !isAlreadyInSlot) {
                 console.log(`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`);
+                return;
+            }
+
+            // Stubborn trait: cannot be moved from hot seat unless fainted
+            const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
+            if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat && !isAlreadyInSlot) {
+                console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`);
                 return;
             }
 

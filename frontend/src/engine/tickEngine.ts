@@ -65,7 +65,9 @@ export const runGameTick = (state: GameState) => {
         if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
             const threshold = s.upgrades.autoRestThreshold;
             const ukkosInSauna = state.ukkos.filter(u => u.locationId === s.id);
-            const ukkosHeating = ukkosInSauna.filter(u => u.status === 'in_sauna' && u.hotSlotIndex !== null);
+            const ukkosHeating = ukkosInSauna.filter(u => 
+                (u.status === 'in_sauna' || u.status === 'fainted') && u.hotSlotIndex !== null
+            );
             const ukkosCooling = ukkosInSauna.filter(u => u.status === 'cooling_off' && u.coolSlotIndex !== null);
 
             // Find available cooling slot
@@ -80,7 +82,10 @@ export const runGameTick = (state: GameState) => {
 
             // Check for ukkos needing to move to cooling
             if (availableCoolSlot !== -1) {
-                const ukkoToCool = ukkosHeating.find(u => u.currentStamina <= threshold);
+                const ukkoToCool = ukkosHeating.find(u => 
+                    u.currentStamina <= threshold &&
+                    !(u.traits.includes('Stubborn') && u.status !== 'fainted')
+                );
                 if (ukkoToCool) {
                     // We'll mark this ukko for moving - handled below
                     state.ukkos = state.ukkos.map(u => 
@@ -137,7 +142,12 @@ export const runGameTick = (state: GameState) => {
         // A. Logic if associated with a Sauna (Heat or Cooling)
         if (sauna) {
             if (u.status === 'cooling_off') {
-                u.currentStamina = Math.min(u.maxStamina, u.currentStamina + sauna.staminaRegen);
+                // FastRecover trait adds 50% stamina regen
+                if (u.traits.includes('FastRecover')) {
+                    u.currentStamina = Math.min(u.maxStamina, u.currentStamina + sauna.staminaRegen * 1.5);
+                } else {
+                    u.currentStamina = Math.min(u.maxStamina, u.currentStamina + sauna.staminaRegen);
+                }
                 u.currentHealth = Math.min(u.maxHealth, u.currentHealth + sauna.healthRegen);
             } else {
                 if (sauna.currentTemp >= 50) {
@@ -160,7 +170,13 @@ export const runGameTick = (state: GameState) => {
         }
 
         // --- WISDOM & DRUNK DECAY ---
-        u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
+
+        // A. Wisdom
+        let wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
+        // Masochist trait adds +6.67 (20% more löyly when health < 50%)
+        if (u.traits.includes('Masochist') && u.currentHealth < u.maxHealth * 0.5) wisdom += 6.67;
+        u.wisdom = wisdom;
+        
         u.drunkenness = Math.max(0, u.drunkenness - 1);
 
         // B. Aging
