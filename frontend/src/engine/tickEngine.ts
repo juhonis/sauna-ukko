@@ -165,7 +165,13 @@ export const runGameTick = (state: GameState) => {
         }
 
         // --- WISDOM & DRUNK DECAY ---
-        u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
+
+        // A. Wisdom
+        let wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
+        // Masochist trait adds +6.67 (20% more löyly when health < 50%)
+        if (u.traits.includes('Masochist') && u.currentHealth < u.maxHealth * 0.5) wisdom += 6.67;
+        u.wisdom = wisdom;
+        
         u.drunkenness = Math.max(0, u.drunkenness - 1);
 
         // B. Aging
