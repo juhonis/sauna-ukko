@@ -65,7 +65,9 @@ export const runGameTick = (state: GameState) => {
         if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
             const threshold = s.upgrades.autoRestThreshold;
             const ukkosInSauna = state.ukkos.filter(u => u.locationId === s.id);
-            const ukkosHeating = ukkosInSauna.filter(u => u.status === 'in_sauna' && u.hotSlotIndex !== null);
+            const ukkosHeating = ukkosInSauna.filter(u => 
+                (u.status === 'in_sauna' || u.status === 'fainted') && u.hotSlotIndex !== null
+            );
             const ukkosCooling = ukkosInSauna.filter(u => u.status === 'cooling_off' && u.coolSlotIndex !== null);
 
             // Find available cooling slot
@@ -80,7 +82,10 @@ export const runGameTick = (state: GameState) => {
 
             // Check for ukkos needing to move to cooling
             if (availableCoolSlot !== -1) {
-                const ukkoToCool = ukkosHeating.find(u => u.currentStamina <= threshold);
+                const ukkoToCool = ukkosHeating.find(u => 
+                    u.currentStamina <= threshold &&
+                    !(u.traits.includes('Stubborn') && u.status !== 'fainted')
+                );
                 if (ukkoToCool) {
                     // We'll mark this ukko for moving - handled below
                     state.ukkos = state.ukkos.map(u => 

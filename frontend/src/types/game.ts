@@ -22,7 +22,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
     Masochist: '20% more Löyly when Health < 50%',
     Fragile: '-50% Max Health',
     HeavyDrinker: 'Drink every 12 ticks or -50% Stamina (not yet implemented)',
-    Stubborn: 'Cannot be moved out of hot seat unless fainted (not yet implemented)',
+    Stubborn: 'Cannot be moved from hot seat unless fainted',
 };
 
 export interface UkkoAppearance {
