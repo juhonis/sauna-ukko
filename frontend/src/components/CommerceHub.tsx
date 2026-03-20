@@ -11,8 +11,9 @@ export default function CommerceHub() {
 
     const tabs = [
         { id: "shop", label: "Sauna Shop" },
-        { id: "special", label: "Special" },
         { id: "public", label: "Public Sauna" },
+        { id: "special", label: "Special Buildings" },
+
         //{ id: "items", label: "Item Shop" },
         //{ id: "sisu", label: "Sisu Tree" },
     ];

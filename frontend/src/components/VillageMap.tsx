@@ -4,6 +4,7 @@ import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
 import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
+import { SpiritForgeProcessor } from './SpiritForgeProcessor';
 
 export function VillageMap() {
     const { 
@@ -187,49 +188,57 @@ export function VillageMap() {
                         );
                     })}
 
-                    {/* 3. Special Buildings Layer */}
-                    {specialBuildings.map((building) => {
-                        const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
-                        const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
-                        const leftPx = building.gridX * (cellSize + gap);
-                        const topPx = building.gridY * (cellSize + gap);
-                        const isSelected = selectedSaunaId === building.id;
+				{/* 3. Special Buildings Layer */}
+				{specialBuildings.map((building) => {
+					const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
+					const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
+					const leftPx = building.gridX * (cellSize + gap);
+					const topPx = building.gridY * (cellSize + gap);
+					const isSelected = selectedSaunaId === building.id;
 
-                        return (
-                            <div 
-                                key={building.id}
-                                className={`absolute transition-all group z-10 
-                                    ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
-                                `}
-                                style={{
-                                    width: `${widthPx}px`,
-                                    height: `${heightPx}px`,
-                                    left: `${leftPx}px`,
-                                    top: `${topPx}px`,
-                                }}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    selectSauna(building.id);
-                                }}
-                            >
-                                <SaunaBuilding 
-                                    visual={building.visual} 
-                                    isHot={building.blueprintKey === 'SPIRIT_FORGE'} 
-                                    isSelected={isSelected} 
-                                />
+					return (
+						<div
+							key={building.id}
+							className={`absolute transition-all group z-10
+								${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+							`}
+							style={{
+								width: `${widthPx}px`,
+								height: `${heightPx}px`,
+								left: `${leftPx}px`,
+								top: `${topPx}px`,
+							}}
+							onClick={(e) => {
+								e.stopPropagation();
+								selectSauna(building.id);
+							}}
+						>
+							<SaunaBuilding
+								visual={building.visual}
+								isHot={building.blueprintKey === 'SPIRIT_FORGE'}
+								isSelected={isSelected}
+							/>
+                            {building.blueprintKey === 'SPIRIT_FORGE' && (
+                                <>
+                                    <SpiritForgeProcessor
+                                        forgeId={building.id}
+                                        slotCount={building.slots}
+                                    />
+                                </>
+                            )}
 
-                                {/* Label tag */}
-                                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-stone-950/90 border border-stone-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-amber-500 whitespace-nowrap pointer-events-none">
-                                    {building.icon} {building.name}
-                                </div>
+							{/* Label tag */}
+							<div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-stone-950/90 border border-stone-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-amber-500 whitespace-nowrap pointer-events-none">
+								{building.icon} {building.name}
+							</div>
 
-                                {/* Selection Outline */}
-                                {isSelected && (
-                                    <div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
-                                )}
-                            </div>
-                        );
-                    })}
+							{/* Selection Outline */}
+							{isSelected && (
+								<div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
+							)}
+						</div>
+						);
+					})}
                 </div>
             </div>
 

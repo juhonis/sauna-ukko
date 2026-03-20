@@ -223,19 +223,54 @@ export const useGameStore = create<GameState>()(
 
 			if (isAreaBlocked) return state;
 
-			const newBuilding: SpecialBuilding = {
-				id: uuidv4(),
-				blueprintKey,
-				name: bp.name,
-				icon: bp.icon,
-				gridX: x,
-				gridY: y,
-				visual: bp.visual
-			};
+			const id = uuidv4();
+            const newBuilding: Sauna = {
+                id,
+                blueprintKey,
+                name: bp.name,
+                icon: bp.icon,
+                type: bp.type,
+                tier: bp.tier,
+                visual: bp.visual,
+                level: 1,
+                lifetimeLoyly: 0,
+                slots: bp.baseSlots,
+                coolingSlots: bp.baseCoolingSlots,
+                maxSlots: bp.limitSlots,
+                maxCoolingSlots: bp.limitCoolingSlots,
+                maxStoneQuality: bp.limitStoneQuality,
+                maxInsulationLevel: bp.limitInsulation,
+                staminaRegen: bp.staminaRegen,
+                healthRegen: bp.healthRegen,
+                targetTemp: bp.baseMaxTemp,
+                currentTemp: bp.baseMaxTemp,
+                heatingSpeed: bp.heatingSpeed,
+                baseLoylyBurst: bp.baseBurst,
+                loylyDecay: 1,
+                loylyTicksLeft: 0,
+                lastWaterThrownAt: 0,
+                gridX: x,
+                gridY: y,
+                minTemp: bp.baseMinTemp,
+                maxTemp: bp.baseMaxTemp,
+                isSpecial: true,
+                upgrades: {
+                    benchLevel: 0,
+                    porchLevel: 0,
+                    insulationLevel: 0,
+                    stoneQuality: 0,
+                    hasAutoBucket: false,
+                    autoBucketOn: false,
+                    hasAutoRest: false,
+                    autoRestOn: false,
+                    autoRestThreshold: 10
+                }
+            };
 
 			return {
 				loyly: state.loyly - bp.cost,
 				specialBuildings: [...state.specialBuildings, newBuilding],
+                selectedSaunaId: id,
 				buildingBlueprint: null
 			};
 		}),

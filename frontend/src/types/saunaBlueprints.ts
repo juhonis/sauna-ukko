@@ -281,13 +281,8 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
     },
 };
 
-export interface SpecialBuildingBlueprint {
-    id: string;
-    name: string;
-    icon: string;
+export interface SpecialBuildingBlueprint extends SaunaBlueprint {
     description: string;
-    cost: number;
-    visual: SaunaVisual;
 }
 
 export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprint> = {
@@ -297,6 +292,22 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprin
         icon: '⚒️',
         description: 'A mystical furnace burning at 1,000°C. Processes dead Ukkos into Sisu and Henki.',
         cost: 0,
+        type: 'Special',
+        tier: 5,
+        baseSlots: 4,
+        baseCoolingSlots: 0,
+        limitSlots: 4,
+        limitCoolingSlots: 0,
+        limitStoneQuality: 1,
+        limitInsulation: 1,
+        baseMinTemp: 1000,
+        baseMaxTemp: 1000,
+        tempPerLevel: 0,
+        heatingSpeed: 100,
+        baseBurst: 0,
+        burstPerLevel: 0,
+        staminaRegen: 0,
+        healthRegen: 0,
         visual: {
             width: 2, height: 2,
             roof: 'flat',

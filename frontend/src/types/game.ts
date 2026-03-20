@@ -106,18 +106,9 @@ export interface SaunaUpgrades {
     autoRestThreshold: number; // Stamina threshold to move to cooling (default 10)
 }
 
-export interface SpecialBuilding {
-    id: string;
-    blueprintKey: string;
-    name: string;
-    icon: string;
-    gridX: number;
-    gridY: number;
-    visual: SaunaVisual;
-}
-
 export interface Sauna {
     id: string;
+    blueprintKey: string;
     name: string;
     icon: string;
     type: 'Electric' | 'Wood' | 'Smoke' | 'Barrel' | 'Special';
@@ -154,8 +145,6 @@ export interface Sauna {
     gridX: number;
     gridY: number;
 
-    blueprintKey: string;
-
     minTemp: number;
     maxTemp: number;
 
@@ -172,3 +161,5 @@ export interface CoolingZone {
     staminaRegen: number;
     healthRegen: number;
 }
+
+export type SpecialBuilding = Sauna;

@@ -32,7 +32,7 @@ const dropAnimation: DropAnimation = {
 function App() {
     // Hook to check if the storage has finished loading
     const hasHydrated = useGameStore(state => state.hasHydrated);
-	const { tick, isPaused, setPaused, saunas, selectedSaunaId, ukkos, updateUkko } = useGameStore();
+	const { tick, isPaused, setPaused, saunas, specialBuildings, selectedSaunaId, ukkos, updateUkko } = useGameStore();
     const [activeId, setActiveId] = useState<string | null>(null);
 
     const sensors = useSensors(
@@ -126,57 +126,96 @@ function App() {
             const newStatus = ukko.currentStamina <= 0 ? 'fainted' : 'idle';
             console.log(`Ukko status updated ${newStatus}`)
             updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition, hotSlotIndex: null, coolSlotIndex: null });
-        } else if (destination.startsWith('sauna:')) {
-            const parts = destination.split(':');
-            const saunaId = parts[1];
-            const type = parts[2];
-            const slotIndex = parts[3] ? parseInt(parts[3], 10) : null;
-            
-            const targetSauna = saunas.find(s => s.id === saunaId);
-            if (!targetSauna || slotIndex === null) return;
+	} else if (destination.startsWith('sauna:')) {
+			const parts = destination.split(':');
+			const saunaId = parts[1];
+			const type = parts[2];
+			const slotIndex = parts[3] ? parseInt(parts[3], 10) : null;
 
-            const isHot = type === 'hot';
-            const maxSlots = isHot ? targetSauna.slots : targetSauna.coolingSlots;
+			// Check if this is a special building (Spirit Forge)
+			const targetBuilding = [...saunas, ...specialBuildings].find(s => s.id === saunaId);
+			if (!targetBuilding || slotIndex === null) return;
 
-            // Validate slot index is within bounds
-            if (slotIndex < 0 || slotIndex >= maxSlots) {
-                console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
-                return;
-            }
+			// Spirit Forge handling
+			if (targetBuilding.blueprintKey === 'SPIRIT_FORGE') {
+				const isHot = type === 'hot';
+				const maxSlots = isHot ? targetBuilding.slots : targetBuilding.coolingSlots;
+				
+				// Validate slot index
+				if (slotIndex < 0 || slotIndex >= maxSlots) {
+					console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
+					return;
+				}
 
-            // Check if the specific slot is occupied
-            const isSlotOccupied = ukkos.some(u => 
-                u.locationId === saunaId && 
-                (isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
-            );
+				// Check if slot is occupied
+				const isSlotOccupied = ukkos.some(u =>
+					u.locationId === saunaId &&
+					(isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
+				);
 
-            // Prevent drop if slot is occupied (and ukko isn't already in this specific slot)
-            const isAlreadyInSlot = ukko.locationId === saunaId && 
-                (isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
-            
-            if (isSlotOccupied && !isAlreadyInSlot) {
-                console.log(`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`);
-                return;
-            }
+				const isAlreadyInSlot = ukko.locationId === saunaId &&
+					(isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
 
-            // Stubborn trait: cannot be moved from hot seat unless fainted
-            const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
-            if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat && !isAlreadyInSlot) {
-                console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`);
-                return;
-            }
+				if (isSlotOccupied && !isAlreadyInSlot) {
+					console.log(`[DND] Prevented drop: Slot ${slotIndex} in Spirit Forge is occupied.`);
+					return;
+				}
 
-            const status = isHot ? 'in_sauna' : 'cooling_off';
-            const slotUpdate = isHot 
-                ? { hotSlotIndex: slotIndex, coolSlotIndex: null }
-                : { coolSlotIndex: slotIndex, hotSlotIndex: null };
-            updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
-        }
+				// Place ukko in Spirit Forge
+				const status = isHot ? 'in_sauna' : 'cooling_off';
+				const slotUpdate = isHot
+					? { hotSlotIndex: slotIndex, coolSlotIndex: null }
+					: { coolSlotIndex: slotIndex, hotSlotIndex: null };
+				updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
+				return;
+			}
+
+			// Regular sauna handling
+			const targetSauna = saunas.find(s => s.id === saunaId);
+			if (!targetSauna) return;
+
+			const isHot = type === 'hot';
+			const maxSlots = isHot ? targetSauna.slots : targetSauna.coolingSlots;
+
+			// Validate slot index is within bounds
+			if (slotIndex < 0 || slotIndex >= maxSlots) {
+				console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
+				return;
+			}
+
+			// Check if the specific slot is occupied
+			const isSlotOccupied = ukkos.some(u =>
+				u.locationId === saunaId &&
+				(isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
+			);
+
+			// Prevent drop if slot is occupied (and ukko isn't already in this specific slot)
+			const isAlreadyInSlot = ukko.locationId === saunaId &&
+				(isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
+
+			if (isSlotOccupied && !isAlreadyInSlot) {
+				console.log(`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`);
+				return;
+			}
+
+			// Stubborn trait: cannot be moved from hot seat unless fainted
+			const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
+			if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat && !isAlreadyInSlot) {
+				console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`);
+				return;
+			}
+
+			const status = isHot ? 'in_sauna' : 'cooling_off';
+			const slotUpdate = isHot
+				? { hotSlotIndex: slotIndex, coolSlotIndex: null }
+				: { coolSlotIndex: slotIndex, hotSlotIndex: null };
+			updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
+		}
     };
 
     const handleDragCancel = () => setActiveId(null);
 
-    const selectedSauna = saunas.find(s => s.id === selectedSaunaId);
+    const selectedSauna = [...saunas, ...specialBuildings].find(s => s.id === selectedSaunaId);
     const activeUkko = activeId ? ukkos.find(u => u.id === activeId) : null;
 
     if (!hasHydrated) {

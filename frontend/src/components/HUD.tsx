@@ -2,34 +2,44 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-	const { loyly, sisu, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
+	const { loyly, sisu, henki, specialBuildings, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
 	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
-    const years = Math.floor(totalTicks / 12);
-    const months = (totalTicks % 12) + 1; // +1 so it shows Month 1-12 instead of 0-11
+	const years = Math.floor(totalTicks / 12);
+	const months = (totalTicks % 12) + 1; // +1 so it shows Month 1-12 instead of 0-11
 
-  return (
-    <header className="relative flex justify-between items-center bg-stone-900 p-2 px-6 rounded-lg border-b-2 border-stone-700 shadow-xl mx-2 mt-2">
-      {/* Left: Löyly + Sisu + Calendar + Pause */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">💨</span>
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
-              <p className="text-xs font-bold text-stone-500 leading-tight">+{loylyPerSecond}/s</p>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xl">💎</span>
-          <div>
-            <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Sisu</p>
-            <p className="text-lg font-black text-amber-500 leading-tight">{sisu}</p>
-          </div>
-        </div>
+	return (
+		<header className="relative flex justify-between items-center bg-stone-900 p-2 px-6 rounded-lg border-b-2 border-stone-700 shadow-xl mx-2 mt-2">
+			{/* Left: Löyly + Sisu + Henki + Calendar + Pause */}
+			<div className="flex items-center gap-4">
+				<div className="flex items-center gap-3">
+					<span className="text-xl">💨</span>
+					<div>
+						<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
+						<div className="flex items-baseline gap-2">
+							<p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
+							<p className="text-xs font-bold text-stone-500 leading-tight">+{loylyPerSecond}/s</p>
+						</div>
+					</div>
+				</div>
+				<div className="flex items-center gap-3">
+					<span className="text-xl">💎</span>
+					<div>
+						<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Sisu</p>
+						<p className="text-lg font-black text-amber-500 leading-tight">{sisu}</p>
+					</div>
+				</div>
+				{/* Henki - only show if Spirit Forge is built */}
+				{specialBuildings.length > 0 && (
+					<div className="flex items-center gap-3">
+						<span className="text-xl">🔥</span>
+						<div>
+							<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Henki</p>
+							<p className="text-lg font-black text-purple-400 leading-tight">{Math.floor(henki)}</p>
+						</div>
+					</div>
+				)}
 
         {/* CALENDAR */}
         <div className="flex items-center gap-3 bg-black/30 px-3 py-1 rounded border border-stone-800">

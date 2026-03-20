@@ -136,7 +136,7 @@ export const runGameTick = (state: GameState) => {
             u.totalLoylyGenerated += ukkoLoyly.amount;
         }
 
-        const sauna = updatedSaunas.find(s => s.id === u.locationId);
+        const sauna = [...updatedSaunas, ...state.specialBuildings].find(s => s.id === u.locationId);
         const agingFactor = u.ageInTicks / u.lifeExpectancy;
 
         // A. Logic if associated with a Sauna (Heat or Cooling)
