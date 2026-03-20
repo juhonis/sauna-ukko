@@ -167,22 +167,8 @@ export function UkkoRoster() {
                         </div>
 
                         {/* Action for Dead Ukko */}
-                        {selectedUkko.status === 'dead' && activeTab === 'dead' && (
-                             <button 
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    removeUkko(selectedUkko.id);
-                                    selectUkko(null);
-                                }}
-                                className="w-full py-2 bg-red-900 hover:bg-red-700 text-white text-[10px] font-black uppercase rounded transition-all border border-red-800 flex flex-col items-center gap-1"
-                            >
-                                <span>Claim & Bury ⚰️</span>
-                                {selectedUkko.causeOfDeath && (
-                                    <span className="text-amber-400 text-[8px]">
-                                        +{calculateSisuReward(selectedUkko, selectedUkko.causeOfDeath)} Sisu
-                                    </span>
-                                )}
-                            </button>
+                        {selectedUkko.status === 'dead' && (
+                            <span>Cause of death: {selectedUkko.causeOfDeath} </span>
                         )}
                     </div>
                 ) : (
