@@ -284,7 +284,7 @@ export function PublicSauna() {
 							<ul className="text-stone-400 text-xs mb-6 space-y-1">
 								<li>• Cost: <strong className="text-purple-400">{prestigeCost.toLocaleString()} Sisu</strong></li>
 								<li>• Draft costs will increase ×5</li>
-								<li>• All future Ukkos get <strong className="text-amber-400">+25% base stats</strong></li>
+								<li>• All future Ukkos get <strong className="text-amber-400">+25% HEAT RES and HP</strong></li>
 								<li>• This cannot be undone</li>
 							</ul>
 							<div className="flex gap-3">
