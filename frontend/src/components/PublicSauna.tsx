@@ -13,11 +13,12 @@ export function PublicSauna() {
     };
 
     return (
-        <section className="bg-stone-900/50 p-6 rounded-xl border-2 border-stone-800 shadow-inner">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-stone-800">
+        <section className="bg-stone-900/50 p-6 rounded-xl border-0 border-stone-800 shadow-inner">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-0 border-stone-800">
                 <div>
-                    <h2 className="text-2xl font-black text-amber-50 uppercase tracking-tighter">Public Sauna Board</h2>
-                    <p className="text-[10px] text-stone-500 font-bold uppercase tracking-[0.2em] mt-1">Hire new village workers</p>
+                    <h2 className="text-2xl font-black text-amber-50 uppercase tracking-tighter">
+                      Public Sauna Board
+                    </h2>
                 </div>
                 
       <div className="flex gap-2">

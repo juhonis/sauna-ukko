@@ -13,12 +13,11 @@ import {
 import { useGameStore } from './store/useGameStore';
 import { HUD } from './components/HUD';
 import { SaunaCard } from './components/SaunaCard';
-import { PublicSauna } from './components/PublicSauna';
 import { VillageMap } from './components/VillageMap';
 import { UkkoRoster } from './components/UkkoRoster';
-import { Sidebar } from './components/Sidebar';
 import { DraggableUkko } from './components/DraggableUkko';
 import { YARD_CONFIG, VILLAGE_MAP_CONFIG } from './constants/game';
+import CommerceHub from './components/CommerceHub';
 
 const dropAnimation: DropAnimation = {
     sideEffects: defaultDropAnimationSideEffects({
@@ -186,11 +185,8 @@ function App() {
 
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
-			{/* Sidebar: The Construction Zone */}
-            <Sidebar />
-
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+			{/* Main Content Area */}
+			<div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 <HUD />
                 
                 <DndContext 
@@ -236,22 +232,8 @@ function App() {
                             </div>
                         </section>
 
-                        {/* (Q4) COMMERCE HUB */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
-                            <div className="flex justify-between items-center mb-2 sticky top-0 bg-stone-950/90 backdrop-blur px-2 py-0.5 z-10 rounded border border-stone-800">
-                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Commerce Hub</h2>
-                            </div>
-                            <div className="space-y-2">
-                                <div className="flex border-b border-stone-800 gap-3 mb-2 px-1">
-                                    <button className="pb-1 border-b-2 border-amber-500 text-[9px] font-black uppercase tracking-widest">Draft Board</button>
-                                    <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Item Shop</button>
-                                    <button className="pb-1 text-stone-600 text-[9px] font-black uppercase tracking-widest hover:text-stone-400">Sisu Tree</button>
-                                </div>
-                                <div className="scale-90 origin-top">
-                                    <PublicSauna />
-                                </div>
-                            </div>
-                        </section>
+						{/* (Q4) COMMERCE HUB */}
+						<CommerceHub />
                     </main>
                     <DragOverlay dropAnimation={dropAnimation}>
                         {activeUkko ? (
