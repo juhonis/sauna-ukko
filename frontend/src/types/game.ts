@@ -33,15 +33,15 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
   HeavyDrinker: 'Drink every 12 ticks or -50% Stamina',
   Stubborn: 'Cannot be moved from hot seat unless fainted',
   // Female traits
-  SteamWhisperer: '+10% Löyly generation in sauna',
-  StoneTender: '+15% Löyly decay value (steam ticks)',
-  HeatKeeper: '+20% heat retention',
-  WaterBender: 'Auto-throw cooldown -1 second',
-  SocialMist: '+1 Social to all Ukkos in sauna',
-  FaintGuardian: '50% faster auto-rest for fainted',
-  RestlessSpirit: 'Randomly switches saunas every 60s',
-  JealousGhost: '-10% Löyly if another female present',
-  Melancholy: '-20% Social, +10% Wisdom',
+  SteamWhisperer: '+10% Löyly generation in sauna (not yet implemented)',
+  StoneTender: '+15% Löyly decay value (steam ticks) (not yet implemented)',
+  HeatKeeper: '+20% heat retention (not yet implemented)',
+  WaterBender: 'Auto-throw cooldown -1 second (not yet implemented)',
+  SocialMist: '+1 Social to all Ukkos in sauna (not yet implemented)',
+  FaintGuardian: '50% faster auto-rest for fainted (not yet implemented)',
+  RestlessSpirit: 'Randomly switches saunas every 60s (not yet implemented)',
+  JealousGhost: '-10% Löyly if another female present (not yet implemented)',
+  Melancholy: '-20% Social, +10% Wisdom (not yet implemented)',
 };
 
 export interface UkkoAppearance {

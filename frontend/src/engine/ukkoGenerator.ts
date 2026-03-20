@@ -88,8 +88,12 @@ export const generateRandomUkko = (tier: string, prestigeLevel: number = 0): Ukk
 		else if (roll > 85) rarity = 'Rare';
 	}
 
-	// Roll gender (10% female)
-	const isFemale = Math.random() < 0.1;
+	let isFemale = false;
+	// After prestige unlock female
+	// Roll gender (10% female) 
+	if (prestigeLevel > 0) {
+		isFemale = Math.random() < 0.1;
+	}
 	const gender = isFemale ? 'female' : 'male';
 
 	const archKeys = Object.keys(ARCHETYPES);
@@ -100,14 +104,16 @@ export const generateRandomUkko = (tier: string, prestigeLevel: number = 0): Ukk
 	
 	// Apply prestige multiplier: base × (1 + prestigeLevel × 0.25)
 	const prestigeMult = 1 + (prestigeLevel * 0.25);
-	const combinedMult = rarityMult * prestigeMult;
 
 	const traits = rollTraits(rarity === 'Legendary' ? 3 : rarity === 'Epic' ? 2 : 1, isFemale);
 
 	// Generate Stats with prestige bonus
 	const socialBase = Math.floor(Math.random() * (arch.social[1] - arch.social[0] + 1)) + arch.social[0];
-	let baseHealth = 100 * arch.health * combinedMult;
+	let baseHealth = 100 * arch.health * rarityMult * prestigeMult;
 	if (traits.includes('Fragile')) baseHealth *= 0.5;
+
+	const baseHeatResistance = 0.1 * arch.heatRes * rarityMult * prestigeMult;
+	const baseStamina = 100 * arch.stamina * rarityMult;
 
 	const names = isFemale ? FEMALE_NAMES : MALE_NAMES;
 
@@ -120,16 +126,17 @@ export const generateRandomUkko = (tier: string, prestigeLevel: number = 0): Ukk
 		appearance,
 		gender,
 
-		lifeExpectancy: Math.floor((70 + Math.random() * 30) * prestigeMult),
+		lifeExpectancy: Math.floor((70 + Math.random() * 30)),
 		maxHealth: baseHealth,
 		currentHealth: baseHealth,
 		ageInTicks: 0,
 
-		heatResist: 0.1 * arch.heatRes * combinedMult,
-		maxStamina: 100 * arch.stamina * combinedMult,
-		currentStamina: 100 * arch.stamina * combinedMult,
+		// Heat Resistance scaled by prestige
+		heatResist: baseHeatResistance,
+		maxStamina: baseStamina,
+		currentStamina: baseStamina,
 
-		alcoholTolerance: 50 * combinedMult,
+		alcoholTolerance: 50 * rarityMult,
 		drunkenness: 0,
 		social: socialBase,
 		baseWisdom: arch.baseWisdom,
