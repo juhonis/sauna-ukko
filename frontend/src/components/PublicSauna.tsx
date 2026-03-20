@@ -84,8 +84,10 @@ export function PublicSauna() {
 								}
 							`}
 						>
-							<span>Prestige</span>
-							<span className="text-[8px] opacity-80">{prestigeCost.toLocaleString()} Sisu</span>
+							<div className="flex items-center gap-1">
+								<span>Prestige</span>
+								<span className="text-[8px] opacity-80">{prestigeCost.toLocaleString()} Sisu</span>
+							</div>
 						</button>
 					</div>
 					

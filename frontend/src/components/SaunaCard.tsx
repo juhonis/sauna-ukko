@@ -93,7 +93,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const heat = sauna.currentTemp > 50;
 
     return (
-        <div className="relative flex flex-1 justify-center items-center p-6 pl-12 bg-stone-950 border border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
+        <div className="relative flex flex-1 h-full justify-center items-center p-6 pl-12 bg-stone-950 border border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
             <button
                 onClick={() => setShowUpgrades(true)}
                 className="absolute left-0 top-0 bottom-0 w-10 bg-amber-900/10 hover:bg-amber-700/20 border-r border-amber-900/20 flex items-center justify-center transition-all group z-20"
