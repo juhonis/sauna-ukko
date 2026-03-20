@@ -31,7 +31,7 @@ export function PublicSauna() {
               : 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
           }`}
         >
-          Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free)` : `(${DRAFT_COSTS.Volunteer} Sisu)`}
+          Volunteer {freeVolunteerRolls > 0 ? `(${freeVolunteerRolls} Free Rolls)` : `(${DRAFT_COSTS.Volunteer} Sisu)`}
         </button>
         <button 
             onClick={() => refreshDraft('Hero')} 
