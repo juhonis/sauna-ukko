@@ -424,7 +424,15 @@ export const useGameStore = create<GameState>()(
 	{
 		name: "sauna-ukko-storage",
 		storage: createJSONStorage(() => localStorage),
-		version: 1,
+		version: 1, // Version number, try to remember updating whenever Ukko/Sauna data model changes
+		migrate: (persistedState: any, version: number) => {
+			if (version < 1) {
+				// If the save is old, we can either try to fix it or just clear it
+				console.log("Old save detected, resetting to prevent crash.");
+				return undefined; // Returning undefined forces a reset to initial state
+			}
+			return persistedState;
+		},
 		partialize: (state) => {
 			// If we are resetting, don't save anything to storage
 			if (state.isResetting) return {} as any;
@@ -441,7 +449,6 @@ export const useGameStore = create<GameState>()(
 				selectedSaunaId: state.selectedSaunaId,
 				coolingZones: state.coolingZones,
 				selectedUkkoId: state.selectedUkkoId,
-				buildingBlueprint: state.buildingBlueprint,
 				isPaused: state.isPaused,
 			};
 		},
@@ -460,3 +467,14 @@ export const useGameStore = create<GameState>()(
 	  	}
 	}
 ));
+
+//DEV CONSOLE
+if (typeof window !== 'undefined') {
+    (window as any).gameStore = useGameStore;
+}
+//ADD currency
+//gameStore.getState().addLoyly(999999)
+// Check ukkos
+//gameStore.getState().ukkos
+// Clear storage
+//localStorage.clear(); location.reload();
