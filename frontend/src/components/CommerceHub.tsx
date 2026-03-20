@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { PublicSauna } from "./PublicSauna";
 import { SaunaShop } from "./SaunaShop";
+import { useGameStore } from '../store/useGameStore';
 
 export default function CommerceHub() {
-    const [activeTab, setActiveTab] = useState("public");
+    const [activeTab, setActiveTab] = useState("shop");
+
+    const { saunas } = useGameStore();
 
     const tabs = [
         { id: "shop", label: "Sauna Shop" },
@@ -18,20 +21,35 @@ export default function CommerceHub() {
             <div className="flex border-b border-stone-800 gap-3 mb-2 px-1 flex-shrink-0">
                 {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
+                const showTooltip = tab.id === "shop" && saunas.length === 0;
 
                 return (
-                    <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`pb-1 text-[9px] font-black uppercase tracking-widest transition-colors
-                        ${
-                        isActive
-                            ? "border-b-2 border-amber-500 text-amber-400"
-                            : "text-stone-600 hover:text-stone-400"
-                        }`}
-                    >
-                    {tab.label}
-                    </button>
+                    <div key={tab.id} className="relative">
+                        {showTooltip && (
+                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 z-50">
+                            <div className="flex flex-col items-center">
+                                <div className="px-3 py-2 bg-amber-600 border-2 border-amber-400 rounded shadow-xl animate-pulse">
+                                    <p className="text-[10px] font-black text-white uppercase whitespace-nowrap">
+                                    Buy your first sauna!
+                                    </p>
+                                </div>
+                                <div className="w-2 h-2 bg-amber-500 rotate-45 transform -translate-y-1" />
+                            </div>
+                        </div>
+                        )}
+                        <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`pb-1 text-[9px] font-black uppercase tracking-widest transition-colors
+                            ${
+                            isActive
+                                ? "border-b-2 border-amber-500 text-amber-400"
+                                : "text-stone-600 hover:text-stone-400"
+                            }`}
+                        >
+                        {tab.label}
+                        </button>
+                    </div>
                 );
                 })}
             </div>
