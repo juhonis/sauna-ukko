@@ -45,7 +45,7 @@ function YardCell({ cellIndex, ukkoId, isSelected, onSelect }: YardCellProps) {
 
 export function Yard() {
     const { ukkos, selectUkko, selectedUkkoId, saunas } = useGameStore();
-    const yardUkkos = ukkos.filter(u => u.locationId === null && u.status !== 'dead');
+    const yardUkkos = ukkos.filter(u => u.locationId === null);
 
     const showDraftTooltip = saunas.length > 0 && ukkos.length === 0;
 

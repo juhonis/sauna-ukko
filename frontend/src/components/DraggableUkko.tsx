@@ -14,7 +14,7 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
     const isDead = ukko.status === 'dead';
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: ukko.id,
-        disabled: isDead,
+        disabled: false,
     });
 
     const isSource = isDragging && !isOverlay;

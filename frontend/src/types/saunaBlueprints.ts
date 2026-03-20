@@ -303,7 +303,7 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprin
         baseMinTemp: 1000,
         baseMaxTemp: 1000,
         tempPerLevel: 0,
-        heatingSpeed: 100,
+        heatingSpeed: 1000,
         baseBurst: 0,
         burstPerLevel: 0,
         staminaRegen: 0,
