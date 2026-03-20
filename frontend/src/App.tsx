@@ -195,11 +195,10 @@ function App() {
                     onDragEnd={handleDragEnd}
                     onDragCancel={handleDragCancel}
                 >
-                    <main className="flex-1 grid grid-cols-2 gap-2 p-2 min-h-0" style={{ gridTemplateRows: '55% auto' }}>
+                    <main className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: '53% auto' }}>
                         {/* (Q1) SELECTED SAUNA */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative">
-                            {selectedSauna ? (
-                                <div className="origin-top">
+                        <section className="flex flex-col bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto relative h-full min-h-0">                            {selectedSauna ? (
+                                <div className="flex-1">
                                     <SaunaCard sauna={selectedSauna} />
                                 </div>
                             ) : (
@@ -232,8 +231,8 @@ function App() {
                             </div>
                         </section>
 
-						{/* (Q4) COMMERCE HUB */}
-						<CommerceHub />
+                        {/* (Q4) COMMERCE HUB */}
+                        <CommerceHub />
                     </main>
                     <DragOverlay dropAnimation={dropAnimation}>
                         {activeUkko ? (

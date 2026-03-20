@@ -6,7 +6,7 @@ import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
 import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
 import { calculateSisuReward, calculateLoylyDistribution } from '../engine/calculations';
-import { YARD_CONFIG, DRAFT_COSTS } from '../constants/game';
+import { YARD_CONFIG, DRAFT_COSTS, DRAFT_PRESTIGE_COST } from '../constants/game';
 
 export interface GameState {
 	// Currencies
@@ -53,20 +53,24 @@ export interface GameState {
 	// Actions - Drafting
 	refreshDraft: (tier: 'Volunteer' | 'Hero' | 'Legend' | 'Grandmaster') => void;
 	claimDraftUkko: (index: number) => void;
+	upgradeDraftPrestige: () => void;
 
 	// The Loop
 	tick: () => void;
-	totalTicks: number; // For counting/visualizing ingame time (tickCount/12=year) 
+	totalTicks: number; // For counting/visualizing ingame time (tickCount/12=year)
 	isPaused: boolean;
 	setPaused: (paused: boolean) => void;
 	hasHydrated: boolean;
 	setHasHydrated: (value: boolean) => void;
 	hardReset: () => void;
 	isResetting: boolean;
-	
+
 	// Löyly tracking
 	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
 	loylyPerSecond: number;
+
+	// Draft prestige
+	draftPrestigeLevel: number;
 }
 
 export const useGameStore = create<GameState>()(
@@ -101,6 +105,9 @@ export const useGameStore = create<GameState>()(
 		// Löyly tracking (5 second rolling window = 60 ticks)
 		loylyHistory: [],
 		loylyPerSecond: 0,
+
+		// Draft prestige
+		draftPrestigeLevel: 0,
 
 		// --- ECONOMY ACTIONS ---
 		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
@@ -322,34 +329,47 @@ export const useGameStore = create<GameState>()(
 
 		// --- DRAFTING ACTIONS ---
 		refreshDraft: (tier) => set((state) => {
-			// Calculate cost based on tier and free rolls
-			let cost = 0;
+			// Calculate base cost
+			let baseCost = 0;
 			if (tier === 'Volunteer' && state.freeVolunteerRolls === 0) {
-				cost = DRAFT_COSTS.Volunteer;
+				baseCost = DRAFT_COSTS.Volunteer;
 			} else if (tier === 'Hero') {
-				cost = DRAFT_COSTS.Hero;
+				baseCost = DRAFT_COSTS.Hero;
 			} else if (tier === 'Legend') {
-				cost = DRAFT_COSTS.Legend;
+				baseCost = DRAFT_COSTS.Legend;
 			} else if (tier === 'Grandmaster') {
-				cost = DRAFT_COSTS.Grandmaster;
+				baseCost = DRAFT_COSTS.Grandmaster;
 			}
+
+			// Apply prestige multiplier: cost × (5 ^ prestigeLevel)
+			const cost = Math.floor(baseCost * Math.pow(5, state.draftPrestigeLevel));
 
 			// Check if player can afford it
 			if (state.sisu < cost) return state;
 
 			// Calculate remaining free rolls
 			const remainingFreeRolls = tier === 'Volunteer' && state.freeVolunteerRolls > 0
-			? state.freeVolunteerRolls - 1
-			: state.freeVolunteerRolls;
+				? state.freeVolunteerRolls - 1
+				: state.freeVolunteerRolls;
 
 			return {
 				sisu: state.sisu - cost,
 				freeVolunteerRolls: remainingFreeRolls,
 				draftBoard: [
-					generateRandomUkko(tier),
-					generateRandomUkko(tier),
-					generateRandomUkko(tier)
+					generateRandomUkko(tier, state.draftPrestigeLevel),
+					generateRandomUkko(tier, state.draftPrestigeLevel),
+					generateRandomUkko(tier, state.draftPrestigeLevel)
 				]
+			};
+		}),
+
+		upgradeDraftPrestige: () => set((state) => {
+			const cost = DRAFT_PRESTIGE_COST * Math.pow(5, state.draftPrestigeLevel);
+			if (state.sisu < cost) return state;
+
+			return {
+				sisu: state.sisu - cost,
+				draftPrestigeLevel: state.draftPrestigeLevel + 1
 			};
 		}),
 
@@ -450,6 +470,7 @@ export const useGameStore = create<GameState>()(
 				coolingZones: state.coolingZones,
 				selectedUkkoId: state.selectedUkkoId,
 				isPaused: state.isPaused,
+				draftPrestigeLevel: state.draftPrestigeLevel,
 			};
 		},
 		// Ensure the game starts PAUSED when loading a save

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { type Sauna, type Ukko } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
 import { DraggableUkko } from './DraggableUkko';
@@ -93,9 +93,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const heat = sauna.currentTemp > 50;
 
     return (
-        <div className="relative p-6 pl-12 bg-stone-950 border-1 border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
-
-            {/* Upgrade sidebar trigger */}
+        <div className="relative flex flex-1 justify-center items-center p-6 pl-12 bg-stone-950 border border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
             <button
                 onClick={() => setShowUpgrades(true)}
                 className="absolute left-0 top-0 bottom-0 w-10 bg-amber-900/10 hover:bg-amber-700/20 border-r border-amber-900/20 flex items-center justify-center transition-all group z-20"
@@ -109,14 +107,14 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                 </div>
             </button>
 
-  {showUpgrades && (
-    <SaunaUpgradePanel sauna={sauna} onClose={() => setShowUpgrades(false)} />
-  )}
+            {showUpgrades && (
+                <SaunaUpgradePanel sauna={sauna} onClose={() => setShowUpgrades(false)} />
+            )}
 
-  {/* Stats Panel - positioned on left, above upgrade panel */}
-  <div className="absolute left-12 top-6 z-30">
-    <SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
-  </div>
+            {/* Stats Panel - positioned on left, above upgrade panel */}
+            <div className="absolute left-12 top-6 z-30">
+                <SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
+            </div>
 
             {/* Card background — dark wood grain */}
             <div className="absolute inset-0 opacity-25 pointer-events-none"
@@ -126,12 +124,12 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                 }}
             />
 
-  <div className="relative z-10">
-      <div className="flex items-start gap-3">
-        {/* Spacer for stats panel */}
-        <div className="w-40 flex-shrink-0" />
+        <div className="relative z-10">
+            <div className="flex items-start gap-3">
+                {/* Spacer for stats panel */}
+                <div className="w-40 flex-shrink-0" />
 
-        {/* ── PIXEL INTERIOR ── */}
+                    {/* ── PIXEL INTERIOR ── */}
                     <div className="flex-1 flex justify-center">
                         <div className={`relative transition-all duration-700 ease-in-out ${isIsometric ? 'perspective-[1200px]' : ''}`}
                             style={{ width: ROOM_W, height: ROOM_H }}>
@@ -161,24 +159,24 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-      {/* 5. Upper bench platform */}
-      <BenchPlatform
-        top={44} left={16} right={110}
-        height={130} depth={10}
-        color1="#3d1e06" color2="#2e1504"
-        isUpper
-        slots={sauna.slots}
-      />
+                                {/* 5. Upper bench platform */}
+                                <BenchPlatform
+                                    top={44} left={16} right={110}
+                                    height={130} depth={10}
+                                    color1="#3d1e06" color2="#2e1504"
+                                    isUpper
+                                    slots={sauna.slots}
+                                />
 
-      {/* 6. Lower bench platform */}
-      {sauna.coolingSlots > 0 && (
-        <BenchPlatform
-          bottom={60} left={32} right={130}
-          height={80} depth={8}
-          color1="#2a1204" color2="#200e03"
-          slots={sauna.coolingSlots}
-        />
-      )}
+                                {/* 6. Lower bench platform */}
+                                {sauna.coolingSlots > 0 && (
+                                    <BenchPlatform
+                                    bottom={60} left={32} right={130}
+                                    height={80} depth={8}
+                                    color1="#2a1204" color2="#200e03"
+                                    slots={sauna.coolingSlots}
+                                    />
+                                )}
 
                                 {/* ── HOT BENCH SLOTS ── */}
                                 <div
@@ -320,55 +318,55 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                         </div>
                     </div>
 
-  {/* Thermometer */}
-      <div className="flex-shrink-0 pr-2 relative">
-        <button
-          onClick={() => setIsRoundThermometer(!isRoundThermometer)}
-          className="absolute -top-3 -right-1 z-10 w-6 h-6 bg-stone-800 border border-stone-600 rounded-full flex items-center justify-center text-[10px] hover:bg-stone-700 hover:border-amber-500 transition-all"
-          title={isRoundThermometer ? 'Switch to vertical' : 'Switch to round'}
-        >
-          {isRoundThermometer ? '📏' : '⭕'}
-        </button>
-        {isRoundThermometer ? (
-          <SaunaThermometer2
-            current={sauna.currentTemp}
-            target={sauna.targetTemp}
-            minTemp={sauna.minTemp}
-            maxTemp={sauna.maxTemp}
-            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
-          />
-        ) : (
-          <SaunaThermometer
-            current={sauna.currentTemp}
-            target={sauna.targetTemp}
-            minTemp={sauna.minTemp}
-            maxTemp={sauna.maxTemp}
-            onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
-          />
-        )}
-      </div>
-    </div>
+                        {/* Thermometer */}
+                        <div className="flex-shrink-0 pr-2 relative">
+                            <button
+                            onClick={() => setIsRoundThermometer(!isRoundThermometer)}
+                            className="absolute -top-3 -right-1 z-10 w-6 h-6 bg-stone-800 border border-stone-600 rounded-full flex items-center justify-center text-[10px] hover:bg-stone-700 hover:border-amber-500 transition-all"
+                            title={isRoundThermometer ? 'Switch to vertical' : 'Switch to round'}
+                            >
+                            {isRoundThermometer ? '📏' : '⭕'}
+                            </button>
+                            {isRoundThermometer ? (
+                            <SaunaThermometer2
+                                current={sauna.currentTemp}
+                                target={sauna.targetTemp}
+                                minTemp={sauna.minTemp}
+                                maxTemp={sauna.maxTemp}
+                                onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
+                            />
+                            ) : (
+                            <SaunaThermometer
+                                current={sauna.currentTemp}
+                                target={sauna.targetTemp}
+                                minTemp={sauna.minTemp}
+                                maxTemp={sauna.maxTemp}
+                                onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
+                            />
+                            )}
+                        </div>
+                    </div>
 
                 {/* Footer */}
                 <div className="mt-6 pt-3 border-t border-stone-800/50 flex items-center justify-between text-[10px] uppercase font-black tracking-widest">
-<div className="flex gap-4 items-center">
-          <button
-            onClick={() => setIsIsometric(!isIsometric)}
-            className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
-            title="Toggle Perspective"
-          >
-            {isIsometric ? '⬛' : '⬜'}
-          </button>
-          <button
-            onClick={() => setIsRoundThermometer(!isRoundThermometer)}
-            className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
-            title={isRoundThermometer ? 'Vertical Thermometer' : 'Round Thermometer'}
-          >
-            {isRoundThermometer ? '🌡️' : '⭕'}
-          </button>
-          <span className="text-amber-50 text-xs italic">{sauna.name}</span>
-          <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
-        </div>
+                    <div className="flex gap-4 items-center">
+                            <button
+                                onClick={() => setIsIsometric(!isIsometric)}
+                                className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
+                                title="Toggle Perspective"
+                            >
+                                {isIsometric ? '⬛' : '⬜'}
+                            </button>
+                            <button
+                                onClick={() => setIsRoundThermometer(!isRoundThermometer)}
+                                className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
+                                title={isRoundThermometer ? 'Vertical Thermometer' : 'Round Thermometer'}
+                            >
+                                {isRoundThermometer ? '🌡️' : '⭕'}
+                            </button>
+                        <span className="text-amber-50 text-xs italic">{sauna.name}</span>
+                        <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
+                    </div>
 
                     <div className="flex gap-4 items-center flex-1 max-w-[250px] ml-8">
                         <span className="text-stone-500 whitespace-nowrap">XP: {Math.floor(sauna.lifetimeLoyly)}</span>

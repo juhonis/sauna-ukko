@@ -1,28 +1,47 @@
 import { type SaunaVisual } from "./saunaBlueprints";
 export type Rarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
 export type UkkoStatus = 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
-export type UkkoTrait = 
-  // Positive traits
-  | 'HeatLover'       // +20% Heat Resistance
-  | 'SisuSpirit'      // +50% Sisu value upon death
-  | 'IronLungs'       // Immune to smoke sauna damage
-  | 'FastRecover'     // +50% Stamina regeneration while cooling off
-  // Neutral traits
-  | 'Masochist'       // 20% more Löyly generated when Health < 50%
-  // Negative traits
-  | 'Fragile'         // -25% Max Health
-  | 'HeavyDrinker'    // Must drink every 12 ticks or -50% Stamina
-  | 'Stubborn';       // Cannot be moved out of hot seat unless fainted
+export type UkkoTrait =
+  // Male Ukko traits
+  | 'HeatLover' // +20% Heat Resistance
+  | 'SisuSpirit' // +50% Sisu value upon death
+  | 'IronLungs' // Immune to smoke sauna damage
+  | 'FastRecover' // +50% Stamina regeneration while cooling off
+  | 'Masochist' // 20% more Löyly generated when Health < 50%
+  | 'Fragile' // -50% Max Health
+  | 'HeavyDrinker' // Must drink every 12 ticks or -50% Stamina
+  | 'Stubborn' // Cannot be moved out of hot seat unless fainted
+  // Female Akka traits
+  | 'SteamWhisperer' // +10% Löyly generation
+  | 'StoneTender' // +15% Löyly decay value
+  | 'HeatKeeper' // +20% heat retention
+  | 'WaterBender' // Auto-throw cooldown -1s
+  | 'SocialMist' // +1 Social to all Ukkos
+  | 'FaintGuardian' // 50% faster auto-rest
+  | 'RestlessSpirit' // Randomly switches saunas
+  | 'JealousGhost' // -10% Löyly if another female present
+  | 'Melancholy'; // -20% Social, +10% Wisdom
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
-    HeatLover: '+20% Heat Resistance - withstand +20°C higher temps',
-    SisuSpirit: '+50% Sisu value upon death',
-    IronLungs: 'Immune to smoke sauna damage (not yet implemented)',
-    FastRecover: '+50% Stamina regen while cooling off',
-    Masochist: '20% more Löyly when Health < 50%',
-    Fragile: '-50% Max Health',
-    HeavyDrinker: 'Drink every 12 ticks or -50% Stamina (not yet implemented)',
-    Stubborn: 'Cannot be moved from hot seat unless fainted',
+  // Male traits
+  HeatLover: '+20% Heat Resistance - withstand +20°C higher temps',
+  SisuSpirit: '+50% Sisu value upon death',
+  IronLungs: 'Immune to smoke sauna damage',
+  FastRecover: '+50% Stamina regen while cooling off',
+  Masochist: '20% more Löyly when Health < 50%',
+  Fragile: '-50% Max Health',
+  HeavyDrinker: 'Drink every 12 ticks or -50% Stamina',
+  Stubborn: 'Cannot be moved from hot seat unless fainted',
+  // Female traits
+  SteamWhisperer: '+10% Löyly generation in sauna',
+  StoneTender: '+15% Löyly decay value (steam ticks)',
+  HeatKeeper: '+20% heat retention',
+  WaterBender: 'Auto-throw cooldown -1 second',
+  SocialMist: '+1 Social to all Ukkos in sauna',
+  FaintGuardian: '50% faster auto-rest for fainted',
+  RestlessSpirit: 'Randomly switches saunas every 60s',
+  JealousGhost: '-10% Löyly if another female present',
+  Melancholy: '-20% Social, +10% Wisdom',
 };
 
 export interface UkkoAppearance {
@@ -35,14 +54,15 @@ export interface UkkoAppearance {
     accessory: string;
 }
 export interface Ukko {
-    id: string;
-    name: string;
-    rarity: Rarity;
-    archetype: string;
-    traits: UkkoTrait[];
-    appearance: UkkoAppearance;
-    
-    // Health & Life
+  id: string;
+  name: string;
+  rarity: Rarity;
+  archetype: string;
+  traits: UkkoTrait[];
+  appearance: UkkoAppearance;
+  gender: 'male' | 'female';
+
+  // Health & Life
     lifeExpectancy: number; // years
     maxHealth: number;      
     currentHealth: number;  

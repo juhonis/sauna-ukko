@@ -13,11 +13,9 @@ export default function CommerceHub() {
     ];
 
     return (
-        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0">
-    
-
+        <section className="w-full h-full flex flex-col bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 min-h-0">
             {/* Tabs */}
-            <div className="flex border-b border-stone-800 gap-3 mb-2 px-1">
+            <div className="flex border-b border-stone-800 gap-3 mb-2 px-1 flex-shrink-0">
                 {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
 
@@ -37,17 +35,18 @@ export default function CommerceHub() {
                 );
                 })}
             </div>
-            <div className="flex items-center justify-center h-full border-stone-800/50">
-                {/* Content */}
-                <div className="scale-90 origin-top">
-                    {activeTab === "shop" && <SaunaShop />}
-                    {activeTab === "public" && <PublicSauna />}
-                    {activeTab === "items" && <div>Item Shop coming soon maybe</div>}
-                    {activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}
+            
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto min-h-0">
+                <div className="flex items-center justify-center min-h-full border-stone-800/50">
+                    <div className="origin-top w-full">
+                        {activeTab === "shop" && <SaunaShop />}
+                        {activeTab === "public" && <PublicSauna />}
+                        {activeTab === "items" && <div>Item Shop coming soon maybe</div>}
+                        {activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}
+                    </div>
                 </div>
             </div>
-            
-
         </section>
     );
 }
