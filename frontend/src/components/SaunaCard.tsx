@@ -94,18 +94,20 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 
     return (
         <div className="relative flex flex-1 h-full justify-center items-center p-6 pl-12 bg-stone-950 border border-amber-900/40 rounded-2xl overflow-hidden shadow-2xl transition-all duration-500">
-            <button
-                onClick={() => setShowUpgrades(true)}
-                className="absolute left-0 top-0 bottom-0 w-10 bg-amber-900/10 hover:bg-amber-700/20 border-r border-amber-900/20 flex items-center justify-center transition-all group z-20"
-                title="Open Upgrades"
-            >
-                <div className="flex flex-col items-center gap-4">
-                    <span className="text-lg group-hover:scale-110 transition-transform">🛠️</span>
-                    <span className="[writing-mode:vertical-lr] rotate-180 text-[9px] font-black uppercase tracking-[0.3em] text-amber-900/60 group-hover:text-amber-600 transition-colors">
-                        Upgrades
-                    </span>
-                </div>
-            </button>
+            {!sauna.isSpecial && (
+                <button
+                    onClick={() => setShowUpgrades(true)}
+                    className="absolute left-0 top-0 bottom-0 w-10 bg-amber-900/10 hover:bg-amber-700/20 border-r border-amber-900/20 flex items-center justify-center transition-all group z-20"
+                    title="Open Upgrades"
+                >
+                    <div className="flex flex-col items-center gap-4">
+                        <span className="text-lg group-hover:scale-110 transition-transform">🛠️</span>
+                        <span className="[writing-mode:vertical-lr] rotate-180 text-[9px] font-black uppercase tracking-[0.3em] text-amber-900/60 group-hover:text-amber-600 transition-colors">
+                            Upgrades
+                        </span>
+                    </div>
+                </button>
+            )}
 
             {showUpgrades && (
                 <SaunaUpgradePanel sauna={sauna} onClose={() => setShowUpgrades(false)} />
