@@ -154,3 +154,74 @@ if (ageFactor > 0.8) {
 // Drunkenness Decay
 u.drunkenness = Math.max(0, u.drunkenness - 1);
 ```
+
+
+---
+
+### The Heritage Hut (Legacy Building)
+**Cost:** 200,000 Sisu | **Size:** 2x2 Grid
+
+The Heritage Hut allows the player to combine the traits and stats of an Ukko and an Akka.
+
+### A. The Process
+1.  **Selection:** Assign 1 Male and 1 Female to the Hut.
+2.  **Commitment:** Once assigned, the parents **cannot leave**. they stay in the Hut until they die of natural causes (`age`).
+3.  **Birth:** The **Heir** is generated immediately upon assignment, but the parents remain "locked" in the building, preventing another breeding cycle until the slots are empty.
+
+### B. Heir Inheritance Math
+The Heir is a "Super-Unit" that combines the best of its parents.
+
+| Property | Calculation |
+| :--- | :--- |
+| **Rarity** | `Max(Parent_A, Parent_B)` |
+| **Life Expectancy**| `Average(Parent_A, Parent_B) + 10 Years` |
+| **Heat Resistance**| `Average(Parent_A, Parent_B) + 0.10` (Flat bonus) |
+| **Core Stats** | 50% chance to take either Parent A or Parent B's value (per stat). |
+| **Traits** | 50% chance to inherit **each** unique trait from Parent A and Parent B. |
+| **Visuals** | A mix of parent palettes/styles. |
+
+*Note: Traits that were previously gender-locked (like IronLungs or WaterWitch) can now be "crossed over" via the Heir.*
+
+---
+
+## 3. Strategic Considerations
+
+1.  **The Wait:** If you put two 20-year-olds in the Hut, that Hut is occupied for 60+ in-game years. If you put two 80-year-olds, the next cycle can start much sooner, but you lose their high **Wisdom** bonuses.
+2.  **Stat Min-Maxing:** By repeatedly breeding heirs with high-stat recruits from the Public Sauna, you can eventually create Ukkos that live for 150 years and have 90% Heat Resistance.
+3.  **Trait Stacking:** The goal of the mid-game is to create a "Perfect Heir" with 4-5 positive traits (e.g., `SteamHealer` + `IronLungs` + `SisuSpirit`).
+
+---
+
+# Technical Implementation Plan
+
+### 1. New State in `useGameStore.ts`
+We need a way to track who is in the Hut and the inheritance logic.
+
+```typescript
+// Inside Sauna interface (or a new HeritageHut interface)
+parents: string[]; // IDs of the Ukkos locked inside
+```
+
+### 2. Update `tickEngine.ts`
+Ukkos inside the Heritage Hut still age and die, but they **do not** generate Löyly.
+
+```typescript
+// In the ukko loop:
+if (u.locationId === 'heritage-hut') {
+    u.ageInTicks += 1;
+    // Check for natural death only
+    // If dead, remove from hut slot
+}
+```
+
+### 3. The Heir Generator
+A function that takes two Ukko objects and returns a new one using your inheritance math.
+
+```typescript
+export const generateHeir = (p1: Ukko, p2: Ukko): Ukko => {
+    // 1. Highest Rarity
+    // 2. Average Life + 10
+    // 3. Roll for each trait
+    // 4. Return new Ukko at age 0
+}
+```
