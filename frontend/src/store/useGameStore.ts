@@ -71,6 +71,8 @@ export interface GameState {
 
 	// Draft prestige
 	draftPrestigeLevel: number;
+	hasDiscoveredPrestige: boolean;
+	discoverPrestige: () => void;
 }
 
 export const useGameStore = create<GameState>()(
@@ -108,6 +110,7 @@ export const useGameStore = create<GameState>()(
 
 		// Draft prestige
 		draftPrestigeLevel: 0,
+		hasDiscoveredPrestige: false,
 
 		// --- ECONOMY ACTIONS ---
 		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
@@ -369,9 +372,12 @@ export const useGameStore = create<GameState>()(
 
 			return {
 				sisu: state.sisu - cost,
-				draftPrestigeLevel: state.draftPrestigeLevel + 1
+				draftPrestigeLevel: state.draftPrestigeLevel + 1,
+				hasDiscoveredPrestige: true
 			};
 		}),
+
+		discoverPrestige: () => set({ hasDiscoveredPrestige: true }),
 
 		claimDraftUkko: (index) => set((state) => {
 			const ukko = state.draftBoard[index];
@@ -471,6 +477,7 @@ export const useGameStore = create<GameState>()(
 				selectedUkkoId: state.selectedUkkoId,
 				isPaused: state.isPaused,
 				draftPrestigeLevel: state.draftPrestigeLevel,
+				hasDiscoveredPrestige: state.hasDiscoveredPrestige,
 			};
 		},
 		// Ensure the game starts PAUSED when loading a save

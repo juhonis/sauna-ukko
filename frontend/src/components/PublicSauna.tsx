@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { UkkoAvatar } from './UkkoAvatar';
 import { DRAFT_COSTS, DRAFT_PRESTIGE_COST, ROMAN_NUMERALS } from '../constants/game';
@@ -11,7 +11,9 @@ export function PublicSauna() {
 		sisu, 
 		freeVolunteerRolls,
 		draftPrestigeLevel,
-		upgradeDraftPrestige
+		upgradeDraftPrestige,
+		hasDiscoveredPrestige,
+		discoverPrestige
 	} = useGameStore();
 
 	const [showPrestigeConfirm, setShowPrestigeConfirm] = useState(false);
@@ -46,6 +48,15 @@ export function PublicSauna() {
 	const prestigeCost = DRAFT_PRESTIGE_COST * Math.pow(5, draftPrestigeLevel);
 	const canPrestige = sisu >= prestigeCost;
 
+	// Discovery logic: once sisu hits the cost, it stays visible forever
+	useEffect(() => {
+		if (canPrestige && !hasDiscoveredPrestige) {
+			discoverPrestige();
+		}
+	}, [canPrestige, hasDiscoveredPrestige, discoverPrestige]);
+
+	const isPrestigeVisible = hasDiscoveredPrestige || draftPrestigeLevel > 0;
+
 	const handlePrestige = () => {
 		if (!canPrestige) return;
 		setShowPrestigeConfirm(true);
@@ -74,21 +85,23 @@ export function PublicSauna() {
 							)}
 						</div>
 						{/* Prestige Button */}
-						<button
-							onClick={handlePrestige}
-							disabled={!canPrestige}
-							className={`px-4 py-2 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none flex flex-col items-center
-								${canPrestige
-									? 'bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700'
-									: 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
-								}
-							`}
-						>
-							<div className="flex items-center gap-1">
-								<span>Prestige</span>
-								<span className="text-[8px] opacity-80">{prestigeCost.toLocaleString()} Sisu</span>
-							</div>
-						</button>
+						{isPrestigeVisible && (
+							<button
+								onClick={handlePrestige}
+								disabled={!canPrestige}
+								className={`px-4 py-2 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none flex flex-col items-center
+									${canPrestige
+										? 'bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700'
+										: 'bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed'
+									}
+								`}
+							>
+								<div className="flex items-center gap-1">
+									<span>Prestige</span>
+									<span className="text-[8px] opacity-80">{prestigeCost.toLocaleString()} Sisu</span>
+								</div>
+							</button>
+						)}
 					</div>
 					
 					{/* Draft Tier Buttons */}
