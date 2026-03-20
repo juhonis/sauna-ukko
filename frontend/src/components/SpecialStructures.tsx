@@ -34,7 +34,7 @@ export function SpecialStructures() {
 					</div>
 
                     {/* Special Buildings Grid */}
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-3 gap-2">
                         {Object.entries(SPECIAL_BUILDING_BLUEPRINTS).map(([key, bp]) => {
                             const affordable = canAfford(bp.cost);
                             const isSelected = buildingBlueprint === key;
@@ -45,7 +45,7 @@ export function SpecialStructures() {
                                     key={key}
                                     onClick={() => handleBuildingClick(key)}
                                     disabled={!affordable || alreadyBuilt}
-                                    className={`relative p-1 rounded border transition-all text-left ${
+                                    className={`relative p-3 rounded border transition-all text-left ${
                                         isSelected
                                             ? 'bg-purple-900/30 border-purple-500 ring-1 ring-purple-500/50'
                                             : (affordable && !alreadyBuilt)
@@ -64,14 +64,15 @@ export function SpecialStructures() {
                                     </div>
 
                                     <div className="flex items-center gap-1">
-                                        <span className="text-xs">{bp.icon}</span>
-                                        <h3 className="font-black text-[9px] text-stone-200 uppercase truncate flex-1 leading-tight">
+                                        <span className="text-base">{bp.icon}</span>
+                                        <h3 className="font-black text-[11px] text-stone-200 uppercase truncate flex-1 leading-tight">
                                             {bp.name}
                                         </h3>
                                     </div>
-                                    <p className="text-[7px] text-stone-500 uppercase mb-1 line-clamp-2 leading-tight h-4">
+                                    <p className="text-[12px] text-stone-500 mb-1  leading-tight">
                                         {bp.description}
                                     </p>
+                                    
                                     <p className={`text-[9px] font-black ${alreadyBuilt ? 'text-stone-600' : affordable ? 'text-purple-400' : 'text-red-500'}`}>
                                         {alreadyBuilt ? 'BUILT' : bp.cost === 0 ? 'FREE' : bp.cost.toLocaleString()}
                                     </p>
