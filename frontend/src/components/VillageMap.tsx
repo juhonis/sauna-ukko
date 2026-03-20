@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
-import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
+import { SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
 import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 
 export function VillageMap() {
-    const { saunas, ukkos, selectedSaunaId, selectSauna, buildingBlueprint, purchaseSauna } = useGameStore();
+    const { 
+        saunas, 
+        specialBuildings,
+        ukkos, 
+        selectedSaunaId, 
+        selectSauna, 
+        buildingBlueprint, 
+        purchaseSauna,
+        purchaseSpecialBuilding
+    } = useGameStore();
 
     // Track where the mouse is
     const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
@@ -20,7 +29,9 @@ export function VillageMap() {
     const getGhostStatus = () => {
         if (!buildingBlueprint || !hoverPos) return { isValid: false, bp: null };
         
-        const bp = SAUNA_BLUEPRINTS[buildingBlueprint];
+        const bp = (SAUNA_BLUEPRINTS[buildingBlueprint] || SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) as any;
+        if (!bp) return { isValid: false, bp: null };
+
         const { x, y } = hoverPos;
 
         // 1. Check Bounds
@@ -28,8 +39,8 @@ export function VillageMap() {
             return { isValid: false, bp };
         }
 
-        // 2. Check Collisions with existing saunas
-        const isBlocked = saunas.some(s => {
+        // 2. Check Collisions with existing saunas and special buildings
+        const isBlocked = [...saunas, ...specialBuildings].some(s => {
             return (
                 x < s.gridX + s.visual.width &&
                 x + bp.visual.width > s.gridX &&
@@ -38,10 +49,26 @@ export function VillageMap() {
             );
         });
 
+        // 3. Special Building uniqueness check
+        if (SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) {
+            const alreadyExists = specialBuildings.some(sb => sb.blueprintKey === buildingBlueprint);
+            if (alreadyExists) return { isValid: false, bp };
+        }
+
         return { isValid: !isBlocked, bp };
     };
 
     const { isValid, bp } = getGhostStatus();
+
+    const handleCellClick = (x: number, y: number) => {
+        if (!buildingBlueprint) return;
+        
+        if (SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) {
+            purchaseSpecialBuilding(buildingBlueprint, x, y);
+        } else {
+            purchaseSauna(buildingBlueprint, x, y);
+        }
+    };
 
     return (
         <div className="flex h-full gap-2">
@@ -67,7 +94,7 @@ export function VillageMap() {
                                 className="rounded-sm bg-stone-900/60 border border-stone-700/40 hover:bg-stone-800 hover:border-amber-500/30 transition-all cursor-pointer"
                                 style={{ width: cellSize, height: cellSize }}
                                 onMouseEnter={() => setHoverPos({ x, y })}
-                                onClick={() => buildingBlueprint && purchaseSauna(buildingBlueprint, x, y)}
+                                onClick={() => handleCellClick(x, y)}
                             />
                         );
                     })}
@@ -156,6 +183,50 @@ export function VillageMap() {
                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[8px] font-black uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-30 shadow-2xl transition-opacity">
                                     {sauna.name} ({Math.floor(sauna.currentTemp)}°C)
                                 </div>
+                            </div>
+                        );
+                    })}
+
+                    {/* 3. Special Buildings Layer */}
+                    {specialBuildings.map((building) => {
+                        const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
+                        const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
+                        const leftPx = building.gridX * (cellSize + gap);
+                        const topPx = building.gridY * (cellSize + gap);
+                        const isSelected = selectedSaunaId === building.id;
+
+                        return (
+                            <div 
+                                key={building.id}
+                                className={`absolute transition-all group z-10 
+                                    ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+                                `}
+                                style={{
+                                    width: `${widthPx}px`,
+                                    height: `${heightPx}px`,
+                                    left: `${leftPx}px`,
+                                    top: `${topPx}px`,
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    selectSauna(building.id);
+                                }}
+                            >
+                                <SaunaBuilding 
+                                    visual={building.visual} 
+                                    isHot={building.blueprintKey === 'SPIRIT_FORGE'} 
+                                    isSelected={isSelected} 
+                                />
+
+                                {/* Label tag */}
+                                <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-stone-950/90 border border-stone-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-amber-500 whitespace-nowrap pointer-events-none">
+                                    {building.icon} {building.name}
+                                </div>
+
+                                {/* Selection Outline */}
+                                {isSelected && (
+                                    <div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
+                                )}
                             </div>
                         );
                     })}

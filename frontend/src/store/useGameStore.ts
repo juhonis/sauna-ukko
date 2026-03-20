@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
-import { type Ukko, type Sauna, type CoolingZone } from '../types/game';
+import { type Ukko, type Sauna, type CoolingZone, type SpecialBuilding } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
-import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
+import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
 import { calculateSisuReward, calculateLoylyDistribution } from '../engine/calculations';
 import { YARD_CONFIG, DRAFT_COSTS, DRAFT_PRESTIGE_COST } from '../constants/game';
 
@@ -12,10 +12,12 @@ export interface GameState {
 	// Currencies
 	loyly: number;
 	sisu: number;
+	henki: number;
 
 	// Entities
 	ukkos: Ukko[];
 	saunas: Sauna[];
+	specialBuildings: SpecialBuilding[];
 	coolingZones: CoolingZone[];
 	draftBoard: Ukko[];
 	buriedUkkos: Ukko[];
@@ -27,6 +29,7 @@ export interface GameState {
 	// Actions - Economy
 	addLoyly: (amount: number) => void;
 	addSisu: (amount: number) => void;
+	addHenki: (amount: number) => void;
 
     // Actions - UI
     selectSauna: (id: string | null) => void;
@@ -40,6 +43,7 @@ export interface GameState {
 
 	// Actions - Saunas
     purchaseSauna: (blueprintKey: string, x: number, y: number) => void;
+    purchaseSpecialBuilding: (blueprintKey: string, x: number, y: number) => void;
     moveSauna: (id: string, x: number, y: number) => void;
 	updateSauna: (id: string, updates: Partial<Sauna>) => void;
 	setSaunaHeat: (id: string, heat: number) => void;
@@ -80,9 +84,11 @@ export const useGameStore = create<GameState>()(
 		(set, get) => ({
 		loyly: 100,
 		sisu: 0,
+		henki: 0,
 		ukkos: [],
 		saunas: [
 		],
+		specialBuildings: [],
 		coolingZones: [
 			{
 				id: 'basic-shower',
@@ -115,6 +121,7 @@ export const useGameStore = create<GameState>()(
 		// --- ECONOMY ACTIONS ---
 		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
 		addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
+		addHenki: (amount) => set((state) => ({ henki: state.henki + amount })),
 
 		// --- UI ACTIONS ---
 		selectSauna: (id) => set({ selectedSaunaId: id }),
@@ -158,18 +165,19 @@ export const useGameStore = create<GameState>()(
 			}
 
 			//Collision check
-			const isAreaBlocked = state.saunas.some(existing => {
-				// Does existing sauna's rectangle overlap with the new sauna's rectangle?
+			const isAreaBlocked = [...state.saunas, ...state.specialBuildings].some(existing => {
+				const eWidth = existing.visual?.width || 1;
+				const eHeight = existing.visual?.height || 1;
 				return (
-					x < existing.gridX + existing.visual.width &&
+					x < existing.gridX + eWidth &&
 					x + bp.visual.width > existing.gridX &&
-					y < existing.gridY + existing.visual.height &&
+					y < existing.gridY + eHeight &&
 					y + bp.visual.height > existing.gridY
 				);
 			});
 
 			if (isAreaBlocked) {
-				console.error("Area is blocked by another sauna!");
+				console.error("Area is blocked by another building!");
 				return state;
 			}
 
@@ -184,6 +192,50 @@ export const useGameStore = create<GameState>()(
 				loyly: state.loyly - bp.cost,
 				saunas: [...state.saunas, newSauna],
 				selectedSaunaId: id,
+				buildingBlueprint: null
+			};
+		}),
+
+		purchaseSpecialBuilding: (blueprintKey, x, y) => set((state) => {
+			const bp = SPECIAL_BUILDING_BLUEPRINTS[blueprintKey];
+			if (!bp) return state;
+
+			if (state.specialBuildings.some(sb => sb.blueprintKey === blueprintKey)) {
+				console.error("You can only have one of each special building!");
+				return state;
+			}
+
+			if (state.loyly < bp.cost) {
+				console.error("Not enough loyly!");
+				return state;
+			}
+
+			const isAreaBlocked = [...state.saunas, ...state.specialBuildings].some(existing => {
+				const eWidth = existing.visual?.width || 1;
+				const eHeight = existing.visual?.height || 1;
+				return (
+					x < existing.gridX + eWidth &&
+					x + bp.visual.width > existing.gridX &&
+					y < existing.gridY + eHeight &&
+					y + bp.visual.height > existing.gridY
+				);
+			});
+
+			if (isAreaBlocked) return state;
+
+			const newBuilding: SpecialBuilding = {
+				id: uuidv4(),
+				blueprintKey,
+				name: bp.name,
+				icon: bp.icon,
+				gridX: x,
+				gridY: y,
+				visual: bp.visual
+			};
+
+			return {
+				loyly: state.loyly - bp.cost,
+				specialBuildings: [...state.specialBuildings, newBuilding],
 				buildingBlueprint: null
 			};
 		}),
@@ -466,8 +518,10 @@ export const useGameStore = create<GameState>()(
 			return {
 				loyly: state.loyly,
 				sisu: state.sisu,
+				henki: state.henki,
 				ukkos: state.ukkos,
 				saunas: state.saunas,
+				specialBuildings: state.specialBuildings,
 				totalTicks: state.totalTicks,
 				buriedUkkos: state.buriedUkkos,
 				draftBoard: state.draftBoard,

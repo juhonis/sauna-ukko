@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PublicSauna } from "./PublicSauna";
 import { SaunaShop } from "./SaunaShop";
+import { SpecialStructures } from "./SpecialStructures";
 import { useGameStore } from '../store/useGameStore';
 
 export default function CommerceHub() {
@@ -10,6 +11,7 @@ export default function CommerceHub() {
 
     const tabs = [
         { id: "shop", label: "Sauna Shop" },
+        { id: "special", label: "Special" },
         { id: "public", label: "Public Sauna" },
         //{ id: "items", label: "Item Shop" },
         //{ id: "sisu", label: "Sisu Tree" },
@@ -59,6 +61,7 @@ export default function CommerceHub() {
                 <div className="flex items-center justify-center min-h-full border-stone-800/50">
                     <div className="origin-top w-full">
                         {activeTab === "shop" && <SaunaShop />}
+                        {activeTab === "special" && <SpecialStructures />}
                         {activeTab === "public" && <PublicSauna />}
                         {activeTab === "items" && <div>Item Shop coming soon maybe</div>}
                         {activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}

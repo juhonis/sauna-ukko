@@ -281,6 +281,32 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
     },
 };
 
+export interface SpecialBuildingBlueprint {
+    id: string;
+    name: string;
+    icon: string;
+    description: string;
+    cost: number;
+    visual: SaunaVisual;
+}
+
+export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprint> = {
+    SPIRIT_FORGE: {
+        id: 'SPIRIT_FORGE',
+        name: 'The Spirit Forge',
+        icon: '⚒️',
+        description: 'A mystical furnace burning at 1,000°C. Processes dead Ukkos into Sisu and Henki.',
+        cost: 0,
+        visual: {
+            width: 2, height: 2,
+            roof: 'flat',
+            material: 'stone',
+            chimney: 'wide_stone',
+            extras: [],
+        }
+    }
+};
+
 export const SAUNA_XP_THRESHOLDS = [0, 500, 2500, 10000, 50000];
 
 export const calculateSaunaLevel = (xp: number): number => {
