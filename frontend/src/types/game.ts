@@ -148,10 +148,17 @@ export interface Sauna {
     minTemp: number;
     maxTemp: number;
 
-    upgrades: SaunaUpgrades;
+  upgrades: SaunaUpgrades;
 
-    visual: SaunaVisual;
+  visual: SaunaVisual;
+  
+  // Spa-specific state (only used by THE_SPA)
+  spaState?: {
+    coolingEndTime: number | null;
+  };
 }
+
+export type SpecialBuilding = Sauna;
 
 export interface CoolingZone {
     id: string;

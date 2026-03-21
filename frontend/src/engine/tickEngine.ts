@@ -106,10 +106,96 @@ export const runGameTick = (state: GameState) => {
                             : u
                     );
                 }
-            }
-        }
+    }
+  }
 
-        // --- 5. LEVELING ---
+  // --- 4c. THE SPA SPECIAL LOGIC ---
+  if (s.blueprintKey === 'THE_SPA') {
+    const ukkosInSpa = state.ukkos.filter(u => u.locationId === s.id);
+    const hotUkkos = ukkosInSpa.filter(u => 
+      u.hotSlotIndex !== null && u.status === 'in_sauna'
+    );
+    const coolingUkkos = ukkosInSpa.filter(u => 
+      u.coolSlotIndex !== null && u.status === 'cooling_off'
+    );
+
+    // 1. Generate Maine from hot seat Ukkos (Social / 10 per tick)
+    const totalMaine = hotUkkos.reduce((sum, u) => sum + (u.social / 10), 0);
+    if (totalMaine > 0) {
+      state.maine += totalMaine;
+    }
+
+    // 2. Health drain for hot seat Ukkos (2 HP per tick, ignores resistance)
+    hotUkkos.forEach(ukko => {
+      const newHealth = Math.max(0, ukko.currentHealth - 2);
+      
+      // Auto-eject at 10 HP to cooling bench
+      if (newHealth <= 10 && ukko.currentHealth > 10) {
+        const occupiedCoolSlots = new Set(coolingUkkos.map(u => u.coolSlotIndex));
+        const availableSlot = Array.from({ length: s.coolingSlots })
+          .findIndex((_, i) => !occupiedCoolSlots.has(i));
+        
+        if (availableSlot !== -1) {
+          // Move to cooling bench
+          state.ukkos = state.ukkos.map(u => 
+            u.id === ukko.id 
+              ? { ...u, currentHealth: 10, hotSlotIndex: null, coolSlotIndex: availableSlot, status: 'cooling_off' }
+              : u
+          );
+        } else {
+          // No cooling slot, just reduce health
+          state.ukkos = state.ukkos.map(u => 
+            u.id === ukko.id ? { ...u, currentHealth: newHealth } : u
+          );
+        }
+      } else {
+        // Normal health reduction
+        state.ukkos = state.ukkos.map(u => 
+          u.id === ukko.id ? { ...u, currentHealth: newHealth } : u
+        );
+      }
+    });
+
+    // 3. Cooling timer logic (5-second global timer)
+    const spaState = s.spaState || { coolingEndTime: null };
+    const now = Date.now();
+    
+    if (coolingUkkos.length > 0) {
+      // Start timer if not running
+      if (!spaState.coolingEndTime) {
+        spaState.coolingEndTime = now + 5000; // 5 seconds
+      }
+      
+      // Check if timer complete
+      if (now >= spaState.coolingEndTime) {
+        // Restore all cooling Ukkos
+        coolingUkkos.forEach(ukko => {
+          const occupiedHotSlots = new Set(hotUkkos.map(u => u.hotSlotIndex));
+          const availableSlot = Array.from({ length: s.slots })
+            .findIndex((_, i) => !occupiedHotSlots.has(i));
+          
+          if (availableSlot !== -1) {
+            state.ukkos = state.ukkos.map(u => 
+              u.id === ukko.id 
+                ? { ...u, currentHealth: u.maxHealth, hotSlotIndex: availableSlot, coolSlotIndex: null, status: 'in_sauna' }
+                : u
+            );
+          }
+        });
+        
+        // Reset timer
+        spaState.coolingEndTime = null;
+      }
+    } else {
+      // No cooling Ukkos, clear timer
+      spaState.coolingEndTime = null;
+    }
+    
+    // Update spa state
+    s.spaState = spaState;
+  }
+
+  // --- 5. LEVELING ---
         const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
         if (newLevel !== s.level) {
             s.level = newLevel;

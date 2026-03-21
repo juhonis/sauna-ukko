@@ -417,26 +417,43 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     </div>
                                 )}
 
-                                {/* Auto Rest toggle */}
-                                {sauna.upgrades?.hasAutoRest && (
-                                    <div className="absolute bottom-4 left-20 flex items-center gap-2 z-20"
-                                        style={{
-                                            background: 'rgba(10,6,2,0.7)',
-                                            border: '1px solid rgba(100,50,10,0.4)',
-                                            borderRadius: 4, padding: '3px 8px',
-                                        }}
-                                    >
-                                        <span className="text-[8px] font-black uppercase tracking-widest"
-                                            style={{ color: 'rgba(160,80,20,0.7)' }}>Rest</span>
-                                        <button
-                                            onClick={() => useGameStore.getState().toggleAutoRest(sauna.id)}
-                                            className={`w-8 h-4 rounded-full relative transition-colors ${sauna.upgrades.autoRestOn ? 'bg-cyan-600' : 'bg-stone-800'}`}
-                                        >
-                                            <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all ${sauna.upgrades.autoRestOn ? 'left-4' : 'left-0.5'}`} />
-                                        </button>
-                                        <span className="text-[6px] text-cyan-400">≤{sauna.upgrades.autoRestThreshold}</span>
-                                    </div>
-                                )}
+          {/* Auto Rest toggle */}
+          {sauna.upgrades?.hasAutoRest && (
+            <div className="absolute bottom-4 left-20 flex items-center gap-2 z-20"
+              style={{
+                background: 'rgba(10,6,2,0.7)',
+                border: '1px solid rgba(100,50,10,0.4)',
+                borderRadius: 4, padding: '3px 8px',
+              }}
+            >
+              <span className="text-[8px] font-black uppercase tracking-widest"
+                style={{ color: 'rgba(160,80,20,0.7)' }}>Rest</span>
+              <button
+                onClick={() => useGameStore.getState().toggleAutoRest(sauna.id)}
+                className={`w-8 h-4 rounded-full relative transition-colors ${sauna.upgrades.autoRestOn ? 'bg-cyan-600' : 'bg-stone-800'}`}
+              >
+                <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-all ${sauna.upgrades.autoRestOn ? 'left-4' : 'left-0.5'}`} />
+              </button>
+              <span className="text-[6px] text-cyan-400">≤{sauna.upgrades.autoRestThreshold}</span>
+            </div>
+          )}
+
+          {/* The Spa - Maine Generation Display */}
+          {sauna.blueprintKey === 'THE_SPA' && (
+            <div className="absolute bottom-4 left-40 flex items-center gap-2 z-20"
+              style={{
+                background: 'rgba(10,6,2,0.7)',
+                border: '1px solid rgba(0,200,200,0.4)',
+                borderRadius: 4, padding: '3px 8px',
+              }}
+            >
+              <span className="text-[8px] font-black uppercase tracking-widest"
+                style={{ color: 'rgba(0,200,200,0.7)' }}>Maine</span>
+              <span className="text-[8px] font-black text-cyan-400">
+                +{(ukkosInHeat.reduce((sum, u) => sum + (u.social / 10), 0)).toFixed(1)}/s
+              </span>
+            </div>
+          )}
 
                                 {/* Room inner vignette */}
                                 <div className="absolute inset-0 pointer-events-none rounded-lg" style={{
