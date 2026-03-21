@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { type Ukko, type Sauna, type CoolingZone, type SpecialBuilding } from '../types/game';
 import { runGameTick } from '../engine/tickEngine';
 import { generateRandomUkko } from '../engine/ukkoGenerator';
-import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
+import { createSaunaFromBlueprint, SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS, getAdjustedSaunaCost } from '../types/saunaBlueprints';
 import { calculateSisuReward, calculateLoylyDistribution } from '../engine/calculations';
 import { YARD_CONFIG, DRAFT_COSTS, DRAFT_PRESTIGE_COST } from '../constants/game';
 
@@ -73,16 +73,20 @@ export interface GameState {
 	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
 	loylyPerSecond: number;
 
-	// Draft prestige
-	draftPrestigeLevel: number;
-	hasDiscoveredPrestige: boolean;
-	discoverPrestige: () => void;
+  // Draft prestige
+  draftPrestigeLevel: number;
+  hasDiscoveredPrestige: boolean;
+  discoverPrestige: () => void;
+
+  // Henki Altar
+  henkiTier: number;
+  upgradeHenkiTier: () => void;
 }
 
 export const useGameStore = create<GameState>()(
 	persist(
 		(set, get) => ({
-		loyly: 10000,
+		loyly: 100,
 		sisu: 0,
 		henki: 0,
 		ukkos: [],
@@ -99,29 +103,43 @@ export const useGameStore = create<GameState>()(
 				healthRegen: 1,
 			}
 		],
-		draftBoard: [
-			generateRandomUkko('Volunteer'),
-			generateRandomUkko('Volunteer'),
-			generateRandomUkko('Volunteer')
-		],
-		buriedUkkos: [],
-		freeVolunteerRolls: 3,
-		selectedSaunaId: 'initial-sauna',
-		selectedUkkoId: null,
-		buildingBlueprint: null,
+	// Henki Altar
+	henkiTier: 0,
 
-		// Löyly tracking (5 second rolling window = 60 ticks)
-		loylyHistory: [],
-		loylyPerSecond: 0,
+	draftBoard: [
+		generateRandomUkko('Volunteer'),
+		generateRandomUkko('Volunteer'),
+		generateRandomUkko('Volunteer')
+	],
+	buriedUkkos: [],
+	freeVolunteerRolls: 3,
+	selectedSaunaId: 'initial-sauna',
+	selectedUkkoId: null,
+	buildingBlueprint: null,
 
-		// Draft prestige
-		draftPrestigeLevel: 0,
-		hasDiscoveredPrestige: false,
+	// Löyly tracking (5 second rolling window = 60 ticks)
+	loylyHistory: [],
+	loylyPerSecond: 0,
 
-		// --- ECONOMY ACTIONS ---
-		addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
-		addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
-		addHenki: (amount) => set((state) => ({ henki: state.henki + amount })),
+	// Draft prestige
+	draftPrestigeLevel: 0,
+	hasDiscoveredPrestige: false,
+
+  	// --- ECONOMY ACTIONS ---
+    addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
+    addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
+    addHenki: (amount) => set((state) => ({ henki: state.henki + amount })),
+
+    upgradeHenkiTier: () => set((state) => {
+      const UPGRADE_COST = 500;
+      if (state.henkiTier < 3 && state.henki >= UPGRADE_COST) {
+        return {
+          henki: state.henki - UPGRADE_COST,
+          henkiTier: state.henkiTier + 1
+        };
+      }
+      return {};
+    }),
 
 		// --- UI ACTIONS ---
 		selectSauna: (id) => set({ selectedSaunaId: id }),
@@ -147,54 +165,57 @@ export const useGameStore = create<GameState>()(
 			};
 		}),
 
-		// --- SAUNA ACTIONS ---
-		purchaseSauna: (blueprintKey, x, y) => set((state) => {
-			const bp = SAUNA_BLUEPRINTS[blueprintKey];
-			if (!bp) return state;
+    // --- SAUNA ACTIONS ---
+    purchaseSauna: (blueprintKey, x, y) => set((state) => {
+		const bp = SAUNA_BLUEPRINTS[blueprintKey];
+		if (!bp) return state;
 
-			// Cost check
-			if (state.loyly < bp.cost) {
-				console.error("Not enough loyly!");
-				return state;
-			}
+		// Calculate adjusted cost based on Henki tier
+		const adjustedCost = getAdjustedSaunaCost(bp.cost, state.henkiTier);
 
-			// Boundary check: inside the 15x15 grid
-			if (x + bp.visual.width > 15 || y + bp.visual.height > 15) {
-				console.error("Out of bounds!");
-				return state;
-			}
+		// Cost check
+		if (state.loyly < adjustedCost) {
+			console.error("Not enough loyly!");
+			return state;
+		}
 
-			//Collision check
-			const isAreaBlocked = [...state.saunas, ...state.specialBuildings].some(existing => {
-				const eWidth = existing.visual?.width || 1;
-				const eHeight = existing.visual?.height || 1;
-				return (
-					x < existing.gridX + eWidth &&
-					x + bp.visual.width > existing.gridX &&
-					y < existing.gridY + eHeight &&
-					y + bp.visual.height > existing.gridY
-				);
-			});
+		// Boundary check: inside the 15x15 grid
+		if (x + bp.visual.width > 15 || y + bp.visual.height > 15) {
+			console.error("Out of bounds!");
+			return state;
+		}
 
-			if (isAreaBlocked) {
-				console.error("Area is blocked by another building!");
-				return state;
-			}
+		//Collision check
+		const isAreaBlocked = [...state.saunas, ...state.specialBuildings].some(existing => {
+			const eWidth = existing.visual?.width || 1;
+			const eHeight = existing.visual?.height || 1;
+			return (
+				x < existing.gridX + eWidth &&
+				x + bp.visual.width > existing.gridX &&
+				y < existing.gridY + eHeight &&
+				y + bp.visual.height > existing.gridY
+			);
+		});
 
-			const id = uuidv4();
-			const newSauna = { 
-				...createSaunaFromBlueprint(blueprintKey, id),
-				gridX: x,
-				gridY: y
-			};
+		if (isAreaBlocked) {
+			console.error("Area is blocked by another building!");
+			return state;
+		}
 
-			return {
-				loyly: state.loyly - bp.cost,
-				saunas: [...state.saunas, newSauna],
-				selectedSaunaId: id,
-				buildingBlueprint: null
-			};
-		}),
+		const id = uuidv4();
+		const newSauna = {
+			...createSaunaFromBlueprint(blueprintKey, id, state.henkiTier),
+			gridX: x,
+			gridY: y
+		};
+
+		return {
+			loyly: state.loyly - adjustedCost,
+			saunas: [...state.saunas, newSauna],
+			selectedSaunaId: id,
+			buildingBlueprint: null
+		};
+	}),
 
 		purchaseSpecialBuilding: (blueprintKey, x, y) => set((state) => {
 			const bp = SPECIAL_BUILDING_BLUEPRINTS[blueprintKey];

@@ -46,12 +46,24 @@ export type ChimneyStyle  = 'none' | 'pipe' | 'brick' | 'wide_stone';
 export type ExtraStyle    = 'woodpile' | 'dock' | 'barrel' | 'hot_tub' | 'none';
 
 export interface SaunaVisual {
-    width:    number;        // grid cells
-    height:   number;        // grid cells
-    roof:     RoofStyle;
+    width: number; // grid cells
+    height: number; // grid cells
+    roof: RoofStyle;
     material: MaterialStyle;
-    chimney:  ChimneyStyle;
-    extras:   ExtraStyle[];
+    chimney: ChimneyStyle;
+    extras: ExtraStyle[];
+}
+
+// Henki Altar multipliers and bonuses
+export const HENKI_TIER_MULTIPLIERS = [1, 5, 10, 20];
+export const HENKI_TIER_TEMP_BONUS = [0, 50, 100, 150];
+
+export function getAdjustedSaunaCost(baseCost: number, henkiTier: number): number {
+    return Math.floor(baseCost * HENKI_TIER_MULTIPLIERS[henkiTier]);
+}
+
+export function getAdjustedSaunaTemp(baseTemp: number, henkiTier: number): number {
+    return baseTemp + HENKI_TIER_TEMP_BONUS[henkiTier];
 }
 
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
@@ -327,9 +339,12 @@ export const calculateSaunaLevel = (xp: number): number => {
     return 1;
 };
 
-export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Sauna => {
+export const createSaunaFromBlueprint = (blueprintKey: string, id: string, henkiTier: number = 0): Sauna => {
     const bp = SAUNA_BLUEPRINTS[blueprintKey];
     if (!bp) throw new Error(`Blueprint ${blueprintKey} not found`);
+
+    // Apply Henki tier temperature bonuses
+    const tempBonus = HENKI_TIER_TEMP_BONUS[henkiTier] || 0;
 
     return {
         id,
@@ -351,11 +366,11 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         maxCoolingSlots: bp.limitCoolingSlots,
         maxStoneQuality: bp.limitStoneQuality,
         maxInsulationLevel: bp.limitInsulation,
-        
+
         staminaRegen: bp.staminaRegen,
         healthRegen: bp.healthRegen,
-        targetTemp: 30,
-        currentTemp: 30,
+        targetTemp: bp.baseMinTemp + tempBonus,
+        currentTemp: bp.baseMinTemp + tempBonus,
         heatingSpeed: bp.heatingSpeed,
         baseLoylyBurst: bp.baseBurst,
         loylyDecay: 1,
@@ -363,18 +378,18 @@ export const createSaunaFromBlueprint = (blueprintKey: string, id: string): Saun
         lastWaterThrownAt: 0,
         gridX: 0,
         gridY: 0,
-        minTemp: bp.baseMinTemp,
-        maxTemp: bp.baseMaxTemp,
-        upgrades: {
-            benchLevel: 0,
-            porchLevel: 0,
-            insulationLevel: 0,
-            stoneQuality: 0,
-            hasAutoBucket: false,
-            autoBucketOn: false,
-            hasAutoRest: false,
-            autoRestOn: false,
-            autoRestThreshold: 10
-        }
+        minTemp: bp.baseMinTemp + tempBonus,
+        maxTemp: bp.baseMaxTemp + tempBonus,
+            upgrades: {
+                benchLevel: 0,
+                porchLevel: 0,
+                insulationLevel: 0,
+                stoneQuality: 0,
+                hasAutoBucket: false,
+                autoBucketOn: false,
+                hasAutoRest: false,
+                autoRestOn: false,
+                autoRestThreshold: 10
+            }
     };
 };

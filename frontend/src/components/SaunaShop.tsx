@@ -1,41 +1,48 @@
 import { useGameStore } from '../store/useGameStore';
-import { SAUNA_BLUEPRINTS } from '../types/saunaBlueprints';
+import { SAUNA_BLUEPRINTS, getAdjustedSaunaCost } from '../types/saunaBlueprints';
 import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
+import { HenkiAltar } from './HenkiAltar';
 
 export function SaunaShop() {
-	const { loyly, saunas, buildingBlueprint, setBuildingBlueprint } = useGameStore();
+	const { loyly, saunas, buildingBlueprint, setBuildingBlueprint, henkiTier } = useGameStore();
 
 	const handleSaunaClick = (blueprintKey: string) => {
 		const bp = SAUNA_BLUEPRINTS[blueprintKey];
 		if (!bp) return;
 
+		const adjustedCost = getAdjustedSaunaCost(bp.cost, henkiTier);
+
 		// Toggle selection
 		if (buildingBlueprint === blueprintKey) {
-			setBuildingBlueprint(null);
-		} else if (loyly >= bp.cost) {
-			setBuildingBlueprint(blueprintKey);
+		setBuildingBlueprint(null);
+		} else if (loyly >= adjustedCost) {
+		setBuildingBlueprint(blueprintKey);
 		}
 	};
 
-	const canAfford = (cost: number) => loyly >= cost;
+	const canAfford = (baseCost: number) => loyly >= getAdjustedSaunaCost(baseCost, henkiTier);
 
 	return (
 		<div className='scale-90'>
 			<div className="w-full min-h-full flex flex-col items-center justify-center">
 				<div className="space-y-2">
+					{/* Henki Altar */}
+					<HenkiAltar />
+
 					{/* Header */}
 					<div className="flex justify-between items-center">
 						<p className="text-xs text-stone-400">
-							Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
+						Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
 						</p>
 						<p className="text-[12px] text-stone-500 uppercase">
-							Saunas: {saunas.length}
+						Saunas: {saunas.length}
 						</p>
 					</div>
 
 					{/* Sauna Grid - 2 rows */}
 					<div className="grid grid-cols-4 gap-2">
 						{Object.entries(SAUNA_BLUEPRINTS).map(([key, bp]) => {
+							const adjustedCost = getAdjustedSaunaCost(bp.cost, henkiTier);
 							const affordable = canAfford(bp.cost);
 							const isSelected = buildingBlueprint === key;
 
@@ -73,13 +80,16 @@ export function SaunaShop() {
 									<div className="flex items-center gap-3">
 										{/* Cost - Larger Font */}
 										<p className={`text-[12px] font-black ${affordable ? 'text-amber-400' : 'text-red-500'}`}>
-											{bp.cost.toLocaleString()} Löyly
+											{adjustedCost.toLocaleString()} Löyly
+											{henkiTier > 0 && (
+											<span className="text-[9px] text-purple-400 ml-1">×{[1, 5, 10, 20][henkiTier]}</span>
+											)}
 										</p>
 
 										{/* Quick Stats - Larger Font */}
 										<div className="flex gap-1.5 mt-1 text-[12px] text-white-500">
 											<span>{bp.baseSlots}👤</span>
-											<span>Max Temp: {bp.baseMaxTemp}°</span>
+											<span>Max Temp: {bp.baseMaxTemp + [0, 50, 100, 150][henkiTier]}°</span>
 										</div>
 
 										{/* Selected Indicator */}

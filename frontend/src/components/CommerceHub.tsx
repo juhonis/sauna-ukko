@@ -10,7 +10,7 @@ export default function CommerceHub() {
 
 	const hasDeadUkko = ukkos.some(u => u.status === 'dead');
 
-	console.log(buriedUkkos.length)
+	//console.log(buriedUkkos.length)
 	const tabs = [
 		{ id: "shop", label: "Sauna Shop" },
 		{ id: "public", label: "Public Sauna" },

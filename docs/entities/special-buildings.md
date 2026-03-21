@@ -48,12 +48,12 @@ The Henki Altar uses the souls processed in the Forge to permanently empower you
 **Cost:** 500 Henki per Tier.
 **Effect:** Applies to **all** standard sauna blueprints simultaneously.
 
-| Ascension Tier | Temp Bonus (Min/Max) | Perk |
+| Ascension Tier | Temp Bonus (Min/Max) | costs |
 | :--- | :--- | :--- |
-| **Tier 0** | +0°C | Standard Blueprints. |
-| **Tier I** | **+50°C** | All saunas now start at Level 2. |
-| **Tier II** | **+100°C** | All saunas now start at Level 5. |
-| **Tier III** | **+150°C** | Max Temp cap removed (Fixed 250°C). |
+| **Tier 0** | +0°C | Starting costs |
+| **Tier I** | **+50°C** | All Saunas and SaunaUpgrades cost *5 |
+| **Tier II** | **+100°C** | All Saunas and SaunaUpgrades cost *10 |
+| **Tier III** | **+150°C** | All Saunas and SaunaUpgrades cost *20 |
 
 ---
 
