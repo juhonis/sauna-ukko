@@ -265,15 +265,15 @@ function App() {
                                 <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
                                 <span className="text-[9px] text-stone-500 uppercase font-bold">{VILLAGE_MAP_CONFIG.COLS}x{VILLAGE_MAP_CONFIG.ROWS} GRID</span>
                             </div>
-                            <div className="flex-1 min-h-0">
-                                <VillageMap />
-                            </div>
+						<div className="flex-1 min-h-0">
+							<VillageMap isDragging={!!activeId} />
+						</div>
                         </section>
 
                         {/* (Q4) COMMERCE HUB */}
                         <CommerceHub />
                     </main>
-                    <DragOverlay dropAnimation={dropAnimation}>
+                    <DragOverlay dropAnimation={dropAnimation} className="pointer-events-none">
                         {activeUkko ? (
                             <DraggableUkko ukko={activeUkko} isOverlay />
                         ) : null}

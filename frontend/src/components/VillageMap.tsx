@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
@@ -6,7 +6,13 @@ import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 import { SpiritForgeProcessor } from './SpiritForgeProcessor';
 
-export function VillageMap() {
+interface VillageMapProps {
+	isDragging?: boolean;
+}
+
+const HOVER_DELAY_MS = 300; // 300ms delay before auto-selecting
+
+export function VillageMap({ isDragging = false }: VillageMapProps) {
     const { 
         saunas, 
         specialBuildings,
@@ -18,16 +24,40 @@ export function VillageMap() {
         purchaseSpecialBuilding
     } = useGameStore();
 
-    // Track where the mouse is
-    const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
+  // Track where the mouse is
+  const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
 
-    const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
+  // Ref for hover timeout (used by both saunas and special buildings)
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
     const gridWidth = VILLAGE_MAP_CONFIG.COLS;
     const cellSize = 36; // w-12 (48px)
     const gap = 18;      // This matches gap-0.5 (2px)
 
-    // --- GHOST VALIDATION LOGIC ---
-    const getGhostStatus = () => {
+  // --- HOVER HANDLERS ---
+  const handleBuildingMouseEnter = useCallback((buildingId: string, isSelected: boolean) => {
+    if (isDragging && !isSelected) {
+      // Clear any existing timeout
+      if (hoverTimeoutRef.current) {
+        clearTimeout(hoverTimeoutRef.current);
+      }
+      // Set new timeout
+      hoverTimeoutRef.current = setTimeout(() => {
+        selectSauna(buildingId);
+      }, HOVER_DELAY_MS);
+    }
+  }, [isDragging, selectSauna]);
+
+  const handleBuildingMouseLeave = useCallback(() => {
+    if (hoverTimeoutRef.current) {
+      clearTimeout(hoverTimeoutRef.current);
+      hoverTimeoutRef.current = null;
+    }
+  }, []);
+
+  // --- GHOST VALIDATION LOGIC ---
+  const getGhostStatus = () => {
         if (!buildingBlueprint || !hoverPos) return { isValid: false, bp: null };
         
         const bp = (SAUNA_BLUEPRINTS[buildingBlueprint] || SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) as any;
@@ -138,23 +168,26 @@ export function VillageMap() {
                         const hasFainted = ukkosInSauna.some(u => u.status === 'fainted');
                         const hasDead = ukkosInSauna.some(u => u.status === 'dead');
 
-                        return (
-                            <div 
-                                key={sauna.id}
-                                className={`absolute transition-all group z-10 
-                                    ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
-                                `}
-                                style={{
-                                    width: `${widthPx}px`,
-                                    height: `${heightPx}px`,
-                                    left: `${leftPx}px`,
-                                    top: `${topPx}px`,
-                                }}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    selectSauna(sauna.id);
-                                }}
-                            >
+      return (
+        <div
+          key={sauna.id}
+          className={`absolute transition-all group z-10 pointer-events-auto
+            ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+          `}
+          style={{
+            width: `${widthPx}px`,
+            height: `${heightPx}px`,
+            left: `${leftPx}px`,
+            top: `${topPx}px`,
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectSauna(sauna.id);
+          }}
+          onMouseEnter={() => handleBuildingMouseEnter(sauna.id, isSelected)}
+          onMouseLeave={handleBuildingMouseLeave}
+        >
+                            
                                 {/* THE PIXEL ART BUILDING */}
                                 <SaunaBuilding 
                                     visual={sauna.visual} 
@@ -188,31 +221,33 @@ export function VillageMap() {
                         );
                     })}
 
-				{/* 3. Special Buildings Layer */}
-				{specialBuildings.map((building) => {
-					const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
-					const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
-					const leftPx = building.gridX * (cellSize + gap);
-					const topPx = building.gridY * (cellSize + gap);
-					const isSelected = selectedSaunaId === building.id;
+{/* 3. Special Buildings Layer */}
+      {specialBuildings.map((building) => {
+        const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
+        const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
+        const leftPx = building.gridX * (cellSize + gap);
+        const topPx = building.gridY * (cellSize + gap);
+        const isSelected = selectedSaunaId === building.id;
 
-					return (
-						<div
-							key={building.id}
-							className={`absolute transition-all group z-10
-								${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
-							`}
-							style={{
-								width: `${widthPx}px`,
-								height: `${heightPx}px`,
-								left: `${leftPx}px`,
-								top: `${topPx}px`,
-							}}
-							onClick={(e) => {
-								e.stopPropagation();
-								selectSauna(building.id);
-							}}
-						>
+        return (
+          <div
+            key={building.id}
+            className={`absolute transition-all group z-10 pointer-events-auto
+              ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+            `}
+            style={{
+              width: `${widthPx}px`,
+              height: `${heightPx}px`,
+              left: `${leftPx}px`,
+              top: `${topPx}px`,
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              selectSauna(building.id);
+            }}
+            onMouseEnter={() => handleBuildingMouseEnter(building.id, isSelected)}
+            onMouseLeave={handleBuildingMouseLeave}
+          >
 							<SaunaBuilding
 								visual={building.visual}
 								isHot={building.blueprintKey === 'SPIRIT_FORGE'}
