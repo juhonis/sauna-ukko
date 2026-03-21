@@ -174,7 +174,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
             height={130} depth={10}
             color1="#3d1e06" color2="#2e1504"
             isUpper
-            slots={backRowSlots}
+            slots={sauna.slots}
             slotRows={frontRowSlots > 0 ? 2 : 1}
           />
 
