@@ -234,7 +234,7 @@ function App() {
                     onDragEnd={handleDragEnd}
                     onDragCancel={handleDragCancel}
                 >
-                    <main className="flex-1 grid grid-cols-2 gap-2" style={{ gridTemplateRows: '53% auto' }}>
+                    <main className="flex-1 grid grid-cols-2 gap-2 min-h-0" style={{ gridTemplateRows: '53% 1fr' }}>
                         {/* (Q1) SELECTED SAUNA */}
                         <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative flex flex-col">
                             {selectedSauna ? (
@@ -254,7 +254,7 @@ function App() {
                             <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
                                 <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
                             </div>
-                            <div className="flex-1 min-h-0">
+                            <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
                                 <UkkoRoster />
                             </div>
                         </section>

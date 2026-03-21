@@ -37,7 +37,7 @@ export function UkkoRoster() {
     return (
         <div className="flex h-full gap-2 overflow-hidden">
             {/* Left Panel: Selected Ukko Details */}
-            <div className="flex-1 bg-stone-950/40 rounded border border-stone-800/50 flex flex-col min-w-0 overflow-y-auto custom-scrollbar p-3">
+            <div className="flex-1 bg-stone-950/40 rounded border border-stone-800/50 flex flex-col min-w-0 min-h-0 overflow-y-auto custom-scrollbar p-3">
                 {selectedUkko ? (
                     <div className="space-y-4">
                         {/* Avatar & Side Attributes Layout */}
@@ -181,7 +181,7 @@ export function UkkoRoster() {
             </div>
 
             {/* Right Panel: List & Tabs */}
-            <div className="flex-1 flex flex-col min-w-0 bg-stone-900/30 rounded border border-stone-800/50">
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-stone-900/30 rounded border border-stone-800/50">
                 {/* Tabs */}
                 <div className="grid grid-cols-3 border-b border-stone-800">
                     {tabs.map(tab => (
@@ -230,8 +230,7 @@ export function UkkoRoster() {
                 </div>
 
                 {/* List */}
-                <div className="flex-1 overflow-y-auto custom-scrollbar p-1 space-y-1">
-                    {currentList.map(ukko => (
+                <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1 flex flex-col gap-1">                    {currentList.map(ukko => (
                         <div 
                             key={ukko.id}
                             onClick={() => {

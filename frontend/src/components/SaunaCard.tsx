@@ -235,104 +235,104 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-          {/* 5. Upper bench platform - now with 2 rows for brick layout */}
-          <BenchPlatform
-            top={44} left={16} right={110}
-            height={130} depth={10}
-            color1="#3d1e06" color2="#2e1504"
-            isUpper
-          />
+                                {/* 5. Upper bench platform - now with 2 rows for brick layout */}
+                                <BenchPlatform
+                                    top={44} left={16} right={110}
+                                    height={130} depth={10}
+                                    color1="#3d1e06" color2="#2e1504"
+                                    isUpper
+                                />
 
-          {/* 6. Lower bench platform */}
-          {sauna.coolingSlots > 0 && (
-            <BenchPlatform
-              bottom={60} left={32} right={130}
-              height={80} depth={8}
-              color1="#2a1204" color2="#200e03"
-            />
-          )}
+                                {/* 6. Lower bench platform */}
+                                {sauna.coolingSlots > 0 && (
+                                    <BenchPlatform
+                                        bottom={60} left={32} right={130}
+                                        height={80} depth={8}
+                                        color1="#2a1204" color2="#200e03"
+                                    />
+                                )}
 
-          {/* ── HOT BENCH SLOTS ── Row 1 (back, highest, behind) */}
-          <div
-            className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
-            style={{
-              top: row1Top, left: row1Left,
-              width: row1Width + 16, // +16 for padding
-              height: rowHeight,
-            }}
-          >
-            {row1Indices.map((slotIndex) => {
-              const ukko = getUkkoAtHotSlot(slotIndex);
-              return (
-                <SaunaSlot
-                  key={`hot-${slotIndex}`}
-                  id={`sauna:${sauna.id}:hot:${slotIndex}`}
-                  ukko={ukko}
-                  isometricTransform={ukkoTransform}
-                  onClick={() => ukko && selectUkko(ukko.id)}
-                  scale={ukkoScale}
-                />
-              );
-            })}
+                                {/* ── HOT BENCH SLOTS ── Row 1 (back, highest, behind) */}
+                                <div
+                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
+                                    style={{
+                                        top: row1Top, left: row1Left,
+                                        width: row1Width + 16, // +16 for padding
+                                        height: rowHeight,
+                                    }}
+                                >
+                                    {row1Indices.map((slotIndex) => {
+                                    const ukko = getUkkoAtHotSlot(slotIndex);
+                                    return (
+                                        <SaunaSlot
+                                            key={`hot-${slotIndex}`}
+                                            id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                                            ukko={ukko}
+                                            isometricTransform={ukkoTransform}
+                                            onClick={() => ukko && selectUkko(ukko.id)}
+                                            scale={ukkoScale}
+                                        />
+                                    );
+                                    })}
 
-            {/* Bench label */}
-            <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
-              style={{ color: 'rgba(180,80,20,0.5)' }}>
-              Upper Bench
-            </div>
-          </div>
+                                    {/* Bench label */}
+                                    <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
+                                        style={{ color: 'rgba(180,80,20,0.5)' }}>
+                                        Upper Bench
+                                    </div>
+                                </div>
 
-          {/* ── HOT BENCH SLOTS ── Row 2 (middle, offset) */}
-          {row2Slots > 0 && (
-            <div
-              className="absolute flex gap-1.5 p-2 transition-all duration-300 z-20"
-              style={{
-                top: row2Top, left: row2Left,
-                width: row2Width + 16, // +16 for padding
-                height: rowHeight,
-              }}
-            >
-              {row2Indices.map((slotIndex) => {
-                const ukko = getUkkoAtHotSlot(slotIndex);
-                return (
-                  <SaunaSlot
-                    key={`hot-${slotIndex}`}
-                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
-                    ukko={ukko}
-                    isometricTransform={ukkoTransform}
-                    onClick={() => ukko && selectUkko(ukko.id)}
-                    scale={ukkoScale}
-                  />
-                );
-              })}
-            </div>
-          )}
+                                {/* ── HOT BENCH SLOTS ── Row 2 (middle, offset) */}
+                                {row2Slots > 0 && (
+                                    <div
+                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-20"
+                                    style={{
+                                        top: row2Top, left: row2Left,
+                                        width: row2Width + 16, // +16 for padding
+                                        height: rowHeight,
+                                    }}
+                                    >
+                                    {row2Indices.map((slotIndex) => {
+                                        const ukko = getUkkoAtHotSlot(slotIndex);
+                                        return (
+                                        <SaunaSlot
+                                            key={`hot-${slotIndex}`}
+                                            id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                                            ukko={ukko}
+                                            isometricTransform={ukkoTransform}
+                                            onClick={() => ukko && selectUkko(ukko.id)}
+                                            scale={ukkoScale}
+                                        />
+                                        );
+                                    })}
+                                    </div>
+                                )}
 
-          {/* ── HOT BENCH SLOTS ── Row 3 (front, lowest, offset, in front) */}
-          {row3Slots > 0 && (
-            <div
-              className="absolute flex gap-1.5 p-2 transition-all duration-300 z-30"
-              style={{
-                top: row3Top, left: row3Left,
-                width: row3Width + 16, // +16 for padding
-                height: rowHeight,
-              }}
-            >
-              {row3Indices.map((slotIndex) => {
-                const ukko = getUkkoAtHotSlot(slotIndex);
-                return (
-                  <SaunaSlot
-                    key={`hot-${slotIndex}`}
-                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
-                    ukko={ukko}
-                    isometricTransform={ukkoTransform}
-                    onClick={() => ukko && selectUkko(ukko.id)}
-                    scale={ukkoScale}
-                  />
-                );
-              })}
-            </div>
-          )}
+                                {/* ── HOT BENCH SLOTS ── Row 3 (front, lowest, offset, in front) */}
+                                {row3Slots > 0 && (
+                                    <div
+                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-30"
+                                    style={{
+                                        top: row3Top, left: row3Left,
+                                        width: row3Width + 16, // +16 for padding
+                                        height: rowHeight,
+                                    }}
+                                    >
+                                    {row3Indices.map((slotIndex) => {
+                                        const ukko = getUkkoAtHotSlot(slotIndex);
+                                        return (
+                                        <SaunaSlot
+                                            key={`hot-${slotIndex}`}
+                                            id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                                            ukko={ukko}
+                                            isometricTransform={ukkoTransform}
+                                            onClick={() => ukko && selectUkko(ukko.id)}
+                                            scale={ukkoScale}
+                                        />
+                                        );
+                                    })}
+                                    </div>
+                                )}
 
                                 {/* ── COOL BENCH SLOTS ── */}
                                 {sauna.coolingSlots > 0 && (
