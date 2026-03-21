@@ -12,12 +12,15 @@ export default function CommerceHub() {
 	const hasDeadUkko = ukkos.some(u => u.status === 'dead');
 
 	//console.log(buriedUkkos.length)
-  const tabs = [
-    { id: "shop", label: "Sauna Shop" },
-    { id: "public", label: "Public Sauna" },
-    ...(hasDeadUkko || buriedUkkos.length !== 0 ? [{ id: "special", label: "Special Buildings" }] : []),
-    { id: "henki", label: "Henki Upgrades" },
-  ];
+	const tabs = [
+		{ id: "shop", label: "Sauna Shop" },
+		{ id: "public", label: "Public Sauna" },
+		...(hasDeadUkko || buriedUkkos.length !== 0 ? [{ id: "special", label: "Special Buildings" }] : []),
+		...(Array.isArray(buriedUkkos) && buriedUkkos.length >= 500 ? [{ id: "henki", label: "Henki Upgrades" }] : []),
+	];
+
+	// one line to test 500 buried ukkos
+	//gameStore.setState({ buriedUkkos: Array.from({length: 501}, (_, i) => ({id: `test-${i}`, name: `Test ${i}`})) })
 
 	return (
 		<section className="w-full h-full flex flex-col bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 min-h-0">
@@ -76,12 +79,12 @@ export default function CommerceHub() {
             <div className="flex-1 overflow-y-auto min-h-0">
                 <div className="flex items-center justify-center min-h-full border-stone-800/50">
                     <div className="origin-top w-full">
-{activeTab === "public" && <PublicSauna />}
-          {activeTab === "shop" && <SaunaShop />}
-          {activeTab === "special" && <SpecialStructures />}
-          {activeTab === "henki" && <HenkiUpgrades />}
-          {activeTab === "items" && <div>Item Shop coming soon maybe</div>}
-          {activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}
+						{activeTab === "public" && <PublicSauna />}
+						{activeTab === "shop" && <SaunaShop />}
+						{activeTab === "special" && <SpecialStructures />}
+						{activeTab === "henki" && <HenkiUpgrades />}
+						{activeTab === "items" && <div>Item Shop coming soon maybe</div>}
+						{activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}
                     </div>
                 </div>
             </div>

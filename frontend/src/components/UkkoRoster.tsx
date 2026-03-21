@@ -12,7 +12,7 @@ export function UkkoRoster() {
 	const livingUkkos = ukkos.filter(u => u.status !== 'dead');
     const unclaimedDeadUkkos = ukkos.filter(u => u.status === 'dead');
 
-    const selectedUkko = [...ukkos, ...buriedUkkos].find(u => u.id === selectedUkkoId) || null;
+    const selectedUkko = [...ukkos, ...(Array.isArray(buriedUkkos) ? buriedUkkos : [])].find(u => u.id === selectedUkkoId) || null;
 
     const tabs = [
         { id: 'living', label: 'Living', count: livingUkkos.length, color: 'text-emerald-500' },
