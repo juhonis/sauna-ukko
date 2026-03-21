@@ -70,9 +70,16 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
     const ukkosInHeat   = ukkos.filter(u => u.locationId === sauna.id && u.hotSlotIndex !== null);
     const ukkosCooling  = ukkos.filter(u => u.locationId === sauna.id && u.coolSlotIndex !== null);
 
-    // Helper to find ukko at specific hot slot index
-    const getUkkoAtHotSlot = (index: number) => ukkosInHeat.find(u => u.hotSlotIndex === index);
-    const getUkkoAtCoolSlot = (index: number) => ukkosCooling.find(u => u.coolSlotIndex === index);
+  // Helper to find ukko at specific hot slot index
+  const getUkkoAtHotSlot = (index: number) => ukkosInHeat.find(u => u.hotSlotIndex === index);
+  const getUkkoAtCoolSlot = (index: number) => ukkosCooling.find(u => u.coolSlotIndex === index);
+
+  // Calculate brick layout: back row = min(4, slots), front row = remaining
+  const SLOTS_PER_ROW = 4;
+  const backRowSlots = Math.min(SLOTS_PER_ROW, sauna.slots);
+  const frontRowSlots = Math.max(0, sauna.slots - SLOTS_PER_ROW);
+  const backRowIndices = Array.from({ length: backRowSlots }, (_, i) => i);
+  const frontRowIndices = Array.from({ length: frontRowSlots }, (_, i) => i + SLOTS_PER_ROW);
 
     const now            = Date.now();
     const timeSinceLast  = now - sauna.lastWaterThrownAt;
@@ -161,14 +168,15 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-                                {/* 5. Upper bench platform */}
-                                <BenchPlatform
-                                    top={44} left={16} right={110}
-                                    height={130} depth={10}
-                                    color1="#3d1e06" color2="#2e1504"
-                                    isUpper
-                                    slots={sauna.slots}
-                                />
+          {/* 5. Upper bench platform - now with 2 rows for brick layout */}
+          <BenchPlatform
+            top={44} left={16} right={110}
+            height={130} depth={10}
+            color1="#3d1e06" color2="#2e1504"
+            isUpper
+            slots={backRowSlots}
+            slotRows={frontRowSlots > 0 ? 2 : 1}
+          />
 
                                 {/* 6. Lower bench platform */}
                                 {sauna.coolingSlots > 0 && (
@@ -180,33 +188,63 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     />
                                 )}
 
-                                {/* ── HOT BENCH SLOTS ── */}
-                                <div
-                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
-                                    style={{
-                                        top: 50, left: 20, right: 114,
-                                        height: 120,
-                                    }}
-                                >
-                                    {Array.from({ length: sauna.slots }).map((_, i) => {
-                                        const ukko = getUkkoAtHotSlot(i);
-                                        return (
-                                            <SaunaSlot
-                                                key={`hot-${i}`}
-                                                id={`sauna:${sauna.id}:hot:${i}`}
-                                                ukko={ukko}
-                                                isometricTransform={ukkoTransform}
-                                                onClick={() => ukko && selectUkko(ukko.id)}
-                                            />
-                                        );
-                                    })}
+          {/* ── HOT BENCH SLOTS ── Back Row (higher, behind) */}
+          <div
+            className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
+            style={{
+              top: 50, left: 20, right: 114,
+              height: 60,
+            }}
+          >
+            {backRowIndices.map((slotIndex) => {
+              const ukko = getUkkoAtHotSlot(slotIndex);
+              return (
+                <SaunaSlot
+                  key={`hot-${slotIndex}`}
+                  id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                  ukko={ukko}
+                  isometricTransform={ukkoTransform}
+                  onClick={() => ukko && selectUkko(ukko.id)}
+                />
+              );
+            })}
 
-                                    {/* Bench label */}
-                                    <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
-                                        style={{ color: 'rgba(180,80,20,0.5)' }}>
-                                        Upper Bench
-                                    </div>
-                                </div>
+            {/* Bench label */}
+            <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
+              style={{ color: 'rgba(180,80,20,0.5)' }}>
+              Upper Bench
+            </div>
+          </div>
+
+          {/* ── HOT BENCH SLOTS ── Front Row (lower, offset, in front) */}
+          {frontRowSlots > 0 && (
+            <div
+              className="absolute flex gap-1.5 p-2 transition-all duration-300 z-20"
+              style={{
+                top: 98, left: 50, right: 84,
+                height: 60,
+              }}
+            >
+              {frontRowIndices.map((slotIndex) => {
+                const ukko = getUkkoAtHotSlot(slotIndex);
+                return (
+                  <SaunaSlot
+                    key={`hot-${slotIndex}`}
+                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                    ukko={ukko}
+                    isometricTransform={ukkoTransform}
+                    onClick={() => ukko && selectUkko(ukko.id)}
+                  />
+                );
+              })}
+
+              {/* Bench label for front row */}
+              <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
+                style={{ color: 'rgba(180,80,20,0.4)' }}>
+                Upper Bench - Front
+              </div>
+            </div>
+          )}
 
                                 {/* ── COOL BENCH SLOTS ── */}
                                 {sauna.coolingSlots > 0 && (
