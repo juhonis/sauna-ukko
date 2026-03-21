@@ -262,19 +262,16 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
                         const hasFainted = ukkosInSauna.some(u => u.status === 'fainted');
                         const hasDead = ukkosInSauna.some(u => u.status === 'dead');
 
-                        // Register building position for drag hit detection
-                        const saunaRef = useCallback((node: HTMLDivElement | null) => {
-                            if (node) {
-                            registerBuildingPosition(sauna.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
-                            } else {
-                            unregisterBuildingPosition(sauna.id);
-                            }
-                        }, [sauna.id, leftPx, topPx, widthPx, heightPx]);
-
                         return (
                             <div
-                                ref={saunaRef}
-                                key={sauna.id}
+                            ref={(node) => {
+                                if (node) {
+                                registerBuildingPosition(sauna.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
+                                } else {
+                                unregisterBuildingPosition(sauna.id);
+                                }
+                            }}
+                            key={sauna.id}
                                 className={`absolute transition-all group z-10 pointer-events-auto
                                     ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
                                 `}
@@ -333,19 +330,16 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
                     const topPx = building.gridY * (cellSize + gap);
                     const isSelected = selectedSaunaId === building.id;
 
-                    // Register building position for drag hit detection
-                    const buildingRef = useCallback((node: HTMLDivElement | null) => {
-                    if (node) {
-                        registerBuildingPosition(building.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
-                    } else {
-                        unregisterBuildingPosition(building.id);
-                    }
-                    }, [building.id, leftPx, topPx, widthPx, heightPx]);
-
                     return (
-                        <div
-                            ref={buildingRef}
-                            key={building.id}
+                    <div
+                        ref={(node) => {
+                        if (node) {
+                            registerBuildingPosition(building.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
+                        } else {
+                            unregisterBuildingPosition(building.id);
+                        }
+                        }}
+                        key={building.id}
                             className={`absolute transition-all group z-10 pointer-events-auto
                                 ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
                             `}
