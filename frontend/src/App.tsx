@@ -170,8 +170,8 @@ function App() {
 				return;
 			}
 
-			// Regular sauna handling
-			const targetSauna = saunas.find(s => s.id === saunaId);
+    // Regular sauna handling (includes special buildings like The Spa)
+    const targetSauna = [...saunas, ...specialBuildings].find(s => s.id === saunaId);
 			if (!targetSauna) return;
 
 			const isHot = type === 'hot';

@@ -5,6 +5,7 @@ import { SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlu
 import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
 import { VILLAGE_MAP_CONFIG } from '../constants/game';
 import { SpiritForgeProcessor } from './SpiritForgeProcessor';
+import { SpaProcessor } from './SpaProcessor';
 
 interface VillageMapProps {
 	isDragging?: boolean;
@@ -362,12 +363,21 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 								isSelected={isSelected}
 							/>
                             {building.blueprintKey === 'SPIRIT_FORGE' && (
-                                <>
-                                    <SpiritForgeProcessor
-                                        forgeId={building.id}
-                                        slotCount={building.slots}
-                                    />
-                                </>
+                            <>
+                                <SpiritForgeProcessor
+                                forgeId={building.id}
+                                slotCount={building.slots}
+                                />
+                            </>
+                            )}
+                            {building.blueprintKey === 'THE_SPA' && (
+                            <>
+                                <SpaProcessor
+                                spaId={building.id}
+                                hotSlotCount={building.slots}
+                                coolingSlotCount={building.coolingSlots}
+                                />
+                            </>
                             )}
 
 							{/* Label tag */}

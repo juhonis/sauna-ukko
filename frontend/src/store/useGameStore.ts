@@ -13,6 +13,7 @@ export interface GameState {
 	loyly: number;
 	sisu: number;
 	henki: number;
+	maine: number; // Reputation currency from The Spa
 
 	// Entities
 	ukkos: Ukko[];
@@ -30,6 +31,7 @@ export interface GameState {
 	addLoyly: (amount: number) => void;
 	addSisu: (amount: number) => void;
 	addHenki: (amount: number) => void;
+	addMaine: (amount: number) => void;
 
     // Actions - UI
     selectSauna: (id: string | null) => void;
@@ -89,6 +91,7 @@ export const useGameStore = create<GameState>()(
 		loyly: 100,
 		sisu: 0,
 		henki: 0,
+		maine: 0,
 		ukkos: [],
 		saunas: [
 		],
@@ -125,10 +128,11 @@ export const useGameStore = create<GameState>()(
 	draftPrestigeLevel: 0,
 	hasDiscoveredPrestige: false,
 
-  	// --- ECONOMY ACTIONS ---
-    addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
-    addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
-    addHenki: (amount) => set((state) => ({ henki: state.henki + amount })),
+	// --- ECONOMY ACTIONS ---
+	addLoyly: (amount) => set((state) => ({ loyly: state.loyly + amount })),
+	addSisu: (amount) => set((state) => ({ sisu: state.sisu + amount })),
+	addHenki: (amount) => set((state) => ({ henki: state.henki + amount })),
+	addMaine: (amount) => set((state) => ({ maine: state.maine + amount })),
 
     upgradeHenkiTier: () => set((state) => {
       const UPGRADE_COST = 500;
@@ -575,6 +579,7 @@ export const useGameStore = create<GameState>()(
 				loyly: state.loyly,
 				sisu: state.sisu,
 				henki: state.henki,
+				maine: state.maine,
 				ukkos: state.ukkos,
 				saunas: state.saunas,
 				specialBuildings: state.specialBuildings,

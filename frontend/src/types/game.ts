@@ -163,3 +163,9 @@ export interface CoolingZone {
 }
 
 export type SpecialBuilding = Sauna;
+
+// Spa-specific types
+export interface SpaState {
+    coolingUkkos: { ukkoId: string; startTime: number }[];
+    coolingTimerEnd: number | null;
+}

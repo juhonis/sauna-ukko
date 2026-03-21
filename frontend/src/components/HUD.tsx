@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-	const { loyly, sisu, henki, specialBuildings, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
+  const { loyly, sisu, henki, maine, specialBuildings, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
 	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
@@ -30,16 +30,27 @@ export function HUD() {
 						<p className="text-lg font-black text-amber-500 leading-tight">{sisu}</p>
 					</div>
 				</div>
-				{/* Henki - only show if Spirit Forge is built */}
-				{specialBuildings.length > 0 && (
-					<div className="flex items-center gap-3">
-						<span className="text-xl">🔥</span>
-						<div>
-							<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Henki</p>
-							<p className="text-lg font-black text-purple-400 leading-tight">{Math.floor(henki)}</p>
-						</div>
-					</div>
-				)}
+  {/* Henki - only show if Spirit Forge is built */}
+      {specialBuildings.length > 0 && (
+        <div className="flex items-center gap-3">
+          <span className="text-xl">🔥</span>
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Henki</p>
+            <p className="text-lg font-black text-purple-400 leading-tight">{Math.floor(henki)}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Maine - only show if The Spa is built */}
+      {specialBuildings.some(sb => sb.blueprintKey === 'THE_SPA') && (
+        <div className="flex items-center gap-3">
+          <span className="text-xl">🌟</span>
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Maine</p>
+            <p className="text-lg font-black text-cyan-400 leading-tight">{Math.floor(maine)}</p>
+          </div>
+        </div>
+      )}
 
         {/* CALENDAR */}
         <div className="flex items-center gap-3 bg-black/30 px-3 py-1 rounded border border-stone-800">

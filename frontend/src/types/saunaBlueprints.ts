@@ -327,6 +327,36 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprin
             chimney: 'wide_stone',
             extras: [],
         }
+    },
+    THE_SPA: {
+        id: 'THE_SPA',
+        name: 'The Spa',
+        icon: '🧖‍♀️',
+        description: 'A luxurious wellness center. Ukkos generate Maine through social interaction while recovering health.',
+        cost: 50000,
+        type: 'Special',
+        tier: 5,
+        baseSlots: 4,
+        baseCoolingSlots: 4,
+        limitSlots: 4,
+        limitCoolingSlots: 4,
+        limitStoneQuality: 1,
+        limitInsulation: 1,
+        baseMinTemp: 60,
+        baseMaxTemp: 80,
+        tempPerLevel: 0,
+        heatingSpeed: 2,
+        baseBurst: 0,
+        burstPerLevel: 0,
+        staminaRegen: 5,
+        healthRegen: 0,
+        visual: {
+            width: 3, height: 3,
+            roof: 'gambrel',
+            material: 'modern',
+            chimney: 'pipe',
+            extras: ['hot_tub'],
+        }
     }
 };
 
