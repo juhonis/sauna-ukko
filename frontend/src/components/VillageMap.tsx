@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Yard } from './Yard';
 import { SAUNA_BLUEPRINTS, SPECIAL_BUILDING_BLUEPRINTS } from '../types/saunaBlueprints';
@@ -13,51 +13,144 @@ interface VillageMapProps {
 const HOVER_DELAY_MS = 300; // 300ms delay before auto-selecting
 
 export function VillageMap({ isDragging = false }: VillageMapProps) {
-    const { 
-        saunas, 
+    console.log(`[VillageMap] Render: isDragging prop=${isDragging}`);
+    const {
+        saunas,
         specialBuildings,
-        ukkos, 
-        selectedSaunaId, 
-        selectSauna, 
-        buildingBlueprint, 
+        ukkos,
+        selectedSaunaId,
+        selectSauna,
+        buildingBlueprint,
         purchaseSauna,
         purchaseSpecialBuilding
     } = useGameStore();
 
-  // Track where the mouse is
-  const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
+    // Track where the mouse is
+    const [hoverPos, setHoverPos] = useState<{ x: number, y: number } | null>(null);
 
-  // Ref for hover timeout (used by both saunas and special buildings)
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    // Ref for hover timeout (used by both saunas and special buildings)
+    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
+    // Refs for tracking mouse position during drag
+    const containerRef = useRef<HTMLDivElement>(null);
+    const currentHoveredBuildingId = useRef<string | null>(null);
+
+    // Track building positions for hit detection during drag
+    const buildingPositionsRef = useRef<Map<string, { left: number; top: number; width: number; height: number }>>(new Map());
+
+    // Register building position for hit detection
+    const registerBuildingPosition = useCallback((id: string, rect: { left: number; top: number; width: number; height: number }) => {
+        buildingPositionsRef.current.set(id, rect);
+    }, []);
+
+    const unregisterBuildingPosition = useCallback((id: string) => {
+        buildingPositionsRef.current.delete(id);
+    }, []);
+
+    // Check which building is under cursor during drag
+    const checkHoveredBuilding = useCallback((clientX: number, clientY: number) => {
+        if (!containerRef.current) return null;
+        
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const relativeX = clientX - containerRect.left;
+        const relativeY = clientY - containerRect.top;
+        
+        for (const [id, rect] of buildingPositionsRef.current) {
+            if (
+                relativeX >= rect.left &&
+                relativeX <= rect.left + rect.width &&
+                relativeY >= rect.top &&
+                relativeY <= rect.top + rect.height
+            ) {
+                return id;
+            }
+        }
+        return null;
+    }, []);
+
+    // Handle pointer move during drag
+    const handlePointerMove = useCallback((e: PointerEvent) => {
+        if (!isDragging) return;
+        
+        const hoveredId = checkHoveredBuilding(e.clientX, e.clientY);
+        const previousId = currentHoveredBuildingId.current;
+        
+        if (hoveredId !== previousId) {
+            // Clear timeout for previous building
+            if (hoverTimeoutRef.current) {
+                clearTimeout(hoverTimeoutRef.current);
+                hoverTimeoutRef.current = null;
+            }
+            
+            // If hovering over a new building and it's not selected
+            if (hoveredId) {
+                const isSelected = selectedSaunaId === hoveredId;
+                console.log(`[VillageMap] Drag hover: building=${hoveredId}, isSelected=${isSelected}`);
+                
+                if (!isSelected) {
+                    console.log(`[VillageMap] Setting timeout to select ${hoveredId} in ${HOVER_DELAY_MS}ms`);
+                    hoverTimeoutRef.current = setTimeout(() => {
+                        console.log(`[VillageMap] Selecting sauna ${hoveredId}`);
+                        selectSauna(hoveredId);
+                    }, HOVER_DELAY_MS);
+                }
+            }
+        
+        currentHoveredBuildingId.current = hoveredId;
+        }
+    }, [isDragging, selectedSaunaId, selectSauna, checkHoveredBuilding]);
+
+    // Track pointer move during drag
+    useEffect(() => {
+        if (isDragging) {
+            console.log('[VillageMap] Adding pointermove listener');
+            document.addEventListener('pointermove', handlePointerMove);
+            return () => {
+                console.log('[VillageMap] Removing pointermove listener');
+                document.removeEventListener('pointermove', handlePointerMove);
+                if (hoverTimeoutRef.current) {
+                    clearTimeout(hoverTimeoutRef.current);
+                    hoverTimeoutRef.current = null;
+                }
+                currentHoveredBuildingId.current = null;
+            };
+        }
+    }, [isDragging, handlePointerMove]);
+
+    const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
     const gridWidth = VILLAGE_MAP_CONFIG.COLS;
     const cellSize = 36; // w-12 (48px)
     const gap = 18;      // This matches gap-0.5 (2px)
 
-  // --- HOVER HANDLERS ---
-  const handleBuildingMouseEnter = useCallback((buildingId: string, isSelected: boolean) => {
-    if (isDragging && !isSelected) {
-      // Clear any existing timeout
-      if (hoverTimeoutRef.current) {
-        clearTimeout(hoverTimeoutRef.current);
-      }
-      // Set new timeout
-      hoverTimeoutRef.current = setTimeout(() => {
-        selectSauna(buildingId);
-      }, HOVER_DELAY_MS);
-    }
-  }, [isDragging, selectSauna]);
+    // --- HOVER HANDLERS ---
+    const handleBuildingMouseEnter = useCallback((buildingId: string, isSelected: boolean) => {
+        console.log(`[VillageMap] MouseEnter: building=${buildingId}, isDragging=${isDragging}, isSelected=${isSelected}`);
+        if (isDragging && !isSelected) {
+            // Clear any existing timeout
+            if (hoverTimeoutRef.current) {
+                clearTimeout(hoverTimeoutRef.current);
+            }
+            // Set new timeout
+            console.log(`[VillageMap] Setting timeout to select ${buildingId} in ${HOVER_DELAY_MS}ms`);
+            hoverTimeoutRef.current = setTimeout(() => {
+                console.log(`[VillageMap] Selecting sauna ${buildingId}`);
+                selectSauna(buildingId);
+            }, HOVER_DELAY_MS);
+        } else {
+            console.log(`[VillageMap] Not setting timeout - isDragging=${isDragging}, isSelected=${isSelected}`);
+        }
+    }, [isDragging, selectSauna]);
 
-  const handleBuildingMouseLeave = useCallback(() => {
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
-    }
-  }, []);
+    const handleBuildingMouseLeave = useCallback(() => {
+        console.log(`[VillageMap] MouseLeave: clearing timeout`);
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+            hoverTimeoutRef.current = null;
+        }
+    }, []);
 
-  // --- GHOST VALIDATION LOGIC ---
-  const getGhostStatus = () => {
+    // --- GHOST VALIDATION LOGIC ---
+    const getGhostStatus = () => {
         if (!buildingBlueprint || !hoverPos) return { isValid: false, bp: null };
         
         const bp = (SAUNA_BLUEPRINTS[buildingBlueprint] || SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) as any;
@@ -107,12 +200,13 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
             <div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar flex items-center justify-center">
                 
                 {/* 1. The Interactive Background Layer */}
-                <div 
-                    className="grid relative" 
-                    style={{ 
-                        gridTemplateColumns: `repeat(${gridWidth}, ${cellSize}px)`,
-                        gap: `${gap}px`,
-                        width: 'fit-content'
+                <div
+                    ref={containerRef}
+                    className="grid relative"
+                    style={{
+                    gridTemplateColumns: `repeat(${gridWidth}, ${cellSize}px)`,
+                    gap: `${gap}px`,
+                    width: 'fit-content'
                     }}
                 >
                     {/* 1. Background Grid & Hover Tracking */}
@@ -168,25 +262,35 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
                         const hasFainted = ukkosInSauna.some(u => u.status === 'fainted');
                         const hasDead = ukkosInSauna.some(u => u.status === 'dead');
 
-      return (
-        <div
-          key={sauna.id}
-          className={`absolute transition-all group z-10 pointer-events-auto
-            ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
-          `}
-          style={{
-            width: `${widthPx}px`,
-            height: `${heightPx}px`,
-            left: `${leftPx}px`,
-            top: `${topPx}px`,
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectSauna(sauna.id);
-          }}
-          onMouseEnter={() => handleBuildingMouseEnter(sauna.id, isSelected)}
-          onMouseLeave={handleBuildingMouseLeave}
-        >
+                        // Register building position for drag hit detection
+                        const saunaRef = useCallback((node: HTMLDivElement | null) => {
+                            if (node) {
+                            registerBuildingPosition(sauna.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
+                            } else {
+                            unregisterBuildingPosition(sauna.id);
+                            }
+                        }, [sauna.id, leftPx, topPx, widthPx, heightPx]);
+
+                        return (
+                            <div
+                                ref={saunaRef}
+                                key={sauna.id}
+                                className={`absolute transition-all group z-10 pointer-events-auto
+                                    ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+                                `}
+                                style={{
+                                    width: `${widthPx}px`,
+                                    height: `${heightPx}px`,
+                                    left: `${leftPx}px`,
+                                    top: `${topPx}px`,
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    selectSauna(sauna.id);
+                                }}
+                                onMouseEnter={() => handleBuildingMouseEnter(sauna.id, isSelected)}
+                                onMouseLeave={handleBuildingMouseLeave}
+                            >
                             
                                 {/* THE PIXEL ART BUILDING */}
                                 <SaunaBuilding 
@@ -221,33 +325,43 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
                         );
                     })}
 
-{/* 3. Special Buildings Layer */}
-      {specialBuildings.map((building) => {
-        const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
-        const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
-        const leftPx = building.gridX * (cellSize + gap);
-        const topPx = building.gridY * (cellSize + gap);
-        const isSelected = selectedSaunaId === building.id;
+                    {/* 3. Special Buildings Layer */}
+                    {specialBuildings.map((building) => {
+                    const widthPx = (building.visual.width * cellSize) + ((building.visual.width - 1) * gap);
+                    const heightPx = (building.visual.height * cellSize) + ((building.visual.height - 1) * gap);
+                    const leftPx = building.gridX * (cellSize + gap);
+                    const topPx = building.gridY * (cellSize + gap);
+                    const isSelected = selectedSaunaId === building.id;
 
-        return (
-          <div
-            key={building.id}
-            className={`absolute transition-all group z-10 pointer-events-auto
-              ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
-            `}
-            style={{
-              width: `${widthPx}px`,
-              height: `${heightPx}px`,
-              left: `${leftPx}px`,
-              top: `${topPx}px`,
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              selectSauna(building.id);
-            }}
-            onMouseEnter={() => handleBuildingMouseEnter(building.id, isSelected)}
-            onMouseLeave={handleBuildingMouseLeave}
-          >
+                    // Register building position for drag hit detection
+                    const buildingRef = useCallback((node: HTMLDivElement | null) => {
+                    if (node) {
+                        registerBuildingPosition(building.id, { left: leftPx, top: topPx, width: widthPx, height: heightPx });
+                    } else {
+                        unregisterBuildingPosition(building.id);
+                    }
+                    }, [building.id, leftPx, topPx, widthPx, heightPx]);
+
+                    return (
+                        <div
+                            ref={buildingRef}
+                            key={building.id}
+                            className={`absolute transition-all group z-10 pointer-events-auto
+                                ${isSelected ? 'z-20' : 'hover:brightness-110 cursor-pointer'}
+                            `}
+                            style={{
+                                width: `${widthPx}px`,
+                                height: `${heightPx}px`,
+                                left: `${leftPx}px`,
+                                top: `${topPx}px`,
+                            }}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                selectSauna(building.id);
+                            }}
+                            onMouseEnter={() => handleBuildingMouseEnter(building.id, isSelected)}
+                            onMouseLeave={handleBuildingMouseLeave}
+                        >
 							<SaunaBuilding
 								visual={building.visual}
 								isHot={building.blueprintKey === 'SPIRIT_FORGE'}
