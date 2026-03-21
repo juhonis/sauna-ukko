@@ -322,12 +322,12 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 
                         {/* Thermometer */}
                         <div className="flex-shrink-0 pr-2 relative">
-                            <button
-                            onClick={() => setIsRoundThermometer(!isRoundThermometer)}
-                            className="absolute -top-3 -right-1 z-10 w-6 h-6 bg-stone-800 border border-stone-600 rounded-full flex items-center justify-center text-[10px] hover:bg-stone-700 hover:border-amber-500 transition-all"
-                            title={isRoundThermometer ? 'Switch to vertical' : 'Switch to round'}
+                            {/*<button
+                                onClick={() => setIsRoundThermometer(!isRoundThermometer)}
+                                className="absolute -top-3 -right-1 z-10 w-6 h-6 bg-stone-800 border border-stone-600 rounded-full flex items-center justify-center text-[10px] hover:bg-stone-700 hover:border-amber-500 transition-all"
+                                title={isRoundThermometer ? 'Switch to vertical' : 'Switch to round'}
                             >
-                            {isRoundThermometer ? '📏' : '⭕'}
+                                {isRoundThermometer ? '📏' : '⭕'}
                             </button>
                             {isRoundThermometer ? (
                             <SaunaThermometer2
@@ -337,7 +337,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                 maxTemp={sauna.maxTemp}
                                 onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
                             />
-                            ) : (
+                            ) : (*/}
                             <SaunaThermometer
                                 current={sauna.currentTemp}
                                 target={sauna.targetTemp}
@@ -345,14 +345,14 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                 maxTemp={sauna.maxTemp}
                                 onChange={(e: any) => setSaunaHeat(sauna.id, parseInt(e.target.value))}
                             />
-                            )}
+                            {/*)})*/}
                         </div>
                     </div>
 
                 {/* Footer */}
                 <div className="mt-6 pt-3 border-t border-stone-800/50 flex items-center justify-between text-[10px] uppercase font-black tracking-widest">
                     <div className="flex gap-4 items-center">
-                            <button
+                            {/*<button
                                 onClick={() => setIsIsometric(!isIsometric)}
                                 className="p-1 bg-stone-900 border border-stone-700 rounded hover:border-amber-500 transition-colors text-stone-500 hover:text-amber-500"
                                 title="Toggle Perspective"
@@ -365,7 +365,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                 title={isRoundThermometer ? 'Vertical Thermometer' : 'Round Thermometer'}
                             >
                                 {isRoundThermometer ? '🌡️' : '⭕'}
-                            </button>
+                            </button>*/}
                         <span className="text-amber-50 text-xs italic">{sauna.name}</span>
                         <span className="text-stone-500">{sauna.type} • LVL {sauna.level}</span>
                     </div>
