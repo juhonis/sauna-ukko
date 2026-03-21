@@ -3,14 +3,15 @@ import { type Ukko } from '../types/game';
 import { UkkoAvatar } from './UkkoAvatar';
 
 interface DraggableUkkoProps {
-    ukko: Ukko;
-    actions?: React.ReactNode;
-    size?: 'mini' | 'full';
-    onClick?: () => void;
-    isOverlay?: boolean;
+  ukko: Ukko;
+  actions?: React.ReactNode;
+  size?: 'mini' | 'full';
+  onClick?: () => void;
+  isOverlay?: boolean;
+  scale?: number;
 }
 
-export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay }: DraggableUkkoProps) {
+export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay, scale = 1 }: DraggableUkkoProps) {
     const isDead = ukko.status === 'dead';
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: ukko.id,
@@ -38,18 +39,19 @@ export function DraggableUkko({ ukko, actions, size = 'full', onClick, isOverlay
         );
     }
 
-    return (
-        <div 
-            ref={setNodeRef} 
-            {...listeners} 
-            {...attributes}
-            onClick={onClick}
-            className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px]
-                ${isSource ? 'opacity-0' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
-                ${isDead ? 'opacity-40 grayscale border-stone-800' : 'bg-stone-900/40 border-stone-800/50 shadow-lg'}
-                ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing rotate-3' : ''}
-            `}
-        >
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      onClick={onClick}
+      className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px] origin-bottom
+      ${isSource ? 'opacity-0' : 'cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5'}
+      ${isDead ? 'opacity-40 grayscale border-stone-800' : 'bg-stone-900/40 border-stone-800/50 shadow-lg'}
+      ${isOverlay ? 'shadow-2xl scale-110 z-[1000] !cursor-grabbing rotate-3' : ''}
+      `}
+      style={{ transform: isOverlay ? undefined : `scale(${scale})` }}
+    >
             {/* Health & Stamina Stacked (Thin) */}
             <div className="w-full flex flex-col gap-0.5 px-0.5">
                 {/* HP Bar */}

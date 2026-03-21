@@ -29,6 +29,7 @@ function SaunaSlot({
   onClick,
   isometricTransform,
   isBackRow = true,
+  scale = 1,
 }: {
   id: string;
   ukko: Ukko | undefined;
@@ -37,6 +38,7 @@ function SaunaSlot({
   onClick?: () => void;
   isometricTransform?: string;
   isBackRow?: boolean; // For hot slots - back row vs front row styling
+  scale?: number;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   const isHot = type === 'hot';
@@ -55,6 +57,10 @@ function SaunaSlot({
     ? (isBackRow ? '#44403c' : '#57534e')
     : '#0e7490';
 
+  // Scale slot indicator proportionally
+  const indicatorHeight = `${70 * scale}%`;
+  const indicatorPadding = `${8 * scale}px`;
+
   return (
     <div
       ref={setNodeRef}
@@ -66,10 +72,10 @@ function SaunaSlot({
       <div
         className="absolute rounded-sm pointer-events-none"
         style={{
-          bottom: '8px',
-          left: '8px',
-          right: '8px',
-          height: '70%',
+          bottom: indicatorPadding,
+          left: indicatorPadding,
+          right: indicatorPadding,
+          height: indicatorHeight,
           backgroundColor: slotBgColor,
           border: `1px solid ${slotBorderColor}`,
           opacity: isBackRow ? 1 : 0.85,
@@ -77,7 +83,7 @@ function SaunaSlot({
       />
       {ukko && (
         <div className="relative z-10 transition-all duration-700" style={{ transform: isometricTransform }}>
-          <DraggableUkko ukko={ukko} onClick={onClick} />
+          <DraggableUkko ukko={ukko} onClick={onClick} scale={scale} />
         </div>
       )}
     </div>
@@ -104,6 +110,13 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const frontRowSlots = Math.max(0, sauna.slots - SLOTS_PER_ROW);
   const backRowIndices = Array.from({ length: backRowSlots }, (_, i) => i);
   const frontRowIndices = Array.from({ length: frontRowSlots }, (_, i) => i + SLOTS_PER_ROW);
+
+  // Dynamic layout calculations based on row count
+  const hasTwoRows = frontRowSlots > 0;
+  const backRowTop = hasTwoRows ? 50 : 65; // Single row: centered at y=65, Two rows: at y=50
+  const backRowHeight = hasTwoRows ? 50 : 90; // Single row: taller (90px), Two rows: shorter (50px)
+  const frontRowTop = 95; // 45px gap from back row
+  const ukkoScale = hasTwoRows ? 0.85 : 1.0; // Scale down ukkos when two rows
 
     const now            = Date.now();
     const timeSinceLast  = now - sauna.lastWaterThrownAt;
@@ -213,8 +226,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
           <div
             className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
             style={{
-              top: 50, left: 20, right: 114,
-              height: 60,
+              top: backRowTop, left: 20, right: 114,
+              height: backRowHeight,
             }}
           >
             {backRowIndices.map((slotIndex) => {
@@ -227,6 +240,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                   isometricTransform={ukkoTransform}
                   onClick={() => ukko && selectUkko(ukko.id)}
                   isBackRow={true}
+                  scale={ukkoScale}
                 />
               );
             })}
