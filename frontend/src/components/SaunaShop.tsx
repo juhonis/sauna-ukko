@@ -1,7 +1,6 @@
 import { useGameStore } from '../store/useGameStore';
 import { SAUNA_BLUEPRINTS, getAdjustedSaunaCost } from '../types/saunaBlueprints';
 import { SaunaBuilding } from './SaunaBulding/SaunaBuilding';
-import { HenkiAltar } from './HenkiAltar';
 
 export function SaunaShop() {
 	const { loyly, saunas, buildingBlueprint, setBuildingBlueprint, henkiTier } = useGameStore();
@@ -23,13 +22,10 @@ export function SaunaShop() {
 	const canAfford = (baseCost: number) => loyly >= getAdjustedSaunaCost(baseCost, henkiTier);
 
 	return (
-		<div className='scale-90'>
-			<div className="w-full min-h-full flex flex-col items-center justify-center">
-				<div className="space-y-2">
-					{/* Henki Altar */}
-					<HenkiAltar />
-
-					{/* Header */}
+    <div className='scale-90'>
+      <div className="w-full min-h-full flex flex-col items-center justify-center">
+        <div className="space-y-2">
+          {/* Header */}
 					<div className="flex justify-between items-center">
 						<p className="text-xs text-stone-400">
 						Löyly: <span className="text-amber-100 font-black">{Math.floor(loyly)}</span>
