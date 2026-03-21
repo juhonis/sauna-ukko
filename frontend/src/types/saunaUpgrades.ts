@@ -63,7 +63,10 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
     }
 ];
 
-export const calculateUpgradeCost = (def: UpgradeDef, currentLevel: number): number => {
-    if (def.id === 'autoBucket' || def.id === 'autoRest') return def.baseCost;
-    return Math.floor(def.baseCost * Math.pow(def.costMultiplier, currentLevel));
+export const calculateUpgradeCost = (def: UpgradeDef, currentLevel: number, henkiTier: number = 0): number => {
+  const henkiMultipliers = [1, 5, 10, 20];
+  const baseCost = def.id === 'autoBucket' || def.id === 'autoRest' 
+    ? def.baseCost 
+    : Math.floor(def.baseCost * Math.pow(def.costMultiplier, currentLevel));
+  return Math.floor(baseCost * henkiMultipliers[henkiTier]);
 };

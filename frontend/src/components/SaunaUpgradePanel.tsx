@@ -2,13 +2,15 @@ import { type Sauna } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
 import { UPGRADE_DEFS, calculateUpgradeCost } from '../types/saunaUpgrades';
 
+const HENKI_MULTIPLIERS = [1, 5, 10, 20];
+
 interface SaunaUpgradePanelProps {
     sauna: Sauna;
     onClose: () => void;
 }
 
 export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
-	const { loyly, purchaseSaunaUpgrade, burnSauna } = useGameStore();
+  const { loyly, purchaseSaunaUpgrade, burnSauna, henkiTier } = useGameStore();
 
 	// Check if all upgrades are maxed
 	const allUpgradesMaxed = (
@@ -101,13 +103,13 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                             break;
                     }
 
-                    const currentUpgradeLevel = (def.id === 'bench' || def.id === 'porch') 
-                        ? (def.id === 'bench' ? sauna.upgrades.benchLevel : sauna.upgrades.porchLevel)
-                        : (def.id === 'stone' ? sauna.upgrades.stoneQuality : (def.id === 'insulation' ? sauna.upgrades.insulationLevel : 0));
+    const currentUpgradeLevel = (def.id === 'bench' || def.id === 'porch')
+      ? (def.id === 'bench' ? sauna.upgrades.benchLevel : sauna.upgrades.porchLevel)
+      : (def.id === 'stone' ? sauna.upgrades.stoneQuality : (def.id === 'insulation' ? sauna.upgrades.insulationLevel : 0));
 
-                    const cost = calculateUpgradeCost(def, currentUpgradeLevel);
-                    const canAfford = loyly >= cost;
-                    const levelMet = !def.levelRequirement || sauna.level >= def.levelRequirement;
+    const cost = calculateUpgradeCost(def, currentUpgradeLevel, henkiTier);
+    const canAfford = loyly >= cost;
+    const levelMet = !def.levelRequirement || sauna.level >= def.levelRequirement;
 
                     return (
           <div key={def.id} className={`p-4 rounded-lg border-2 transition-all ${isMaxed ? 'bg-stone-900/80 border-stone-800 opacity-70' : 'bg-stone-900 border-amber-800/50'}`}>
@@ -150,9 +152,16 @@ export function SaunaUpgradePanel({ sauna, onClose }: SaunaUpgradePanelProps) {
                         : 'bg-amber-600 hover:bg-amber-500 text-white shadow-lg active:scale-95'
                     }`}
                   >
-                    {def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned 
-                    ? 'No Cooling' 
-                    : (isMaxed ? 'Maxed' : `Buy: ${Math.floor(cost)}`)}
+{def.id === 'autoRest' && sauna.coolingSlots === 0 && !alreadyOwned
+              ? 'No Cooling'
+              : (isMaxed ? 'Maxed' : (
+                <span className="flex items-center justify-center gap-1">
+                  <span>Buy: {Math.floor(cost)}</span>
+                  {henkiTier > 0 && (
+                    <span className="text-[9px] text-purple-200">×{HENKI_MULTIPLIERS[henkiTier]}</span>
+                  )}
+                </span>
+              ))}
                   </button>
 
                   {def.id !== 'autoBucket' && def.id !== 'autoRest' && !isMaxed && (
