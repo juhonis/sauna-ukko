@@ -182,22 +182,41 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 
                                 {/* ── HOT BENCH SLOTS ── */}
                                 <div
-                                    className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
+                                    className="absolute p-2 transition-all duration-300 z-10"
                                     style={{
                                         top: 50, left: 20, right: 114,
-                                        height: 120,
                                     }}
                                 >
-                                    {Array.from({ length: sauna.slots }).map((_, i) => {
-                                        const ukko = getUkkoAtHotSlot(i);
+                                    {/* Render rows in reverse order so back rows are behind front rows */}
+                                    {Array.from({ length: Math.ceil(sauna.slots / 4) }).map((_, rowIndex) => {
+                                        const reversedRowIndex = Math.ceil(sauna.slots / 4) - 1 - rowIndex;
+                                        const slotsInThisRow = Math.min(4, sauna.slots - reversedRowIndex * 4);
+                                        
                                         return (
-                                            <SaunaSlot
-                                                key={`hot-${i}`}
-                                                id={`sauna:${sauna.id}:hot:${i}`}
-                                                ukko={ukko}
-                                                isometricTransform={ukkoTransform}
-                                                onClick={() => ukko && selectUkko(ukko.id)}
-                                            />
+                                            <div
+                                            key={`hot-row-${reversedRowIndex}`}
+                                            className="flex gap-1.5 absolute pointer-events-none"
+                                            style={{
+                                                top: -reversedRowIndex * 15,
+                                                left: reversedRowIndex % 2 === 1 ? '22px' : '0',
+                                                zIndex: 10 - reversedRowIndex,
+                                            }}
+                                            >
+                                            {Array.from({ length: slotsInThisRow }).map((_, colIndex) => {
+                                                const slotIndex = reversedRowIndex * 4 + colIndex;
+                                                const ukko = getUkkoAtHotSlot(slotIndex);
+                                                return (
+                                                <div key={`slot-${slotIndex}`} className="pointer-events-auto">
+                                                    <SaunaSlot
+                                                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                                                    ukko={ukko}
+                                                    isometricTransform={ukkoTransform}
+                                                    onClick={() => ukko && selectUkko(ukko.id)}
+                                                    />
+                                                </div>
+                                                );
+                                            })}
+                                            </div>
                                         );
                                     })}
 
