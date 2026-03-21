@@ -21,43 +21,67 @@ import {
 } from './SaunaInterior';
 
 // Helper component for individual sauna slots (to satisfy Rules of Hooks)
-function SaunaSlot({ 
-    id, 
-    ukko, 
-    type = 'hot',
-    showBorder = false,
-    onClick,
-    isometricTransform 
-}: { 
-    id: string; 
-    ukko: Ukko | undefined;
-    type?: 'hot' | 'cool';
-    showBorder?: boolean;
-    onClick?: () => void;
-    isometricTransform?: string;
+function SaunaSlot({
+  id,
+  ukko,
+  type = 'hot',
+  showBorder = false,
+  onClick,
+  isometricTransform,
+  isBackRow = true,
+}: {
+  id: string;
+  ukko: Ukko | undefined;
+  type?: 'hot' | 'cool';
+  showBorder?: boolean;
+  onClick?: () => void;
+  isometricTransform?: string;
+  isBackRow?: boolean; // For hot slots - back row vs front row styling
 }) {
-    const { setNodeRef, isOver } = useDroppable({ id });
-    const isHot = type === 'hot';
-    const overClass = isHot 
-        ? 'bg-orange-500/15 border-orange-500/50' 
-        : 'bg-cyan-500/10 border-cyan-500/50';
-    const borderStyle = showBorder 
-        ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
-        : '';
+  const { setNodeRef, isOver } = useDroppable({ id });
+  const isHot = type === 'hot';
+  const overClass = isHot
+    ? 'bg-orange-500/15 border-orange-500/50'
+    : 'bg-cyan-500/10 border-cyan-500/50';
+  const borderStyle = showBorder
+    ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
+    : '';
 
-    return (
-        <div 
-            ref={setNodeRef}
-            className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
-                ${isOver ? overClass : ''}`}
-        >
-            {ukko && (
-                <div className="transition-all duration-700" style={{ transform: isometricTransform }}>
-                <DraggableUkko ukko={ukko} onClick={onClick} />
-            </div>
-            )}
+  // Slot indicator background colors
+  const slotBgColor = isHot
+    ? (isBackRow ? '#57534e' : '#78716c') // Back row darker, front row lighter
+    : '#164e63'; // Cool slots - blue
+  const slotBorderColor = isHot
+    ? (isBackRow ? '#44403c' : '#57534e')
+    : '#0e7490';
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
+      ${isOver ? overClass : ''}`}
+      style={{ position: 'relative' }}
+    >
+      {/* Slot indicator background */}
+      <div
+        className="absolute rounded-sm pointer-events-none"
+        style={{
+          bottom: '8px',
+          left: '8px',
+          right: '8px',
+          height: '70%',
+          backgroundColor: slotBgColor,
+          border: `1px solid ${slotBorderColor}`,
+          opacity: isBackRow ? 1 : 0.85,
+        }}
+      />
+      {ukko && (
+        <div className="relative z-10 transition-all duration-700" style={{ transform: isometricTransform }}>
+          <DraggableUkko ukko={ukko} onClick={onClick} />
         </div>
-    );
+      )}
+    </div>
+  );
 }
 
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
@@ -174,19 +198,16 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
             height={130} depth={10}
             color1="#3d1e06" color2="#2e1504"
             isUpper
-            slots={sauna.slots}
-            slotRows={frontRowSlots > 0 ? 2 : 1}
           />
 
-                                {/* 6. Lower bench platform */}
-                                {sauna.coolingSlots > 0 && (
-                                    <BenchPlatform
-                                    bottom={60} left={32} right={130}
-                                    height={80} depth={8}
-                                    color1="#2a1204" color2="#200e03"
-                                    slots={sauna.coolingSlots}
-                                    />
-                                )}
+          {/* 6. Lower bench platform */}
+          {sauna.coolingSlots > 0 && (
+            <BenchPlatform
+              bottom={60} left={32} right={130}
+              height={80} depth={8}
+              color1="#2a1204" color2="#200e03"
+            />
+          )}
 
           {/* ── HOT BENCH SLOTS ── Back Row (higher, behind) */}
           <div
@@ -205,6 +226,7 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                   ukko={ukko}
                   isometricTransform={ukkoTransform}
                   onClick={() => ukko && selectUkko(ukko.id)}
+                  isBackRow={true}
                 />
               );
             })}
@@ -225,18 +247,19 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                 height: 60,
               }}
             >
-              {frontRowIndices.map((slotIndex) => {
-                const ukko = getUkkoAtHotSlot(slotIndex);
-                return (
-                  <SaunaSlot
-                    key={`hot-${slotIndex}`}
-                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
-                    ukko={ukko}
-                    isometricTransform={ukkoTransform}
-                    onClick={() => ukko && selectUkko(ukko.id)}
-                  />
-                );
-              })}
+            {frontRowIndices.map((slotIndex) => {
+              const ukko = getUkkoAtHotSlot(slotIndex);
+              return (
+                <SaunaSlot
+                  key={`hot-${slotIndex}`}
+                  id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                  ukko={ukko}
+                  isometricTransform={ukkoTransform}
+                  onClick={() => ukko && selectUkko(ukko.id)}
+                  isBackRow={false}
+                />
+              );
+            })}
 
               {/* Bench label for front row */}
               <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
