@@ -54,13 +54,14 @@ function SaunaSlot({
   // Scale slot indicator proportionally
   const indicatorHeight = `${70 * scale}%`;
   const indicatorPadding = `${8 * scale}px`;
+  const slotWidth = 64; // Fixed width for each slot
 
   return (
     <div
       ref={setNodeRef}
-      className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
+      className={`flex items-end justify-center transition-all ${borderStyle}
       ${isOver ? overClass : ''}`}
-      style={{ position: 'relative' }}
+      style={{ position: 'relative', width: slotWidth, height: '100%' }}
     >
       {/* Slot indicator background */}
       <div
@@ -99,7 +100,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 
   // Calculate brick layout: up to 3 rows, max 12 slots
   const SLOTS_PER_ROW = 4;
-  const MAX_ROWS = 3;
+  const SLOT_WIDTH = 64; // Exact width for each slot
+  const SLOT_GAP = 6; // Gap between slots (1.5 * 4 = 6px)
   const row1Slots = Math.min(SLOTS_PER_ROW, sauna.slots);
   const row2Slots = Math.max(0, Math.min(SLOTS_PER_ROW, sauna.slots - SLOTS_PER_ROW));
   const row3Slots = Math.max(0, sauna.slots - (SLOTS_PER_ROW * 2));
@@ -111,16 +113,40 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
   const rowCount = row3Slots > 0 ? 3 : row2Slots > 0 ? 2 : 1;
   const ukkoScale = rowCount > 1 ? 0.85 : 1.0; // Scale down ukkos when multiple rows
 
-  // Row positioning (35px gap between rows)
+  // Row positioning - bottom aligned on bench platform
+  // Bench platform: top=44, height=130, so bottom is at y=174
   const rowHeight = rowCount === 1 ? 90 : 40;
-  const row1Top = rowCount === 1 ? 65 : 42;
-  const row2Top = 77; // 42 + 35
-  const row3Top = 112; // 77 + 35
+  const benchBottom = 174;
+  const rowGap = 5; // Small gap between rows when bottom-aligned
+  
+  // Calculate row tops based on row count
+  let row1Top: number, row2Top: number, row3Top: number;
+  if (rowCount === 1) {
+    // Single row: centered vertically on bench
+    row1Top = 65;
+    row2Top = 0;
+    row3Top = 0;
+  } else if (rowCount === 2) {
+    // Two rows: bottom aligned
+    row2Top = benchBottom - rowHeight; // Row 2 (front) at bottom
+    row1Top = row2Top - rowHeight - rowGap; // Row 1 above with small gap
+    row3Top = 0;
+  } else {
+    // Three rows: bottom aligned
+    row3Top = benchBottom - rowHeight; // Row 3 (front) at bottom
+    row2Top = row3Top - rowHeight - rowGap; // Row 2 above
+    row1Top = row2Top - rowHeight - rowGap; // Row 1 at top
+  }
 
   // Horizontal offsets for brick pattern
   const row1Left = 20;
   const row2Left = 40; // +20 offset
   const row3Left = 60; // +40 offset
+
+  // Calculate container widths for exact 64px slots
+  const row1Width = row1Slots * SLOT_WIDTH + (row1Slots - 1) * SLOT_GAP;
+  const row2Width = row2Slots * SLOT_WIDTH + (row2Slots - 1) * SLOT_GAP;
+  const row3Width = row3Slots * SLOT_WIDTH + (row3Slots - 1) * SLOT_GAP;
 
     const now            = Date.now();
     const timeSinceLast  = now - sauna.lastWaterThrownAt;
@@ -230,7 +256,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
           <div
             className="absolute flex gap-1.5 p-2 transition-all duration-300 z-10"
             style={{
-              top: row1Top, left: row1Left, right: 114,
+              top: row1Top, left: row1Left,
+              width: row1Width + 16, // +16 for padding
               height: rowHeight,
             }}
           >
@@ -260,7 +287,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
             <div
               className="absolute flex gap-1.5 p-2 transition-all duration-300 z-20"
               style={{
-                top: row2Top, left: row2Left, right: 94,
+                top: row2Top, left: row2Left,
+                width: row2Width + 16, // +16 for padding
                 height: rowHeight,
               }}
             >
@@ -285,7 +313,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
             <div
               className="absolute flex gap-1.5 p-2 transition-all duration-300 z-30"
               style={{
-                top: row3Top, left: row3Left, right: 74,
+                top: row3Top, left: row3Left,
+                width: row3Width + 16, // +16 for padding
                 height: rowHeight,
               }}
             >
