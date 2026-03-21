@@ -6,14 +6,15 @@ import { useGameStore } from '../store/useGameStore';
 
 export default function CommerceHub() {
 	const [activeTab, setActiveTab] = useState("shop");
-	const { saunas, ukkos } = useGameStore();
+	const { saunas, ukkos, buriedUkkos } = useGameStore();
 
 	const hasDeadUkko = ukkos.some(u => u.status === 'dead');
 
+	console.log(buriedUkkos.length)
 	const tabs = [
 		{ id: "shop", label: "Sauna Shop" },
 		{ id: "public", label: "Public Sauna" },
-		...(hasDeadUkko ? [{ id: "special", label: "Special Buildings" }] : []),
+		...(hasDeadUkko || buriedUkkos.length !== 0 ? [{ id: "special", label: "Special Buildings" }] : []),
 	];
 
 	return (
