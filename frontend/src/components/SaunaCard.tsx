@@ -21,43 +21,46 @@ import {
 } from './SaunaInterior';
 
 // Helper component for individual sauna slots (to satisfy Rules of Hooks)
-function SaunaSlot({ 
-    id, 
-    ukko, 
-    type = 'hot',
-    showBorder = false,
-    onClick,
-    isometricTransform 
-}: { 
-    id: string; 
-    ukko: Ukko | undefined;
-    type?: 'hot' | 'cool';
-    showBorder?: boolean;
-    onClick?: () => void;
-    isometricTransform?: string;
+function SaunaSlot({
+  id,
+  ukko,
+  type = 'hot',
+  showBorder = false,
+  onClick,
+  isometricTransform,
+  slotWidth = '25%'
+}: {
+  id: string;
+  ukko: Ukko | undefined;
+  type?: 'hot' | 'cool';
+  showBorder?: boolean;
+  onClick?: () => void;
+  isometricTransform?: string;
+  slotWidth?: string;
 }) {
-    const { setNodeRef, isOver } = useDroppable({ id });
-    const isHot = type === 'hot';
-    const overClass = isHot 
-        ? 'bg-orange-500/15 border-orange-500/50' 
-        : 'bg-cyan-500/10 border-cyan-500/50';
-    const borderStyle = showBorder 
-        ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
-        : '';
+  const { setNodeRef, isOver } = useDroppable({ id });
+  const isHot = type === 'hot';
+  const overClass = isHot
+    ? 'bg-orange-500/15 border-orange-500/50'
+    : 'bg-cyan-500/10 border-cyan-500/50';
+  const borderStyle = showBorder
+    ? (isHot ? 'border-r border-rgba(100,40,10,0.25)' : 'border-r border-rgba(20,60,80,0.25)')
+    : '';
 
-    return (
-        <div 
-            ref={setNodeRef}
-            className={`flex-1 flex items-end justify-center transition-all ${borderStyle}
-                ${isOver ? overClass : ''}`}
-        >
-            {ukko && (
-                <div className="transition-all duration-700" style={{ transform: isometricTransform }}>
-                <DraggableUkko ukko={ukko} onClick={onClick} />
-            </div>
-            )}
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex-none flex items-end justify-center transition-all ${borderStyle}
+      ${isOver ? overClass : ''}`}
+      style={{ width: slotWidth }}
+    >
+      {ukko && (
+        <div className="transition-all duration-700" style={{ transform: isometricTransform }}>
+          <DraggableUkko ukko={ukko} onClick={onClick} />
         </div>
-    );
+      )}
+    </div>
+  );
 }
 
 // ─── MAIN SAUNA CARD ─────────────────────────────────────────────────────────
@@ -161,14 +164,15 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     background: 'linear-gradient(270deg, rgba(0,0,0,0.7) 0%, transparent 100%)',
                                 }} />
 
-                                {/* 5. Upper bench platform */}
-                                <BenchPlatform
-                                    top={44} left={16} right={110}
-                                    height={130} depth={10}
-                                    color1="#3d1e06" color2="#2e1504"
-                                    isUpper
-                                    slots={sauna.slots}
-                                />
+      {/* 5. Upper bench platform */}
+      <BenchPlatform
+        top={30} left={16} right={110}
+        height={140} depth={10}
+        color1="#3d1e06" color2="#2e1504"
+        isUpper
+        slots={sauna.slots}
+        slotsPerRow={4}
+      />
 
                                 {/* 6. Lower bench platform */}
                                 {sauna.coolingSlots > 0 && (
@@ -180,45 +184,46 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
                                     />
                                 )}
 
-                                {/* ── HOT BENCH SLOTS ── */}
-                                <div
-                                    className="absolute p-2 transition-all duration-300 z-10"
-                                    style={{
-                                        top: 50, left: 20, right: 114,
-                                    }}
-                                >
-                                    {/* Render rows in reverse order so back rows are behind front rows */}
-                                    {Array.from({ length: Math.ceil(sauna.slots / 4) }).map((_, rowIndex) => {
-                                        const reversedRowIndex = Math.ceil(sauna.slots / 4) - 1 - rowIndex;
-                                        const slotsInThisRow = Math.min(4, sauna.slots - reversedRowIndex * 4);
-                                        
-                                        return (
-                                            <div
-                                            key={`hot-row-${reversedRowIndex}`}
-                                            className="flex gap-1.5 absolute pointer-events-none"
-                                            style={{
-                                                top: -reversedRowIndex * 15,
-                                                left: reversedRowIndex % 2 === 1 ? '22px' : '0',
-                                                zIndex: 10 - reversedRowIndex,
-                                            }}
-                                            >
-                                            {Array.from({ length: slotsInThisRow }).map((_, colIndex) => {
-                                                const slotIndex = reversedRowIndex * 4 + colIndex;
-                                                const ukko = getUkkoAtHotSlot(slotIndex);
-                                                return (
-                                                <div key={`slot-${slotIndex}`} className="pointer-events-auto">
-                                                    <SaunaSlot
-                                                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
-                                                    ukko={ukko}
-                                                    isometricTransform={ukkoTransform}
-                                                    onClick={() => ukko && selectUkko(ukko.id)}
-                                                    />
-                                                </div>
-                                                );
-                                            })}
-                                            </div>
-                                        );
-                                    })}
+      {/* ── HOT BENCH SLOTS ── */}
+      <div
+        className="absolute p-2 transition-all duration-300 z-10"
+        style={{
+          top: 36, left: 20, right: 114,
+          height: 100 + (Math.ceil(sauna.slots / 4) - 1) * 35,
+        }}
+      >
+        {/* Render rows - back rows first (visually behind), front row last (visually in front) */}
+        {Array.from({ length: Math.ceil(sauna.slots / 4) }).map((_, rowIndex) => {
+          const totalRows = Math.ceil(sauna.slots / 4);
+          const slotsInThisRow = Math.min(4, sauna.slots - rowIndex * 4);
+          
+          return (
+            <div
+              key={`hot-row-${rowIndex}`}
+              className="flex gap-1.5 absolute"
+              style={{
+                top: rowIndex * 35,
+                left: (totalRows - 1 - rowIndex) % 2 === 1 ? '22px' : '0',
+                zIndex: rowIndex + 1,
+              }}
+            >
+              {Array.from({ length: slotsInThisRow }).map((_, colIndex) => {
+                const slotIndex = rowIndex * 4 + colIndex;
+                const ukko = getUkkoAtHotSlot(slotIndex);
+                return (
+                  <SaunaSlot
+                    key={`hot-${slotIndex}`}
+                    id={`sauna:${sauna.id}:hot:${slotIndex}`}
+                    ukko={ukko}
+                    isometricTransform={ukkoTransform}
+                    onClick={() => ukko && selectUkko(ukko.id)}
+                    slotWidth="20%"
+                  />
+                );
+              })}
+            </div>
+          );
+        })}
 
                                     {/* Bench label */}
                                     <div className="absolute -top-4 left-1 text-[7px] font-black uppercase tracking-widest"
