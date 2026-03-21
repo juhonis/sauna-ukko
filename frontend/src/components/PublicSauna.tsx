@@ -266,7 +266,7 @@ export function PublicSauna() {
 							</div>
 						))
 					) : (
-						<div className="col-span-3 py-12 text-center border-2 border-dashed border-stone-800 rounded-xl bg-stone-950/30">
+						<div className="col-span-3 py-12 min-h-[280px] text-center border-2 border-dashed border-stone-800 rounded-xl bg-stone-950/30 flex flex-col items-center justify-center">
 							<p className="text-stone-600 font-black uppercase tracking-widest text-sm mb-1">Board is empty</p>
 							<p className="text-stone-700 text-[10px] uppercase font-bold">Refresh to see visiting Ukkos.</p>
 						</div>
