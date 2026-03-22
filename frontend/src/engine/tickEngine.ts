@@ -217,12 +217,18 @@ export const runGameTick = (state: GameState) => {
             status: UkkoStatus;
           }[] = [];
           
+          // Track occupied hot slots - start with current hot ukkos
+          const occupiedHotSlots = new Set(hotUkkos.map(u => u.hotSlotIndex));
+          
           coolingUkkos.forEach(ukko => {
-            const occupiedHotSlots = new Set(hotUkkos.map(u => u.hotSlotIndex));
+            // Find first available slot not occupied by current hot ukkos OR already assigned ukkos
             const availableSlot = Array.from({ length: spa.slots })
               .findIndex((_, i) => !occupiedHotSlots.has(i));
             
             if (availableSlot !== -1) {
+              // Mark this slot as occupied for next iteration
+              occupiedHotSlots.add(availableSlot);
+              
               coolingUpdates.push({
                 id: ukko.id,
                 currentHealth: ukko.maxHealth,
@@ -231,6 +237,7 @@ export const runGameTick = (state: GameState) => {
                 status: 'in_sauna'
               });
             }
+            // If no slot available, ukko stays in cooling (no update)
           });
           
           if (coolingUpdates.length > 0) {

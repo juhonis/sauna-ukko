@@ -619,5 +619,7 @@ if (typeof window !== 'undefined') {
 //gameStore.getState().addLoyly(999999)
 // Check ukkos
 //gameStore.getState().ukkos
+// one line to test 500 buried ukkos
+	//gameStore.setState({ buriedUkkos: Array.from({length: 501}, (_, i) => ({id: `test-${i}`, name: `Test ${i}`})) })
 // Clear storage
 //localStorage.clear(); location.reload();
