@@ -1,2 +1,2 @@
-export * from './SaunaBuilding';
-export * from './ExtraDecals';
+export * from "./SaunaBuilding";
+export * from "./ExtraDecals";

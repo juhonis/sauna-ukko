@@ -6,13 +6,8 @@
 
 // ─── DESCRIPTOR TYPE ─────────────────────────────────────────────────────────
 
-
-
-
 // ─── PALETTE DEFINITIONS ─────────────────────────────────────────────────────
 // Each material has its own full palette. Roof, stone, ground are shared.
-
-
 
 // ─── GRID BUILDER ────────────────────────────────────────────────────────────
 // A grid is a 2D array of color strings | null.
@@ -26,16 +21,8 @@
 //  return cells * CELL + (cells - 1) * GAP;
 //}
 
-
-
-
-
 // ─── MAIN BUILD FUNCTION ──────────────────────────────────────────────────────
 // Takes a SaunaVisual descriptor → returns { grid, smokePuffs, extras }
-
-
-
-
 
 // ─── USAGE EXAMPLES ──────────────────────────────────────────────────────────
 // In your sauna blueprints, replace:

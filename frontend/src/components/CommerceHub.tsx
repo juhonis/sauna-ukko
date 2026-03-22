@@ -4,23 +4,27 @@ import { SaunaShop } from "./SaunaShop";
 import { SpecialStructures } from "./SpecialStructures";
 import { HenkiUpgrades } from "./HenkiUpgrades";
 import { MaineShop } from "./MaineShop";
-import { useGameStore } from '../store/useGameStore';
+import { useGameStore } from "../store/useGameStore";
 
 export default function CommerceHub() {
-  const [activeTab, setActiveTab] = useState("shop");
-  const { saunas, ukkos, buriedUkkos, specialBuildings } = useGameStore();
+	const [activeTab, setActiveTab] = useState("shop");
+	const { saunas, ukkos, buriedUkkos, specialBuildings } = useGameStore();
 
-  const hasDeadUkko = ukkos.some(u => u.status === 'dead');
-  const hasSpa = specialBuildings.some(sb => sb.blueprintKey === 'THE_SPA');
+	const hasDeadUkko = ukkos.some((u) => u.status === "dead");
+	const hasSpa = specialBuildings.some((sb) => sb.blueprintKey === "THE_SPA");
 
-  //console.log(buriedUkkos.length)
-  const tabs = [
-    { id: "shop", label: "Sauna Shop" },
-    { id: "public", label: "Public Sauna" },
-    ...(hasDeadUkko || buriedUkkos.length !== 0 ? [{ id: "special", label: "Special Buildings" }] : []),
-    ...(hasSpa ? [{ id: "maine", label: "Village Office" }] : []),
-    ...(Array.isArray(buriedUkkos) && buriedUkkos.length >= 500 ? [{ id: "henki", label: "Henki Upgrades" }] : []),
-  ];
+	//console.log(buriedUkkos.length)
+	const tabs = [
+		{ id: "shop", label: "Sauna Shop" },
+		{ id: "public", label: "Public Sauna" },
+		...(hasDeadUkko || buriedUkkos.length !== 0
+			? [{ id: "special", label: "Special Buildings" }]
+			: []),
+		...(hasSpa ? [{ id: "maine", label: "Village Office" }] : []),
+		...(Array.isArray(buriedUkkos) && buriedUkkos.length >= 500
+			? [{ id: "henki", label: "Henki Upgrades" }]
+			: []),
+	];
 
 	// one line to test 500 buried ukkos
 	//gameStore.setState({ buriedUkkos: Array.from({length: 501}, (_, i) => ({id: `test-${i}`, name: `Test ${i}`})) })
@@ -31,8 +35,10 @@ export default function CommerceHub() {
 			<div className="flex border-b border-stone-800 gap-3 mb-2 px-1 flex-shrink-0">
 				{tabs.map((tab) => {
 					const isActive = activeTab === tab.id;
-					const showTooltip = tab.id === "shop" && saunas.length === 0;
-					const showSpecialTooltip = tab.id === "special" && hasDeadUkko;
+					const showTooltip =
+						tab.id === "shop" && saunas.length === 0;
+					const showSpecialTooltip =
+						tab.id === "special" && hasDeadUkko;
 
 					return (
 						<div key={tab.id} className="relative">
@@ -77,21 +83,25 @@ export default function CommerceHub() {
 					);
 				})}
 			</div>
-            
-            {/* Content Area */}
-            <div className="flex-1 overflow-y-auto min-h-0">
-                <div className="flex items-center justify-center min-h-full border-stone-800/50">
-                    <div className="origin-top w-full">
-        {activeTab === "public" && <PublicSauna />}
-        {activeTab === "shop" && <SaunaShop />}
-        {activeTab === "special" && <SpecialStructures />}
-        {activeTab === "maine" && <MaineShop />}
-        {activeTab === "henki" && <HenkiUpgrades />}
-        {activeTab === "items" && <div>Item Shop coming soon maybe</div>}
-        {activeTab === "sisu" && <div>Sisu Tree coming soon bigger maybe </div>}
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+
+			{/* Content Area */}
+			<div className="flex-1 overflow-y-auto min-h-0">
+				<div className="flex items-center justify-center min-h-full border-stone-800/50">
+					<div className="origin-top w-full">
+						{activeTab === "public" && <PublicSauna />}
+						{activeTab === "shop" && <SaunaShop />}
+						{activeTab === "special" && <SpecialStructures />}
+						{activeTab === "maine" && <MaineShop />}
+						{activeTab === "henki" && <HenkiUpgrades />}
+						{activeTab === "items" && (
+							<div>Item Shop coming soon maybe</div>
+						)}
+						{activeTab === "sisu" && (
+							<div>Sisu Tree coming soon bigger maybe </div>
+						)}
+					</div>
+				</div>
+			</div>
+		</section>
+	);
 }

@@ -1,86 +1,92 @@
 @import "tailwindcss";
 
 @theme {
-  --color-stone-950: #0c0a09;
-  --color-stone-900: #1c1917;
-  --color-stone-800: #292524;
-  --color-stone-700: #44403c;
-  
-  --font-mono: 'Courier New', Courier, monospace;
+	--color-stone-950: #0c0a09;
+	--color-stone-900: #1c1917;
+	--color-stone-800: #292524;
+	--color-stone-700: #44403c;
+
+	--font-mono: "Courier New", Courier, monospace;
 }
 
 @layer base {
-  body {
-    @apply bg-stone-950 text-stone-100 antialiased;
-    margin: 0;
-    padding: 0;
-  }
+	body {
+		@apply bg-stone-950 text-stone-100 antialiased;
+		margin: 0;
+		padding: 0;
+	}
 
-  /* Custom Scrollbar for that rustic feel */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    @apply bg-stone-950;
-  }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-stone-800 rounded-full border-2 border-stone-950;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-stone-700;
-  }
+	/* Custom Scrollbar for that rustic feel */
+	::-webkit-scrollbar {
+		width: 8px;
+	}
+	::-webkit-scrollbar-track {
+		@apply bg-stone-950;
+	}
+	::-webkit-scrollbar-thumb {
+		@apply bg-stone-800 rounded-full border-2 border-stone-950;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		@apply bg-stone-700;
+	}
 }
 
 @layer components {
-  .btn-sm {
-    @apply px-3 py-1 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-black uppercase rounded transition-all border border-stone-700 shadow-[0_2px_0_rgb(41,37,36)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed;
-  }
+	.btn-sm {
+		@apply px-3 py-1 bg-stone-800 hover:bg-stone-700 text-stone-300 text-[10px] font-black uppercase rounded transition-all border border-stone-700 shadow-[0_2px_0_rgb(41,37,36)] active:translate-y-[2px] active:shadow-none disabled:opacity-50 disabled:cursor-not-allowed;
+	}
 }
 
 @layer utilities {
-    .vertical-text {
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
-        transform: rotate(180deg);
-    }
+	.vertical-text {
+		writing-mode: vertical-rl;
+		text-orientation: mixed;
+		transform: rotate(180deg);
+	}
 
-    .custom-scrollbar::-webkit-scrollbar {
-        width: 4px;
-        height: 4px;
-    }
+	.custom-scrollbar::-webkit-scrollbar {
+		width: 4px;
+		height: 4px;
+	}
 
-    .custom-scrollbar::-webkit-scrollbar-track {
-        background: rgba(41, 37, 36, 0.3);
-        border-radius: 10px;
-    }
+	.custom-scrollbar::-webkit-scrollbar-track {
+		background: rgba(41, 37, 36, 0.3);
+		border-radius: 10px;
+	}
 
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: rgba(120, 113, 108, 0.5);
-        border-radius: 10px;
-    }
+	.custom-scrollbar::-webkit-scrollbar-thumb {
+		background: rgba(120, 113, 108, 0.5);
+		border-radius: 10px;
+	}
 
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: rgba(120, 113, 108, 0.8);
-    }
+	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+		background: rgba(120, 113, 108, 0.8);
+	}
 }
 
 /* Range input styling */
-input[type='range']::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  background: #f59e0b;
-  cursor: pointer;
-  border-radius: 50%;
-  border: 2px solid #78350f;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+input[type="range"]::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 16px;
+	height: 16px;
+	background: #f59e0b;
+	cursor: pointer;
+	border-radius: 50%;
+	border: 2px solid #78350f;
+	box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
 }
 
 @keyframes sauna-smoke {
-  0%   { transform: translateY(0) scale(1); opacity: 0.6; }
-  100% { transform: translateY(-30px) scale(3); opacity: 0; }
+	0% {
+		transform: translateY(0) scale(1);
+		opacity: 0.6;
+	}
+	100% {
+		transform: translateY(-30px) scale(3);
+		opacity: 0;
+	}
 }
 .animate-sauna-smoke {
-  animation: sauna-smoke 2.5s ease-out infinite;
+	animation: sauna-smoke 2.5s ease-out infinite;
 }

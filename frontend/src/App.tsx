@@ -1,113 +1,142 @@
-import { useState, useEffect } from 'react';
-import { 
-    DndContext, 
-    type DragEndEvent, 
-    type DragStartEvent,
-    useSensor, 
-    useSensors, 
-    PointerSensor, 
-    DragOverlay,
-    defaultDropAnimationSideEffects,
-    type DropAnimation
-} from '@dnd-kit/core';
-import { useGameStore } from './store/useGameStore';
-import { HUD } from './components/HUD';
-import { SaunaCard } from './components/SaunaCard';
-import { VillageMap } from './components/VillageMap';
-import { UkkoRoster } from './components/UkkoRoster';
-import { DraggableUkko } from './components/DraggableUkko';
-import { YARD_CONFIG, VILLAGE_MAP_CONFIG } from './constants/game';
-import CommerceHub from './components/CommerceHub';
+import { useState, useEffect } from "react";
+import {
+	DndContext,
+	type DragEndEvent,
+	type DragStartEvent,
+	useSensor,
+	useSensors,
+	PointerSensor,
+	DragOverlay,
+	defaultDropAnimationSideEffects,
+	type DropAnimation,
+} from "@dnd-kit/core";
+import { useGameStore } from "./store/useGameStore";
+import { HUD } from "./components/HUD";
+import { SaunaCard } from "./components/SaunaCard";
+import { VillageMap } from "./components/VillageMap";
+import { UkkoRoster } from "./components/UkkoRoster";
+import { DraggableUkko } from "./components/DraggableUkko";
+import { YARD_CONFIG, VILLAGE_MAP_CONFIG } from "./constants/game";
+import CommerceHub from "./components/CommerceHub";
 
 const dropAnimation: DropAnimation = {
-    sideEffects: defaultDropAnimationSideEffects({
-        styles: {
-            active: {
-                opacity: '0.5',
-            },
-        },
-    }),
+	sideEffects: defaultDropAnimationSideEffects({
+		styles: {
+			active: {
+				opacity: "0.5",
+			},
+		},
+	}),
 };
 
 function App() {
-    // Hook to check if the storage has finished loading
-    const hasHydrated = useGameStore(state => state.hasHydrated);
-	const { tick, isPaused, setPaused, saunas, specialBuildings, selectedSaunaId, ukkos, updateUkko } = useGameStore();
-    const [activeId, setActiveId] = useState<string | null>(null);
+	// Hook to check if the storage has finished loading
+	const hasHydrated = useGameStore((state) => state.hasHydrated);
+	const {
+		tick,
+		isPaused,
+		setPaused,
+		saunas,
+		specialBuildings,
+		selectedSaunaId,
+		ukkos,
+		updateUkko,
+	} = useGameStore();
+	const [activeId, setActiveId] = useState<string | null>(null);
 
-    const sensors = useSensors(
-        useSensor(PointerSensor, {
-            activationConstraint: {
-                distance: 8,
-            },
-        })
-    );
+	const sensors = useSensors(
+		useSensor(PointerSensor, {
+			activationConstraint: {
+				distance: 8,
+			},
+		}),
+	);
 
 	useEffect(() => {
-        if (isPaused) return;
+		if (isPaused) return;
 		const interval = setInterval(() => {
-            tick();
-        }, 1000);
+			tick();
+		}, 1000);
 
 		return () => clearInterval(interval);
 	}, [tick, isPaused]);
 
-    // Pause with 'space'
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.code === 'Space') {
-                // Prevent scrolling when pressing space
-                e.preventDefault();
-                setPaused(!isPaused);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isPaused, setPaused]);
+	// Pause with 'space'
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.code === "Space") {
+				// Prevent scrolling when pressing space
+				e.preventDefault();
+				setPaused(!isPaused);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [isPaused, setPaused]);
 
-    const handleDragStart = (event: DragStartEvent) => {
-        setActiveId(event.active.id as string);
-    };
+	const handleDragStart = (event: DragStartEvent) => {
+		setActiveId(event.active.id as string);
+	};
 
-    const handleDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-        setActiveId(null);
-        
-        if (!over) return;
+	const handleDragEnd = (event: DragEndEvent) => {
+		const { active, over } = event;
+		setActiveId(null);
 
-        const ukkoId = active.id as string;
-        const ukko = ukkos.find(u => u.id === ukkoId);
-        if (!ukko ) return;
+		if (!over) return;
 
-        const destination = over.id as string;
+		const ukkoId = active.id as string;
+		const ukko = ukkos.find((u) => u.id === ukkoId);
+		if (!ukko) return;
 
-        // Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
-        if (destination.startsWith('yard-cell:')) {
-            const cellIndex = parseInt(destination.split(':')[1], 10);
-            const isValidCell = cellIndex >= 0 && cellIndex < 20;
-            
-            if (!isValidCell) return;
-            
-            const isOccupied = ukkos.some(u => u.yardPosition === cellIndex && u.id !== ukkoId);
-            if (isOccupied) {
-                console.log(`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`);
-                return;
-            }
-			const newStatus = ukko.status === 'dead' ? 'dead' : ukko.currentStamina <= 0 ? 'fainted' : 'idle';
-			console.log(`Ukko status updated ${newStatus}`)
-			updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition: cellIndex, hotSlotIndex: null, coolSlotIndex: null });
-		} else if (destination === 'yard') {
+		const destination = over.id as string;
+
+		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+		if (destination.startsWith("yard-cell:")) {
+			const cellIndex = parseInt(destination.split(":")[1], 10);
+			const isValidCell = cellIndex >= 0 && cellIndex < 20;
+
+			if (!isValidCell) return;
+
+			const isOccupied = ukkos.some(
+				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
+			);
+			if (isOccupied) {
+				console.log(
+					`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
+				);
+				return;
+			}
+			const newStatus =
+				ukko.status === "dead"
+					? "dead"
+					: ukko.currentStamina <= 0
+						? "fainted"
+						: "idle";
+			console.log(`Ukko status updated ${newStatus}`);
+			updateUkko(ukkoId, {
+				status: newStatus,
+				locationId: null,
+				yardPosition: cellIndex,
+				hotSlotIndex: null,
+				coolSlotIndex: null,
+			});
+		} else if (destination === "yard") {
 			// Stubborn trait: cannot be moved from hot seat unless fainted
-			const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
-			if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat) {
-				console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`);
+			const isCurrentlyInHotSeat =
+				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
+			if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
+				console.log(
+					`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`,
+				);
 				return;
 			}
 
 			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 
 			const occupiedPositions = new Set(
-				ukkos.filter(u => u.yardPosition !== null).map(u => u.yardPosition!)
+				ukkos
+					.filter((u) => u.yardPosition !== null)
+					.map((u) => u.yardPosition!),
 			);
 
 			let yardPosition: number | null = null;
@@ -123,168 +152,254 @@ function App() {
 				return;
 			}
 
-			const newStatus = ukko.status === 'dead' ? 'dead' : ukko.currentStamina <= 0 ? 'fainted' : 'idle';
-			console.log(`Ukko status updated ${newStatus}`)
-			updateUkko(ukkoId, { status: newStatus, locationId: null, yardPosition, hotSlotIndex: null, coolSlotIndex: null });
-	} else if (destination.startsWith('sauna:')) {
-			const parts = destination.split(':');
+			const newStatus =
+				ukko.status === "dead"
+					? "dead"
+					: ukko.currentStamina <= 0
+						? "fainted"
+						: "idle";
+			console.log(`Ukko status updated ${newStatus}`);
+			updateUkko(ukkoId, {
+				status: newStatus,
+				locationId: null,
+				yardPosition,
+				hotSlotIndex: null,
+				coolSlotIndex: null,
+			});
+		} else if (destination.startsWith("sauna:")) {
+			const parts = destination.split(":");
 			const saunaId = parts[1];
 			const type = parts[2];
 			const slotIndex = parts[3] ? parseInt(parts[3], 10) : null;
 
 			// Check if this is a special building (Spirit Forge)
-			const targetBuilding = [...saunas, ...specialBuildings].find(s => s.id === saunaId);
+			const targetBuilding = [...saunas, ...specialBuildings].find(
+				(s) => s.id === saunaId,
+			);
 			if (!targetBuilding || slotIndex === null) return;
 
 			// Spirit Forge handling
-			if (targetBuilding.blueprintKey === 'SPIRIT_FORGE') {
-				const isHot = type === 'hot';
-				const maxSlots = isHot ? targetBuilding.slots : targetBuilding.coolingSlots;
-				
+			if (targetBuilding.blueprintKey === "SPIRIT_FORGE") {
+				const isHot = type === "hot";
+				const maxSlots = isHot
+					? targetBuilding.slots
+					: targetBuilding.coolingSlots;
+
 				// Validate slot index
 				if (slotIndex < 0 || slotIndex >= maxSlots) {
-					console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
+					console.log(
+						`[DND] Prevented drop: Invalid slot index ${slotIndex}.`,
+					);
 					return;
 				}
 
 				// Check if slot is occupied
-				const isSlotOccupied = ukkos.some(u =>
-					u.locationId === saunaId &&
-					(isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
+				const isSlotOccupied = ukkos.some(
+					(u) =>
+						u.locationId === saunaId &&
+						(isHot
+							? u.hotSlotIndex === slotIndex
+							: u.coolSlotIndex === slotIndex),
 				);
 
-				const isAlreadyInSlot = ukko.locationId === saunaId &&
-					(isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
+				const isAlreadyInSlot =
+					ukko.locationId === saunaId &&
+					(isHot
+						? ukko.hotSlotIndex === slotIndex
+						: ukko.coolSlotIndex === slotIndex);
 
 				if (isSlotOccupied && !isAlreadyInSlot) {
-					console.log(`[DND] Prevented drop: Slot ${slotIndex} in Spirit Forge is occupied.`);
+					console.log(
+						`[DND] Prevented drop: Slot ${slotIndex} in Spirit Forge is occupied.`,
+					);
 					return;
 				}
 
 				// Place ukko in Spirit Forge
-				const status = isHot ? 'in_sauna' : 'cooling_off';
+				const status = isHot ? "in_sauna" : "cooling_off";
 				const slotUpdate = isHot
 					? { hotSlotIndex: slotIndex, coolSlotIndex: null }
 					: { coolSlotIndex: slotIndex, hotSlotIndex: null };
-				updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
+				updateUkko(ukkoId, {
+					status,
+					locationId: saunaId,
+					yardPosition: null,
+					...slotUpdate,
+				});
 				return;
 			}
 
-    // Regular sauna handling (includes special buildings like The Spa)
-    const targetSauna = [...saunas, ...specialBuildings].find(s => s.id === saunaId);
+			// Regular sauna handling (includes special buildings like The Spa)
+			const targetSauna = [...saunas, ...specialBuildings].find(
+				(s) => s.id === saunaId,
+			);
 			if (!targetSauna) return;
 
-			const isHot = type === 'hot';
-			const maxSlots = isHot ? targetSauna.slots : targetSauna.coolingSlots;
+			const isHot = type === "hot";
+			const maxSlots = isHot
+				? targetSauna.slots
+				: targetSauna.coolingSlots;
 
 			// Validate slot index is within bounds
 			if (slotIndex < 0 || slotIndex >= maxSlots) {
-				console.log(`[DND] Prevented drop: Invalid slot index ${slotIndex}.`);
+				console.log(
+					`[DND] Prevented drop: Invalid slot index ${slotIndex}.`,
+				);
 				return;
 			}
 
 			// Check if the specific slot is occupied
-			const isSlotOccupied = ukkos.some(u =>
-				u.locationId === saunaId &&
-				(isHot ? u.hotSlotIndex === slotIndex : u.coolSlotIndex === slotIndex)
+			const isSlotOccupied = ukkos.some(
+				(u) =>
+					u.locationId === saunaId &&
+					(isHot
+						? u.hotSlotIndex === slotIndex
+						: u.coolSlotIndex === slotIndex),
 			);
 
 			// Prevent drop if slot is occupied (and ukko isn't already in this specific slot)
-			const isAlreadyInSlot = ukko.locationId === saunaId &&
-				(isHot ? ukko.hotSlotIndex === slotIndex : ukko.coolSlotIndex === slotIndex);
+			const isAlreadyInSlot =
+				ukko.locationId === saunaId &&
+				(isHot
+					? ukko.hotSlotIndex === slotIndex
+					: ukko.coolSlotIndex === slotIndex);
 
 			if (isSlotOccupied && !isAlreadyInSlot) {
-				console.log(`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`);
+				console.log(
+					`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`,
+				);
 				return;
 			}
 
 			// Stubborn trait: cannot be moved from hot seat unless fainted
-			const isCurrentlyInHotSeat = ukko.hotSlotIndex !== null && ukko.status === 'in_sauna';
-			if (ukko.traits.includes('Stubborn') && isCurrentlyInHotSeat && !isAlreadyInSlot) {
-				console.log(`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`);
+			const isCurrentlyInHotSeat =
+				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
+			if (
+				ukko.traits.includes("Stubborn") &&
+				isCurrentlyInHotSeat &&
+				!isAlreadyInSlot
+			) {
+				console.log(
+					`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`,
+				);
 				return;
 			}
 
-			const status = isHot ? 'in_sauna' : 'cooling_off';
+			const status = isHot ? "in_sauna" : "cooling_off";
 			const slotUpdate = isHot
 				? { hotSlotIndex: slotIndex, coolSlotIndex: null }
 				: { coolSlotIndex: slotIndex, hotSlotIndex: null };
-			updateUkko(ukkoId, { status, locationId: saunaId, yardPosition: null, ...slotUpdate });
+			updateUkko(ukkoId, {
+				status,
+				locationId: saunaId,
+				yardPosition: null,
+				...slotUpdate,
+			});
 		}
-    };
+	};
 
-    const handleDragCancel = () => setActiveId(null);
+	const handleDragCancel = () => setActiveId(null);
 
-    const selectedSauna = [...saunas, ...specialBuildings].find(s => s.id === selectedSaunaId);
-    const activeUkko = activeId ? ukkos.find(u => u.id === activeId) : null;
+	const selectedSauna = [...saunas, ...specialBuildings].find(
+		(s) => s.id === selectedSaunaId,
+	);
+	const activeUkko = activeId ? ukkos.find((u) => u.id === activeId) : null;
 
-    if (!hasHydrated) {
-        return <div className="h-screen bg-stone-950 flex items-center justify-center text-amber-500">LOADING VILLAGE...</div>;
-    }
+	if (!hasHydrated) {
+		return (
+			<div className="h-screen bg-stone-950 flex items-center justify-center text-amber-500">
+				LOADING VILLAGE...
+			</div>
+		);
+	}
 
 	return (
 		<div className="flex h-screen bg-stone-950 text-stone-100 font-mono overflow-hidden">
 			{/* Main Content Area */}
 			<div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                <HUD />
-                
-                <DndContext 
-                    sensors={sensors} 
-                    onDragStart={handleDragStart}
-                    onDragEnd={handleDragEnd}
-                    onDragCancel={handleDragCancel}
-                >
-                    <main className="flex-1 grid grid-cols-2 gap-2 min-h-0" style={{ gridTemplateRows: '53% 1fr' }}>
-                        {/* (Q1) SELECTED SAUNA */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative flex flex-col">
-                            {selectedSauna ? (
-                                <div className="flex-1 flex flex-col">
-                                    <SaunaCard sauna={selectedSauna} />
-                                </div>
-                            ) : (
-                                <div className="h-full flex flex-col items-center justify-center text-stone-700 text-center p-8">
-                                    <span className="text-4xl mb-4 opacity-20">🧖‍♂️</span>
-                                    <h3 className="font-black uppercase text-xs mb-1">No Sauna Selected</h3>
-                                    <p className="text-[10px] uppercase font-bold opacity-50 max-w-[200px]">Select a sauna from the Village Map to manage its heat and Ukkos.</p>
-                                </div>
-                            )}
-                        </section>
-                        {/* (Q3) UKKO ROSTER */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden min-h-0 flex flex-col">
-                            <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
-                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Ukko Roster</h2>
-                            </div>
-                            <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
-                                <UkkoRoster />
-                            </div>
-                        </section>
+				<HUD />
 
-                        {/* (Q2) THE VILLAGE MAP */}
-                        <section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
-                            <div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
-                                <h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">Village Map</h2>
-                                <span className="text-[9px] text-stone-500 uppercase font-bold">{VILLAGE_MAP_CONFIG.COLS}x{VILLAGE_MAP_CONFIG.ROWS} GRID</span>
-                            </div>
-						<div className="flex-1 min-h-0">
-							<VillageMap isDragging={!!activeId} />
-						</div>
-                        </section>
+				<DndContext
+					sensors={sensors}
+					onDragStart={handleDragStart}
+					onDragEnd={handleDragEnd}
+					onDragCancel={handleDragCancel}
+				>
+					<main
+						className="flex-1 grid grid-cols-2 gap-2 min-h-0"
+						style={{ gridTemplateRows: "53% 1fr" }}
+					>
+						{/* (Q1) SELECTED SAUNA */}
+						<section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-y-auto min-h-0 relative flex flex-col">
+							{selectedSauna ? (
+								<div className="flex-1 flex flex-col">
+									<SaunaCard sauna={selectedSauna} />
+								</div>
+							) : (
+								<div className="h-full flex flex-col items-center justify-center text-stone-700 text-center p-8">
+									<span className="text-4xl mb-4 opacity-20">
+										🧖‍♂️
+									</span>
+									<h3 className="font-black uppercase text-xs mb-1">
+										No Sauna Selected
+									</h3>
+									<p className="text-[10px] uppercase font-bold opacity-50 max-w-[200px]">
+										Select a sauna from the Village Map to
+										manage its heat and Ukkos.
+									</p>
+								</div>
+							)}
+						</section>
+						{/* (Q3) UKKO ROSTER */}
+						<section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden min-h-0 flex flex-col">
+							<div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
+								<h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">
+									Ukko Roster
+								</h2>
+							</div>
+							<div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+								<UkkoRoster />
+							</div>
+						</section>
 
-                        {/* (Q4) COMMERCE HUB */}
-                        <CommerceHub />
-                    </main>
-                    <DragOverlay dropAnimation={dropAnimation} className="pointer-events-none">
-                        {activeUkko ? (
-                            <DraggableUkko ukko={activeUkko} isOverlay />
-                        ) : null}
-                    </DragOverlay>
-                </DndContext>
-            </div>
+						{/* (Q2) THE VILLAGE MAP */}
+						<section className="bg-stone-900/10 border border-stone-800/50 rounded-lg p-2 overflow-hidden flex flex-col min-h-0">
+							<div className="flex justify-between items-center mb-2 px-2 py-0.5 bg-stone-950/90 backdrop-blur rounded border border-stone-800 flex-shrink-0">
+								<h2 className="text-[10px] font-black text-amber-50 uppercase tracking-tighter">
+									Village Map
+								</h2>
+								<span className="text-[9px] text-stone-500 uppercase font-bold">
+									{VILLAGE_MAP_CONFIG.COLS}x
+									{VILLAGE_MAP_CONFIG.ROWS} GRID
+								</span>
+							</div>
+							<div className="flex-1 min-h-0">
+								<VillageMap isDragging={!!activeId} />
+							</div>
+						</section>
+
+						{/* (Q4) COMMERCE HUB */}
+						<CommerceHub />
+					</main>
+					<DragOverlay
+						dropAnimation={dropAnimation}
+						className="pointer-events-none"
+					>
+						{activeUkko ? (
+							<DraggableUkko ukko={activeUkko} isOverlay />
+						) : null}
+					</DragOverlay>
+				</DndContext>
+			</div>
 
 			{/* Background Decor */}
 			<div className="fixed inset-0 pointer-events-none opacity-[0.02] overflow-hidden z-[-1]">
-				<div className="absolute top-1/4 -left-20 text-[20rem] rotate-12 text-stone-100">🧖</div>
-				<div className="absolute bottom-1/4 -right-20 text-[20rem] -rotate-12 text-stone-100">🔥</div>
+				<div className="absolute top-1/4 -left-20 text-[20rem] rotate-12 text-stone-100">
+					🧖
+				</div>
+				<div className="absolute bottom-1/4 -right-20 text-[20rem] -rotate-12 text-stone-100">
+					🔥
+				</div>
 			</div>
 		</div>
 	);

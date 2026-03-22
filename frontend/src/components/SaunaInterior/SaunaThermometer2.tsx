@@ -1,4 +1,4 @@
-import { useRef, useCallback, useMemo } from 'react';
+import { useRef, useCallback, useMemo } from "react";
 
 // ─── SCALE IS DYNAMIC ─────────────────────────────────────────────────────────
 // Scale now goes from (minTemp - 20, floor 10) to (maxTemp + 40)
@@ -9,434 +9,601 @@ const RADIUS = 70; // outer scale radius
 const INNER_RADIUS = 52; // inner dial radius
 const MON = "'Courier New', monospace";
 
-function toPercent(val: number, dynamicMin: number, dynamicMax: number): number {
-  const range = dynamicMax - dynamicMin;
-  return ((Math.min(Math.max(val, dynamicMin), dynamicMax) - dynamicMin) / range) * 100;
+function toPercent(
+	val: number,
+	dynamicMin: number,
+	dynamicMax: number,
+): number {
+	const range = dynamicMax - dynamicMin;
+	return (
+		((Math.min(Math.max(val, dynamicMin), dynamicMax) - dynamicMin) /
+			range) *
+		100
+	);
 }
 
 // Convert percentage to angle (270° is bottom, 90° is top, going clockwise)
 function percentToAngle(percent: number): number {
-  // Map 0-100% to 135° to 45° (going clockwise from bottom-left to top-right)
-  // Actually, let's do: 0% = 225°, 100% = -45° (or 315°)
-  // Scale range: 270° (bottom) to 90° (top) going through 0°/360°
-  // 0% = 225° (bottom left), 50% = 270° (bottom), 100% = 315° (bottom right)  
-  // Let's do classic gauge style: -135° to +135° from center
-  return -135 + (percent / 100) * 270;
+	// Map 0-100% to 135° to 45° (going clockwise from bottom-left to top-right)
+	// Actually, let's do: 0% = 225°, 100% = -45° (or 315°)
+	// Scale range: 270° (bottom) to 90° (top) going through 0°/360°
+	// 0% = 225° (bottom left), 50% = 270° (bottom), 100% = 315° (bottom right)
+	// Let's do classic gauge style: -135° to +135° from center
+	return -135 + (percent / 100) * 270;
 }
 
-function polarToCartesian(centerX: number, centerY: number, radius: number, angleInDegrees: number) {
-  const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
-  return {
-    x: centerX + (radius * Math.cos(angleInRadians)),
-    y: centerY + (radius * Math.sin(angleInRadians))
-  };
+function polarToCartesian(
+	centerX: number,
+	centerY: number,
+	radius: number,
+	angleInDegrees: number,
+) {
+	const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+	return {
+		x: centerX + radius * Math.cos(angleInRadians),
+		y: centerY + radius * Math.sin(angleInRadians),
+	};
 }
 
-function describeArc(x: number, y: number, radius: number, startAngle: number, endAngle: number) {
-  const start = polarToCartesian(x, y, radius, endAngle);
-  const end = polarToCartesian(x, y, radius, startAngle);
-  const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
-  return [
-    "M", start.x, start.y,
-    "A", radius, radius, 0, largeArcFlag, 0, end.x, end.y
-  ].join(" ");
+function describeArc(
+	x: number,
+	y: number,
+	radius: number,
+	startAngle: number,
+	endAngle: number,
+) {
+	const start = polarToCartesian(x, y, radius, endAngle);
+	const end = polarToCartesian(x, y, radius, startAngle);
+	const largeArcFlag = endAngle - startAngle <= 180 ? "0" : "1";
+	return [
+		"M",
+		start.x,
+		start.y,
+		"A",
+		radius,
+		radius,
+		0,
+		largeArcFlag,
+		0,
+		end.x,
+		end.y,
+	].join(" ");
 }
 
-export function SaunaThermometer2({ current, target, onChange, maxTemp, minTemp }: {
-  current: number;
-  target: number;
-  onChange: (e: { target: { value: string } }) => void;
-  maxTemp: number;
-  minTemp: number;
+export function SaunaThermometer2({
+	current,
+	target,
+	onChange,
+	maxTemp,
+	minTemp,
+}: {
+	current: number;
+	target: number;
+	onChange: (e: { target: { value: string } }) => void;
+	maxTemp: number;
+	minTemp: number;
 }) {
-  // Calculate dynamic scale: (minTemp - 20, floor 10) to (maxTemp + 40)
-  const dynamicMin = Math.max(minTemp - 20, MIN_TEMP_FLOOR);
-  const dynamicMax = maxTemp + 20;
+	// Calculate dynamic scale: (minTemp - 20, floor 10) to (maxTemp + 40)
+	const dynamicMin = Math.max(minTemp - 20, MIN_TEMP_FLOOR);
+	const dynamicMax = maxTemp + 20;
 
-  const dispCurrent = Math.min(Math.max(current, dynamicMin), dynamicMax);
-  const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
+	const dispCurrent = Math.min(Math.max(current, dynamicMin), dynamicMax);
+	const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
 
-  const currentPct = toPercent(dispCurrent, dynamicMin, dynamicMax);
-  const targetPct = toPercent(dispTarget, dynamicMin, dynamicMax);
-  const maxTempPct = toPercent(maxTemp, dynamicMin, dynamicMax);
-  const minTempPct = toPercent(minTemp, dynamicMin, dynamicMax);
+	const currentPct = toPercent(dispCurrent, dynamicMin, dynamicMax);
+	const targetPct = toPercent(dispTarget, dynamicMin, dynamicMax);
+	const maxTempPct = toPercent(maxTemp, dynamicMin, dynamicMax);
+	const minTempPct = toPercent(minTemp, dynamicMin, dynamicMax);
 
-  // Mercury color shifts with actual temperature
-  const mercuryColor =
-    dispCurrent < 60 ? '#3a70a8' :
-    dispCurrent < 100 ? '#c05020' :
-    dispCurrent < 140 ? '#d97706' :
-    '#dc2626';
+	// Mercury color shifts with actual temperature
+	const mercuryColor =
+		dispCurrent < 60
+			? "#3a70a8"
+			: dispCurrent < 100
+				? "#c05020"
+				: dispCurrent < 140
+					? "#d97706"
+					: "#dc2626";
 
-  // Pointer interaction - use vertical position for simplicity (like vertical thermometer)
-  const dialRef = useRef<SVGSVGElement>(null);
-  const handlePointer = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
-    if (!(e.buttons & 1) && e.type !== 'click') return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    
-    // Get position relative to the SVG element
-    const svgRect = dialRef.current!.getBoundingClientRect();
-    const scaleY = SIZE / svgRect.height;
-    const localY = (e.clientY - svgRect.top) * scaleY;
-    
-    // Use vertical position: top of dial = max temp, bottom = min temp
-    // The gauge arc spans from bottom-left to bottom-right, so top = middle of arc = max
-    // Actually for better UX, let's map: top of circle = max, bottom = min
-    const percent = 1 - (localY / SIZE); // 0 at top, 1 at bottom
-    
-    // Convert to temperature
-    const range = dynamicMax - dynamicMin;
-    const raw = dynamicMin + (percent * range);
-    const clamped = Math.round(Math.min(Math.max(raw, minTemp), maxTemp));
-    
-    onChange({ target: { value: String(clamped) } });
-  }, [minTemp, maxTemp, dynamicMin, dynamicMax, onChange]);
+	// Pointer interaction - use vertical position for simplicity (like vertical thermometer)
+	const dialRef = useRef<SVGSVGElement>(null);
+	const handlePointer = useCallback(
+		(e: React.PointerEvent<SVGSVGElement>) => {
+			if (!(e.buttons & 1) && e.type !== "click") return;
+			e.currentTarget.setPointerCapture(e.pointerId);
 
-  // Generate tick marks based on dynamic scale
-  const ticks: number[] = [];
-  for (let v = dynamicMax; v >= dynamicMin; v -= 10) ticks.push(v);
-  const majorTicks: number[] = [];
-  for (let v = dynamicMax; v >= dynamicMin; v -= 20) majorTicks.push(v);
+			// Get position relative to the SVG element
+			const svgRect = dialRef.current!.getBoundingClientRect();
+			const scaleY = SIZE / svgRect.height;
+			const localY = (e.clientY - svgRect.top) * scaleY;
 
-  return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      userSelect: 'none',
-      position: 'relative',
-    }}>
-      {/* Main thermometer dial */}
-      <div style={{
-        width: SIZE,
-        height: SIZE,
-        position: 'relative',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle at 30% 30%, #3a2820 0%, #1a0f0a 60%, #0a0502 100%)',
-        boxShadow: `
+			// Use vertical position: top of dial = max temp, bottom = min temp
+			// The gauge arc spans from bottom-left to bottom-right, so top = middle of arc = max
+			// Actually for better UX, let's map: top of circle = max, bottom = min
+			const percent = 1 - localY / SIZE; // 0 at top, 1 at bottom
+
+			// Convert to temperature
+			const range = dynamicMax - dynamicMin;
+			const raw = dynamicMin + percent * range;
+			const clamped = Math.round(
+				Math.min(Math.max(raw, minTemp), maxTemp),
+			);
+
+			onChange({ target: { value: String(clamped) } });
+		},
+		[minTemp, maxTemp, dynamicMin, dynamicMax, onChange],
+	);
+
+	// Generate tick marks based on dynamic scale
+	const ticks: number[] = [];
+	for (let v = dynamicMax; v >= dynamicMin; v -= 10) ticks.push(v);
+	const majorTicks: number[] = [];
+	for (let v = dynamicMax; v >= dynamicMin; v -= 20) majorTicks.push(v);
+
+	return (
+		<div
+			style={{
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				userSelect: "none",
+				position: "relative",
+			}}
+		>
+			{/* Main thermometer dial */}
+			<div
+				style={{
+					width: SIZE,
+					height: SIZE,
+					position: "relative",
+					borderRadius: "50%",
+					background:
+						"radial-gradient(circle at 30% 30%, #3a2820 0%, #1a0f0a 60%, #0a0502 100%)",
+					boxShadow: `
           inset 0 0 30px rgba(0,0,0,0.8),
           0 4px 12px rgba(0,0,0,0.6),
           0 0 0 4px #2a1a10,
           0 0 0 6px #1a0f0a
         `,
-      }}>
-        <svg
-          ref={dialRef}
-          width={SIZE}
-          height={SIZE}
-          onPointerDown={handlePointer}
-          onPointerMove={handlePointer}
-          onClick={handlePointer}
-          style={{
-            cursor: 'pointer',
-            touchAction: 'none',
-          }}
-        >
-          {/* Background arc zones */}
-          {/* Locked cold zone (below minTemp) */}
-          <path
-            d={describeArc(CENTER, CENTER, RADIUS - 8, -135, percentToAngle(minTempPct))}
-            fill="none"
-            stroke="rgba(40,100,180,0.3)"
-            strokeWidth="12"
-          />
-          
-          {/* Settable zone */}
-          <path
-            d={describeArc(CENTER, CENTER, RADIUS - 8, percentToAngle(minTempPct), percentToAngle(maxTempPct))}
-            fill="none"
-            stroke="rgba(16,185,129,0.25)"
-            strokeWidth="12"
-          />
-          
-          {/* Locked hot zone (above maxTemp) */}
-          <path
-            d={describeArc(CENTER, CENTER, RADIUS - 8, percentToAngle(maxTempPct), 135)}
-            fill="none"
-            stroke="#1a1a1a"
-            strokeWidth="12"
-          />
+				}}
+			>
+				<svg
+					ref={dialRef}
+					width={SIZE}
+					height={SIZE}
+					onPointerDown={handlePointer}
+					onPointerMove={handlePointer}
+					onClick={handlePointer}
+					style={{
+						cursor: "pointer",
+						touchAction: "none",
+					}}
+				>
+					{/* Background arc zones */}
+					{/* Locked cold zone (below minTemp) */}
+					<path
+						d={describeArc(
+							CENTER,
+							CENTER,
+							RADIUS - 8,
+							-135,
+							percentToAngle(minTempPct),
+						)}
+						fill="none"
+						stroke="rgba(40,100,180,0.3)"
+						strokeWidth="12"
+					/>
 
-          {/* Tick marks */}
-          {ticks.map(t => {
-            const pct = toPercent(t, dynamicMin, dynamicMax);
-            const angle = percentToAngle(pct);
-            const isMajor = majorTicks.includes(t);
-            const startR = isMajor ? RADIUS - 4 : RADIUS - 2;
-            const endR = isMajor ? RADIUS - 14 : RADIUS - 8;
-            const start = polarToCartesian(CENTER, CENTER, startR, angle);
-            const end = polarToCartesian(CENTER, CENTER, endR, angle);
-            
-            return (
-              <g key={t}>
-                <line
-                  x1={start.x}
-                  y1={start.y}
-                  x2={end.x}
-                  y2={end.y}
-                  stroke={isMajor ? '#8a6a50' : '#5a4a40'}
-                  strokeWidth={isMajor ? 2 : 1}
-                />
-                {isMajor && (
-                  <text
-                    x={polarToCartesian(CENTER, CENTER, RADIUS - 22, angle).x}
-                    y={polarToCartesian(CENTER, CENTER, RADIUS - 22, angle).y}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    style={{
-                      fontFamily: MON,
-                      fontSize: 11,
-                      fontWeight: 900,
-                      fill: t <= dispCurrent ? mercuryColor : '#6a5a4a',
-                      transition: 'fill 1s',
-                    }}
-                  >
-                    {t}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+					{/* Settable zone */}
+					<path
+						d={describeArc(
+							CENTER,
+							CENTER,
+							RADIUS - 8,
+							percentToAngle(minTempPct),
+							percentToAngle(maxTempPct),
+						)}
+						fill="none"
+						stroke="rgba(16,185,129,0.25)"
+						strokeWidth="12"
+					/>
 
-          {/* Current temperature arc */}
-          <path
-            d={describeArc(CENTER, CENTER, INNER_RADIUS + 6, -135, percentToAngle(currentPct))}
-            fill="none"
-            stroke={mercuryColor}
-            strokeWidth="6"
-            strokeLinecap="round"
-            style={{ transition: 'all 1s ease-out' }}
-          />
+					{/* Locked hot zone (above maxTemp) */}
+					<path
+						d={describeArc(
+							CENTER,
+							CENTER,
+							RADIUS - 8,
+							percentToAngle(maxTempPct),
+							135,
+						)}
+						fill="none"
+						stroke="#1a1a1a"
+						strokeWidth="12"
+					/>
 
-          {/* Target indicator */}
-          <g>
-            {(() => {
-              const angle = percentToAngle(targetPct);
-              const pos = polarToCartesian(CENTER, CENTER, RADIUS + 2, angle);
-              return (
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r="5"
-                  fill="#f0a030"
-                  style={{
-                    filter: 'drop-shadow(0 0 4px rgba(240,160,48,0.8))',
-                    transition: 'all 0.25s',
-                  }}
-                />
-              );
-            })()}
-          </g>
+					{/* Tick marks */}
+					{ticks.map((t) => {
+						const pct = toPercent(t, dynamicMin, dynamicMax);
+						const angle = percentToAngle(pct);
+						const isMajor = majorTicks.includes(t);
+						const startR = isMajor ? RADIUS - 4 : RADIUS - 2;
+						const endR = isMajor ? RADIUS - 14 : RADIUS - 8;
+						const start = polarToCartesian(
+							CENTER,
+							CENTER,
+							startR,
+							angle,
+						);
+						const end = polarToCartesian(
+							CENTER,
+							CENTER,
+							endR,
+							angle,
+						);
 
-          {/* Max/Min limit markers */}
-          {(() => {
-            const maxAngle = percentToAngle(maxTempPct);
-            const minAngle = percentToAngle(minTempPct);
-            const maxPos = polarToCartesian(CENTER, CENTER, RADIUS + 2, maxAngle);
-            const minPos = polarToCartesian(CENTER, CENTER, RADIUS + 2, minAngle);
-            
-            return (
-              <>
-                {/* Max marker */}
-                <circle
-                  cx={maxPos.x}
-                  cy={maxPos.y}
-                  r="4"
-                  fill="#d97706"
-                />
-                {/* Min marker */}
-                <circle
-                  cx={minPos.x}
-                  cy={minPos.y}
-                  r="4"
-                  fill="#3a70a8"
-                />
-              </>
-            );
-          })()}
+						return (
+							<g key={t}>
+								<line
+									x1={start.x}
+									y1={start.y}
+									x2={end.x}
+									y2={end.y}
+									stroke={isMajor ? "#8a6a50" : "#5a4a40"}
+									strokeWidth={isMajor ? 2 : 1}
+								/>
+								{isMajor && (
+									<text
+										x={
+											polarToCartesian(
+												CENTER,
+												CENTER,
+												RADIUS - 22,
+												angle,
+											).x
+										}
+										y={
+											polarToCartesian(
+												CENTER,
+												CENTER,
+												RADIUS - 22,
+												angle,
+											).y
+										}
+										textAnchor="middle"
+										dominantBaseline="middle"
+										style={{
+											fontFamily: MON,
+											fontSize: 11,
+											fontWeight: 900,
+											fill:
+												t <= dispCurrent
+													? mercuryColor
+													: "#6a5a4a",
+											transition: "fill 1s",
+										}}
+									>
+										{t}
+									</text>
+								)}
+							</g>
+						);
+					})}
 
-          {/* Center glass cover effect */}
-          <circle
-            cx={CENTER}
-            cy={CENTER}
-            r={INNER_RADIUS - 10}
-            fill="url(#glassGradient)"
-            opacity="0.1"
-          />
+					{/* Current temperature arc */}
+					<path
+						d={describeArc(
+							CENTER,
+							CENTER,
+							INNER_RADIUS + 6,
+							-135,
+							percentToAngle(currentPct),
+						)}
+						fill="none"
+						stroke={mercuryColor}
+						strokeWidth="6"
+						strokeLinecap="round"
+						style={{ transition: "all 1s ease-out" }}
+					/>
 
-          <defs>
-            <radialGradient id="glassGradient" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="white" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="white" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-        </svg>
+					{/* Target indicator */}
+					<g>
+						{(() => {
+							const angle = percentToAngle(targetPct);
+							const pos = polarToCartesian(
+								CENTER,
+								CENTER,
+								RADIUS + 2,
+								angle,
+							);
+							return (
+								<circle
+									cx={pos.x}
+									cy={pos.y}
+									r="5"
+									fill="#f0a030"
+									style={{
+										filter: "drop-shadow(0 0 4px rgba(240,160,48,0.8))",
+										transition: "all 0.25s",
+									}}
+								/>
+							);
+						})()}
+					</g>
 
-        {/* Center temperature display */}
-        <div style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          pointerEvents: 'none',
-        }}>
-          <span style={{
-            fontFamily: MON,
-            fontSize: 32,
-            fontWeight: 900,
-            color: mercuryColor,
-            lineHeight: 1,
-            textShadow: '0 0 10px rgba(0,0,0,0.8)',
-            transition: 'color 1s',
-          }}>
-            {Math.floor(dispCurrent)}°
-          </span>
-          <span style={{
-            fontFamily: MON,
-            fontSize: 10,
-            fontWeight: 900,
-            color: '#8a6a50',
-            marginTop: 2,
-            letterSpacing: 1,
-          }}>
-            CURRENT
-          </span>
-        </div>
-      </div>
+					{/* Max/Min limit markers */}
+					{(() => {
+						const maxAngle = percentToAngle(maxTempPct);
+						const minAngle = percentToAngle(minTempPct);
+						const maxPos = polarToCartesian(
+							CENTER,
+							CENTER,
+							RADIUS + 2,
+							maxAngle,
+						);
+						const minPos = polarToCartesian(
+							CENTER,
+							CENTER,
+							RADIUS + 2,
+							minAngle,
+						);
 
-      {/* Bottom info panel */}
-      <div style={{
-        marginTop: 16,
-        display: 'flex',
-        gap: 16,
-        alignItems: 'center',
-      }}>
-        {/* Target display */}
-        <div style={{
-          backgroundColor: '#3a1e04',
-          border: '1px solid #d97706',
-          borderRadius: 4,
-          padding: '6px 12px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          boxShadow: '0 0 8px rgba(217,119,6,0.4)',
-        }}>
-          <span style={{
-            fontFamily: MON,
-            fontSize: 14,
-            fontWeight: 900,
-            color: '#f0a030',
-            lineHeight: 1,
-          }}>
-            {dispTarget}°
-          </span>
-          <span style={{
-            fontFamily: MON,
-            fontSize: 8,
-            fontWeight: 900,
-            color: '#8a6a50',
-            letterSpacing: 1,
-            marginTop: 2,
-          }}>
-            TARGET
-          </span>
-        </div>
+						return (
+							<>
+								{/* Max marker */}
+								<circle
+									cx={maxPos.x}
+									cy={maxPos.y}
+									r="4"
+									fill="#d97706"
+								/>
+								{/* Min marker */}
+								<circle
+									cx={minPos.x}
+									cy={minPos.y}
+									r="4"
+									fill="#3a70a8"
+								/>
+							</>
+						);
+					})()}
 
-        {/* Min/Max display */}
-        <div style={{
-          display: 'flex',
-          gap: 8,
-        }}>
-          <div style={{
-            backgroundColor: '#1a3050',
-            borderRadius: 4,
-            padding: '6px 10px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-          }}>
-            <span style={{
-              fontFamily: MON,
-              fontSize: 12,
-              fontWeight: 900,
-              color: '#80b0d8',
-              lineHeight: 1,
-            }}>
-              {minTemp}°
-            </span>
-            <span style={{
-              fontFamily: MON,
-              fontSize: 7,
-              fontWeight: 900,
-              color: '#4a6a80',
-              marginTop: 2,
-            }}>
-              MIN
-            </span>
-          </div>
+					{/* Center glass cover effect */}
+					<circle
+						cx={CENTER}
+						cy={CENTER}
+						r={INNER_RADIUS - 10}
+						fill="url(#glassGradient)"
+						opacity="0.1"
+					/>
 
-          <div style={{
-            backgroundColor: '#7a3808',
-            borderRadius: 4,
-            padding: '6px 10px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-          }}>
-            <span style={{
-              fontFamily: MON,
-              fontSize: 12,
-              fontWeight: 900,
-              color: '#f0c060',
-              lineHeight: 1,
-            }}>
-              {maxTemp}°
-            </span>
-            <span style={{
-              fontFamily: MON,
-              fontSize: 7,
-              fontWeight: 900,
-              color: '#8a6a50',
-              marginTop: 2,
-            }}>
-              MAX
-            </span>
-          </div>
-        </div>
-      </div>
+					<defs>
+						<radialGradient id="glassGradient" cx="30%" cy="30%">
+							<stop
+								offset="0%"
+								stopColor="white"
+								stopOpacity="0.3"
+							/>
+							<stop
+								offset="100%"
+								stopColor="white"
+								stopOpacity="0"
+							/>
+						</radialGradient>
+					</defs>
+				</svg>
 
-      {/* Legend */}
-      <div style={{
-        marginTop: 12,
-        display: 'flex',
-        gap: 12,
-        justifyContent: 'center',
-      }}>
-        {[
-          { color: '#d97706', label: 'max limit' },
-          { color: '#f0a030', label: 'target' },
-          { color: '#3a70a8', label: 'min limit' },
-        ].map(({ color, label }) => (
-          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: color }} />
-            <span style={{
-              fontFamily: MON,
-              fontSize: 9,
-              fontWeight: 900,
-              color: '#8a6a50',
-              textTransform: 'uppercase',
-              letterSpacing: 0.5,
-            }}>
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+				{/* Center temperature display */}
+				<div
+					style={{
+						position: "absolute",
+						top: "50%",
+						left: "50%",
+						transform: "translate(-50%, -50%)",
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						justifyContent: "center",
+						pointerEvents: "none",
+					}}
+				>
+					<span
+						style={{
+							fontFamily: MON,
+							fontSize: 32,
+							fontWeight: 900,
+							color: mercuryColor,
+							lineHeight: 1,
+							textShadow: "0 0 10px rgba(0,0,0,0.8)",
+							transition: "color 1s",
+						}}
+					>
+						{Math.floor(dispCurrent)}°
+					</span>
+					<span
+						style={{
+							fontFamily: MON,
+							fontSize: 10,
+							fontWeight: 900,
+							color: "#8a6a50",
+							marginTop: 2,
+							letterSpacing: 1,
+						}}
+					>
+						CURRENT
+					</span>
+				</div>
+			</div>
+
+			{/* Bottom info panel */}
+			<div
+				style={{
+					marginTop: 16,
+					display: "flex",
+					gap: 16,
+					alignItems: "center",
+				}}
+			>
+				{/* Target display */}
+				<div
+					style={{
+						backgroundColor: "#3a1e04",
+						border: "1px solid #d97706",
+						borderRadius: 4,
+						padding: "6px 12px",
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						boxShadow: "0 0 8px rgba(217,119,6,0.4)",
+					}}
+				>
+					<span
+						style={{
+							fontFamily: MON,
+							fontSize: 14,
+							fontWeight: 900,
+							color: "#f0a030",
+							lineHeight: 1,
+						}}
+					>
+						{dispTarget}°
+					</span>
+					<span
+						style={{
+							fontFamily: MON,
+							fontSize: 8,
+							fontWeight: 900,
+							color: "#8a6a50",
+							letterSpacing: 1,
+							marginTop: 2,
+						}}
+					>
+						TARGET
+					</span>
+				</div>
+
+				{/* Min/Max display */}
+				<div
+					style={{
+						display: "flex",
+						gap: 8,
+					}}
+				>
+					<div
+						style={{
+							backgroundColor: "#1a3050",
+							borderRadius: 4,
+							padding: "6px 10px",
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+						}}
+					>
+						<span
+							style={{
+								fontFamily: MON,
+								fontSize: 12,
+								fontWeight: 900,
+								color: "#80b0d8",
+								lineHeight: 1,
+							}}
+						>
+							{minTemp}°
+						</span>
+						<span
+							style={{
+								fontFamily: MON,
+								fontSize: 7,
+								fontWeight: 900,
+								color: "#4a6a80",
+								marginTop: 2,
+							}}
+						>
+							MIN
+						</span>
+					</div>
+
+					<div
+						style={{
+							backgroundColor: "#7a3808",
+							borderRadius: 4,
+							padding: "6px 10px",
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+						}}
+					>
+						<span
+							style={{
+								fontFamily: MON,
+								fontSize: 12,
+								fontWeight: 900,
+								color: "#f0c060",
+								lineHeight: 1,
+							}}
+						>
+							{maxTemp}°
+						</span>
+						<span
+							style={{
+								fontFamily: MON,
+								fontSize: 7,
+								fontWeight: 900,
+								color: "#8a6a50",
+								marginTop: 2,
+							}}
+						>
+							MAX
+						</span>
+					</div>
+				</div>
+			</div>
+
+			{/* Legend */}
+			<div
+				style={{
+					marginTop: 12,
+					display: "flex",
+					gap: 12,
+					justifyContent: "center",
+				}}
+			>
+				{[
+					{ color: "#d97706", label: "max limit" },
+					{ color: "#f0a030", label: "target" },
+					{ color: "#3a70a8", label: "min limit" },
+				].map(({ color, label }) => (
+					<div
+						key={label}
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 4,
+						}}
+					>
+						<div
+							style={{
+								width: 8,
+								height: 8,
+								borderRadius: "50%",
+								backgroundColor: color,
+							}}
+						/>
+						<span
+							style={{
+								fontFamily: MON,
+								fontSize: 9,
+								fontWeight: 900,
+								color: "#8a6a50",
+								textTransform: "uppercase",
+								letterSpacing: 0.5,
+							}}
+						>
+							{label}
+						</span>
+					</div>
+				))}
+			</div>
+		</div>
+	);
 }
