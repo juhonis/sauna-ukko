@@ -299,18 +299,28 @@ function App() {
           return;
         }
 
-        // Place as parent
-        const slotUpdate =
-          isMaleSlot
-            ? { hotSlotIndex: 0, coolSlotIndex: null }
-            : { hotSlotIndex: 1, coolSlotIndex: null };
-        updateUkko(ukkoId, {
-          status: "in_sauna",
-          locationId: saunaId,
-          yardPosition: null,
-          ...slotUpdate,
-        });
-        return;
+    // Place as parent - update both ukko AND hut state
+      const slotUpdate =
+        isMaleSlot
+          ? { hotSlotIndex: 0, coolSlotIndex: null }
+          : { hotSlotIndex: 1, coolSlotIndex: null };
+      updateUkko(ukkoId, {
+        status: "in_sauna",
+        locationId: saunaId,
+        yardPosition: null,
+        ...slotUpdate,
+      });
+      
+      // Update hut state to track parent IDs
+      const { updateSpecialBuilding } = useGameStore.getState();
+      updateSpecialBuilding(saunaId, {
+        heritageHutState: {
+          ...hutState,
+          parentMaleId: isMaleSlot ? ukkoId : hutState.parentMaleId,
+          parentFemaleId: isFemaleSlot ? ukkoId : hutState.parentFemaleId,
+        },
+      });
+      return;
       }
 
       // Cooling slot: Only for the heir (if one exists)
