@@ -7,29 +7,29 @@ interface ProcessingUkko {
 	startTime: number;
 }
 
-interface SpiritForgeProcessorProps {
-	forgeId: string;
+interface SpiritUuniProcessorProps {
+	uuniId: string;
 	slotCount: number;
 }
 
-export function SpiritForgeProcessor({
-	forgeId,
+export function SpiritUuniProcessor({
+	uuniId,
 	slotCount,
-}: SpiritForgeProcessorProps) {
+}: SpiritUuniProcessorProps) {
 	const { ukkos, specialBuildings, addHenki, removeUkko } = useGameStore();
 	const [processingUkkos, setProcessingUkkos] = useState<ProcessingUkko[]>(
 		[],
 	);
 
-	// Get the Spirit Forge and ukkos in it
-	const spiritForge = specialBuildings.find((sb) => sb.id === forgeId);
-	const ukkosInForge = ukkos.filter((u) => u.locationId === forgeId);
+	// Get the Spirit Uuni and ukkos in it
+	const spiritUuni = specialBuildings.find((sb) => sb.id === uuniId);
+	const ukkosInUuni = ukkos.filter((u) => u.locationId === uuniId);
 
 	useEffect(() => {
-		if (!spiritForge) return;
+		if (!spiritUuni) return;
 
 		// Check for new dead ukkos that should start processing
-		const deadUkkosInForge = ukkosInForge.filter(
+		const deadUkkosInUuni = ukkosInUuni.filter(
 			(u) =>
 				u.status === "dead" &&
 				!processingUkkos.some((p) => p.id === u.id),
@@ -60,8 +60,8 @@ export function SpiritForgeProcessor({
 
 		// Add new dead ukkos to processing (if slots available)
 		const availableSlots = slotCount - processingUkkos.length;
-		if (deadUkkosInForge.length > 0 && availableSlots > 0) {
-			const newUkkos = deadUkkosInForge
+		if (deadUkkosInUuni.length > 0 && availableSlots > 0) {
+			const newUkkos = deadUkkosInUuni
 				.slice(0, availableSlots)
 				.map((u) => ({ id: u.id, startTime: now }));
 
@@ -70,16 +70,16 @@ export function SpiritForgeProcessor({
 			}
 		}
 	}, [
-		ukkosInForge,
+		ukkosInUuni,
 		processingUkkos,
-		spiritForge,
+		spiritUuni,
 		addHenki,
 		removeUkko,
 		slotCount,
 		ukkos,
 	]);
 
-	if (!spiritForge || processingUkkos.length === 0) return null;
+	if (!spiritUuni || processingUkkos.length === 0) return null;
 
 	return (
 		<div className="absolute inset-0 pointer-events-none z-30">
@@ -92,7 +92,7 @@ export function SpiritForgeProcessor({
 				const progress = Math.min((elapsed / 5000) * 100, 100);
 				const slotIndex = ukko.hotSlotIndex ?? index;
 
-				// Position based on slot index (2x2 grid for Spirit Forge)
+				// Position based on slot index (2x2 grid for Spirit Uuni)
 				const col = slotIndex % 2;
 				const row = Math.floor(slotIndex / 2);
 				const left = `${25 + col * 50}%`;

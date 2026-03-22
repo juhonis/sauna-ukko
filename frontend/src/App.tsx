@@ -175,14 +175,14 @@ function App() {
 			const type = parts[2];
 			const slotIndex = parts[3] ? parseInt(parts[3], 10) : null;
 
-			// Check if this is a special building (Spirit Forge)
+			// Check if this is a special building (Spirit Uuni)
 			const targetBuilding = [...saunas, ...specialBuildings].find(
 				(s) => s.id === saunaId,
 			);
 			if (!targetBuilding || slotIndex === null) return;
 
-			// Spirit Forge handling
-			if (targetBuilding.blueprintKey === "SPIRIT_FORGE") {
+			// Spirit Uuni handling
+			if (targetBuilding.blueprintKey === "SPIRIT_UUNI") {
 				const isHot = type === "hot";
 				const maxSlots = isHot
 					? targetBuilding.slots
@@ -213,12 +213,12 @@ function App() {
 
 				if (isSlotOccupied && !isAlreadyInSlot) {
 					console.log(
-						`[DND] Prevented drop: Slot ${slotIndex} in Spirit Forge is occupied.`,
+						`[DND] Prevented drop: Slot ${slotIndex} in Spirit Uuni is occupied.`,
 					);
 					return;
 				}
 
-				// Place ukko in Spirit Forge
+				// Place ukko in Spirit Uuni
 				const status = isHot ? "in_sauna" : "cooling_off";
 				const slotUpdate = isHot
 					? { hotSlotIndex: slotIndex, coolSlotIndex: null }

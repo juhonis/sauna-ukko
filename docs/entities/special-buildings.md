@@ -23,14 +23,14 @@ Maine is spent on global infrastructure:
 
 ---
 
-## 2. The Spirit Forge (Henkipaja)
+## 2. The Spirit Uuni (Henkipaja)
 **Type:** The Soul Processor
 **Cost:** 0 löyly | can only have one | **Size:** 2x2 Grid
 
-The Spirit Forge replaces the "Bury" button. It is a mystical furnace burning at a constant **1,000°C**.
+The Spirit Uuni replaces the "Bury" button. It is a mystical furnace burning at a constant **1,000°C**.
 
 ### A. The Forging Ritual
-*   **Action:** Dead Ukkos must be dragged and dropped onto the Spirit Forge.
+*   **Action:** Dead Ukkos must be dragged and dropped onto the Spirit Uuni.
 *   **Rewards:**
     *   **Sisu:** Standard Sisu reward is granted upon dropping.
     *   **Henki:** Grants **+1 Henki (Spirit)** point per Ukko processed.
@@ -42,7 +42,7 @@ The Spirit Forge replaces the "Bury" button. It is a mystical furnace burning at
 **Type:** Global Blueprint Ascension
 **Interaction:** Menu within the Commerce Hub (Q4)
 
-The Henki Altar uses the souls processed in the Forge to permanently empower your village's technology.
+The Henki Altar uses the souls processed in the Uuni to permanently empower your village's technology.
 
 ### A. Ascension Tiers
 **Cost:** 500 Henki per Tier.
@@ -84,7 +84,7 @@ Maine represents your village's reach. Spending it expands your physical and eco
 # Why these systems work together:
 
 1.  **The Social Stat finally matters:** Previously, Social was just a small bonus. Now, it is the engine for **Maine**, which is the only way to get a bigger grid and a global Löyly multiplier.
-2.  **The "Drag to Claim" Mechanic:** By making the Spirit Forge mandatory, you add a "Physical Task" to the graveyard management. It feels more intentional to "forge" a spirit than to just click a "Bury" button.
+2.  **The "Drag to Claim" Mechanic:** By making the Spirit Uuni mandatory, you add a "Physical Task" to the graveyard management. It feels more intentional to "uuni" a spirit than to just click a "Bury" button.
 3.  **Grid Strategy:** The village map starts small (12x6). You will quickly run out of room. This makes the **Maine** expansion feel like a huge relief and a powerful reward.
 4.  **Long-Term Goals:** Ascension (Henki) and Expansion (Maine) provide goals that will take days or weeks to achieve, keeping the "Number Get Higher" loop fresh.
 
@@ -93,4 +93,4 @@ Maine represents your village's reach. Spending it expands your physical and eco
 ### Technical Implementation Note:
 
 *   **Village Map Expansion:** In `useGameStore.ts`, the `VILLAGE_MAP_CONFIG` should be moved from a constant to a piece of **State** so that the columns can be increased dynamically.
-*   **The 1,000°C Check:** The Spirit Forge doesn't need a slider. Its temperature is hardcoded. When an Ukko is dropped there, if `ukko.status === 'dead'`, it triggers the `removeUkko` logic but adds the `Henki` bonus.
+*   **The 1,000°C Check:** The Spirit Uuni doesn't need a slider. Its temperature is hardcoded. When an Ukko is dropped there, if `ukko.status === 'dead'`, it triggers the `removeUkko` logic but adds the `Henki` bonus.

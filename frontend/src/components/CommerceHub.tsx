@@ -38,7 +38,7 @@ export default function CommerceHub() {
 					const showTooltip =
 						tab.id === "shop" && saunas.length === 0;
 					const showSpecialTooltip =
-						tab.id === "special" && hasDeadUkko;
+						tab.id === "special" && hasDeadUkko && buriedUkkos.length === 0;
 
 					return (
 						<div key={tab.id} className="relative">

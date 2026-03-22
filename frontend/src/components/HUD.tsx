@@ -73,7 +73,7 @@ export function HUD() {
 						</p>
 					</div>
 				</div>
-				{/* Henki - only show if Spirit Forge is built */}
+				{/* Henki - only show if Spirit Uuni is built */}
 				{specialBuildings.length > 0 && (
 					<div className="flex items-center gap-3">
 						<span className="text-xl">🔥</span>

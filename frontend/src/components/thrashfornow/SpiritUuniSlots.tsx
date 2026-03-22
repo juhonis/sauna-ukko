@@ -1,25 +1,25 @@
 import { useDroppable } from "@dnd-kit/core";
 
-interface SpiritForgeSlotsProps {
-	forgeId: string;
+interface SpiritUuniSlotsProps {
+	uuniId: string;
 	slotCount: number;
 	cellSize: number;
 	gap: number;
 }
 
-export function SpiritForgeSlots({
-	forgeId,
+export function SpiritUuniSlots({
+	uuniId,
 	slotCount,
 	cellSize,
 	gap,
-}: SpiritForgeSlotsProps) {
-	// Create slots for Spirit Forge
+}: SpiritUuniSlotsProps) {
+	// Create slots for Spirit Uuni
 	return (
 		<>
 			{Array.from({ length: slotCount }).map((_, slotIndex) => (
-				<SpiritForgeSlot
+				<SpiritUuniSlot
 					key={slotIndex}
-					forgeId={forgeId}
+					uuniId={uuniId}
 					slotIndex={slotIndex}
 					cellSize={cellSize}
 					gap={gap}
@@ -30,26 +30,26 @@ export function SpiritForgeSlots({
 	);
 }
 
-interface SpiritForgeSlotProps {
-	forgeId: string;
+interface SpiritUuniSlotProps {
+	uuniId: string;
 	slotIndex: number;
 	cellSize: number;
 	gap: number;
 	totalSlots: number;
 }
 
-function SpiritForgeSlot({
-	forgeId,
+function SpiritUuniSlot({
+	uuniId,
 	slotIndex,
 	cellSize,
 	gap,
 	totalSlots,
-}: SpiritForgeSlotProps) {
+}: SpiritUuniSlotProps) {
 	const { setNodeRef, isOver } = useDroppable({
-		id: `sauna:${forgeId}:hot:${slotIndex}`,
+		id: `sauna:${uuniId}:hot:${slotIndex}`,
 	});
 
-	// Position slots in a grid within the 2x2 Spirit Forge
+	// Position slots in a grid within the 2x2 Spirit Uuni
 	const cols = 2;
 	const rows = Math.ceil(totalSlots / cols);
 	const col = slotIndex % cols;

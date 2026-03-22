@@ -320,9 +320,9 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<
 	string,
 	SpecialBuildingBlueprint
 > = {
-	SPIRIT_FORGE: {
-		id: "SPIRIT_FORGE",
-		name: "The Spirit Forge",
+	SPIRIT_UUNI: {
+		id: "SPIRIT_UUNI",
+		name: "The Spirit Uuni",
 		icon: "⚒️",
 		description:
 			"A mystical furnace burning at 1,000°C. Processes dead Ukkos into Sisu and Henki.",
