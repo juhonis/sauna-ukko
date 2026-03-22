@@ -343,7 +343,7 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<string, SpecialBuildingBlueprin
         limitStoneQuality: 1,
         limitInsulation: 1,
         baseMinTemp: 60,
-        baseMaxTemp: 80,
+        baseMaxTemp: 60,
         tempPerLevel: 0,
         heatingSpeed: 2,
         baseBurst: 0,
