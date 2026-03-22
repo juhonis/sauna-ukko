@@ -71,9 +71,13 @@ export interface GameState {
 	hardReset: () => void;
 	isResetting: boolean;
 
-	// Löyly tracking
-	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
-	loylyPerSecond: number;
+  // Löyly tracking
+  loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
+  loylyPerSecond: number;
+  
+  // Maine multiplier tracking (for HUD display - rolling average)
+  maineMultiplierHistory: number[]; // Last second (12 ticks) of multipliers
+  maineMultiplierAverage: number; // Average multiplier over last second
 
   // Draft prestige
   draftPrestigeLevel: number;
@@ -120,9 +124,13 @@ export const useGameStore = create<GameState>()(
 	selectedUkkoId: null,
 	buildingBlueprint: null,
 
-	// Löyly tracking (5 second rolling window = 60 ticks)
-	loylyHistory: [],
-	loylyPerSecond: 0,
+  // Löyly tracking (5 second rolling window = 60 ticks)
+  loylyHistory: [],
+  loylyPerSecond: 0,
+  
+  // Maine multiplier tracking (1 second rolling window = 12 ticks)
+  maineMultiplierHistory: [],
+  maineMultiplierAverage: 1,
 
 	// Draft prestige
 	draftPrestigeLevel: 0,
@@ -517,22 +525,29 @@ export const useGameStore = create<GameState>()(
 			};
 		}),
 
-		// --- THE HEARTBEAT ---
-		tick: () => {
-			const currentState = get();
-			const nextState = runGameTick(currentState);
-			
-			// Track löyly for per-second calculation
-			const loylyGained = nextState.loyly - currentState.loyly;
-			const newHistory = [...currentState.loylyHistory, loylyGained].slice(-60); // Keep last 60 ticks (5 sec)
-			const newLoylyPerSecond = newHistory.reduce((sum, val) => sum + val, 0) / 5;
-			
-			set({
-				...nextState,
-				loylyHistory: newHistory,
-				loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10 // Round to 1 decimal
-			});
-		},
+    // --- THE HEARTBEAT ---
+    tick: () => {
+      const currentState = get();
+      const nextState = runGameTick(currentState);
+
+      // Track löyly for per-second calculation
+      const loylyGained = nextState.loyly - currentState.loyly;
+      const newHistory = [...currentState.loylyHistory, loylyGained].slice(-60); // Keep last 60 ticks (5 sec)
+      const newLoylyPerSecond = newHistory.reduce((sum, val) => sum + val, 0) / 5;
+
+      // Track Maine multiplier (rolling average over last second = 12 ticks)
+      const maineMultiplier = 1 + (currentState.maine * 0.0001);
+      const newMultiplierHistory = [...currentState.maineMultiplierHistory, maineMultiplier].slice(-12); // Keep last 12 ticks (1 sec)
+      const newMultiplierAverage = newMultiplierHistory.reduce((sum, val) => sum + val, 0) / newMultiplierHistory.length;
+
+      set({
+        ...nextState,
+        loylyHistory: newHistory,
+        loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10, // Round to 1 decimal
+        maineMultiplierHistory: newMultiplierHistory,
+        maineMultiplierAverage: Math.round(newMultiplierAverage * 1000) / 1000 // Round to 3 decimals
+      });
+    },
 
 		isPaused: false,
 		setPaused: (paused) => set({ isPaused: paused }),

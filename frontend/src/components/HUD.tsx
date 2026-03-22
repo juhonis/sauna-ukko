@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 
 export function HUD() {
-  const { loyly, sisu, henki, maine, specialBuildings, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond } = useGameStore();
+  const { loyly, sisu, henki, maine, specialBuildings, isPaused, setPaused, totalTicks, hardReset, loylyPerSecond, maineMultiplierAverage } = useGameStore();
 	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
@@ -16,11 +16,26 @@ export function HUD() {
 				<div className="flex items-center gap-3">
 					<span className="text-xl">💨</span>
 					<div>
-						<p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
-						<div className="flex items-baseline gap-2">
-							<p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
-							<p className="text-xs font-bold text-stone-500 leading-tight">+{loylyPerSecond}/s</p>
-						</div>
+          <p className="text-[10px] uppercase tracking-widest text-stone-500 font-bold leading-tight">Löyly</p>
+          <div className="flex items-baseline gap-2">
+            <p className="text-lg font-black text-amber-50 leading-tight">{Math.floor(loyly)}</p>
+            <p className="text-xs font-bold text-stone-500 leading-tight">+{loylyPerSecond}/s</p>
+            {/* Maine multiplier - show if any Maine exists */}
+            {maine > 0 && (
+              <div 
+                className="group relative"
+                title={`${maine} Maine providing +${(maine * 0.1).toFixed(1)}% bonus`}
+              >
+                <span className="text-[10px] font-black text-cyan-400">
+                  +{((maineMultiplierAverage - 1) * 100).toFixed(1)}%
+                </span>
+                {/* Tooltip */}
+                <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-stone-900 border border-cyan-700 rounded text-[9px] font-black text-cyan-400 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+                  {maine} Maine = +{(maine * 0.1).toFixed(1)}% Löyly
+                </div>
+              </div>
+            )}
+          </div>
 					</div>
 				</div>
 				<div className="flex items-center gap-3">

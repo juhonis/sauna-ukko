@@ -341,13 +341,17 @@ export const runGameTick = (state: GameState) => {
         return u;
     });
     
-    //console.log(state.totalTicks);
-    return {
-        ...state,
-        totalTicks: state.totalTicks + 1,
-        loyly: state.loyly + extraLoyly,
-        sisu: state.sisu + sisuGainedThisTick,
-        saunas: updatedSaunas,
-        ukkos: updatedUkkos
-    };
+  // Apply Maine multiplier to löyly generation (every 1 Maine = +0.01%)
+  const maineMultiplier = 1 + (state.maine * 0.0001);
+  const loylyAfterMultiplier = extraLoyly * maineMultiplier;
+
+  //console.log(state.totalTicks);
+  return {
+    ...state,
+    totalTicks: state.totalTicks + 1,
+    loyly: state.loyly + loylyAfterMultiplier,
+    sisu: state.sisu + sisuGainedThisTick,
+    saunas: updatedSaunas,
+    ukkos: updatedUkkos
+  };
 };
