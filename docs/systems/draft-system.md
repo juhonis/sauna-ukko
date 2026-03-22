@@ -16,6 +16,91 @@ The Public Sauna is where you recruit new Ukkos using **Sisu**. There are 4 draf
 
 ---
 
+## Prestige System
+
+Upgrade the entire Public Sauna to unlock higher-tier drafts with better stats. Each prestige level affects all 4 draft tiers simultaneously.
+
+### Prestige Mechanics
+
+| Property | Value |
+|----------|-------|
+| **Cost** | 50,000 Sisu per prestige |
+| **Cost Scaling** | ×5 for each subsequent prestige (50K → 250K → 1.25M → ...) |
+| **Stat Bonus** | +25% base stats per prestige level |
+| **Tier Names** | Roman numerals (I, II, III, IV, etc.) |
+| **Rarity Chances** | Unchanged |
+| **Traits** | Same pool, same count per rarity |
+
+### Tier Progression
+
+| Prestige Level | Volunteer | Hero | Legend | Grandmaster |
+|----------------|-----------|------|--------|-------------|
+| **0** (Base) | Volunteer | Hero | Legend | Grandmaster |
+| **I** | Volunteer I | Hero I | Legend I | Grandmaster I |
+| **II** | Volunteer II | Hero II | Legend II | Grandmaster II |
+| **III** | Volunteer III | Hero III | Legend III | Grandmaster III |
+| ... | ... | ... | ... | ... |
+
+### Stat Scaling Formula
+
+```
+finalStat = baseStat × (1 + (prestigeLevel × 0.25))
+```
+
+**Example with +25% per prestige:**
+- Prestige 0: 100 HP (base)
+- Prestige I: 125 HP (+25%)
+- Prestige II: 150 HP (+50%)
+- Prestige III: 175 HP (+75%)
+
+### Cost Scaling
+
+| Prestige Level | Cost | Cumulative Cost |
+|----------------|------|-----------------|
+| **I** | 50,000 Sisu | 50,000 |
+| **II** | 250,000 Sisu | 300,000 |
+| **III** | 1,250,000 Sisu | 1,550,000 |
+| **IV** | 6,250,000 Sisu | 7,800,000 |
+
+---
+
+## Gender System (Sauna-Akka)
+
+Ukkos can be either **male** (Ukko) or **female** (Akka). This is a gender field that affects trait pools. **Note: Females are locked until the first Draft Prestige level.**
+
+### Gender Roll Chance (Prestige I+)
+
+| Gender | Chance |
+|--------|--------|
+| **Male (Ukko)** | 90% |
+| **Female (Akka)** | 10% |
+
+### Trait Pools by Gender
+
+**Male Ukko Traits:**
+- HeatLover, SisuSpirit, IronLungs, FastRecover
+- Masochist (neutral)
+- Fragile, HeavyDrinker, Stubborn
+
+**Female Akka Traits:**
+- TBD
+### Implementation
+
+Add `gender: 'male' | 'female'` field to Ukko interface:
+
+```typescript
+type UkkoGender = 'male' | 'female';
+
+interface Ukko {
+  // ... existing fields
+  gender: UkkoGender;
+}
+```
+
+Trait pools are selected based on gender during generation in `ukkoGenerator.ts`.
+
+---
+
 ## Rarity Multipliers
 
 | Rarity | Stat Budget | Sisu Multiplier | Trait Count |
@@ -31,10 +116,10 @@ The Public Sauna is where you recruit new Ukkos using **Sisu**. There are 4 draf
 
 Ukkos are generated with traits based on their rarity:
 - **Common/Rare**: 1 trait
-- **Epic**: 2 traits  
+- **Epic**: 2 traits
 - **Legendary**: 3 traits
 
-### Trait Weights
+### Male Ukko Trait Weights
 
 | Trait | Type | Weight | Effect |
 |-------|------|--------|--------|
@@ -47,11 +132,85 @@ Ukkos are generated with traits based on their rarity:
 | **HeavyDrinker** | Negative | 15 | Must drink every 12 ticks or -50% Stamina |
 | **Stubborn** | Negative | 12 | Cannot be moved from hot seat unless fainted |
 
+### Female Akka Trait Weights
+
+- TBD
+
 ---
 
 ## Implementation Notes
 
-- Draft costs are defined in `constants/game.ts` as `DRAFT_COSTS`
-- Tier probabilities are in `ukkoGenerator.ts` `generateRandomUkko()` function
-- Trait weights are in `ukkoGenerator.ts` `TRAIT_WEIGHTS` array
-- Free Volunteer rolls are tracked in `freeVolunteerRolls` (starts at 3)
+### State Management
+
+**Store Fields:**
+```typescript
+draftPrestigeLevel: number // Current prestige level
+gender: 'male' | 'female' // Added to Ukko interface
+```
+
+### Cost Calculation
+
+**Prestiged Cost Formula:**
+```
+cost = baseCost × (5 ^ prestigeLevel)
+```
+
+### Files to Modify
+
+1. **constants/game.ts**
+   - Add `DRAFT_PRESTIGE_COST = 50000`
+
+2. **types/game.ts**
+   - Add `gender: 'male' | 'female'` to Ukko interface
+   - Add female traits to `UkkoTrait` type
+   - Add `AKKA_TRAIT_DESCRIPTIONS`
+
+3. **store/useGameStore.ts**
+   - Add `draftPrestigeLevel: number`
+   - Add `upgradeDraftPrestige()` action
+   - Modify `refreshDraft()` to apply prestige stat bonus
+
+4. **engine/ukkoGenerator.ts**
+   - Add gender roll (90% male, 10% female)
+   - Select trait pool based on gender
+   - Apply prestige stat multiplier
+
+5. **components/PublicSauna.tsx**
+   - Add prestige button (50K Sisu)
+   - Display current tier names with Roman numerals
+   - Show gender indicator (♂/♀) on ukko cards
+
+---
+
+## UI Mockup
+
+```
+┌─────────────────────────────────────────────┐
+│  Public Sauna Board                    [?]  │
+├─────────────────────────────────────────────┤
+│                                       Prestige│
+│  Tier: Hero II (Prestige Level 2)           │
+│                                              │
+│  ┌───────────────────────────────────────┐  │
+│  │ [Prestige for 250,000 Sisu]           │  │
+│  │ All tiers upgrade to III              │  │
+│  │ Stats: +75%                           │  │
+│  └───────────────────────────────────────┘  │
+│                                              │
+│  [Volunteer II] [Hero II] [Legend II] [GM II]
+│                                              │
+│  ┌─────────┐ ┌─────────┐ ┌─────────┐       │
+│  │ ♂ Pekka │ │ ♀ Liisa │ │ ♂ Matti │       │
+│  │ Common  │ │ Rare    │ │ Epic    │       │
+│  └─────────┘ └─────────┘ └─────────┘       │
+└─────────────────────────────────────────────┘
+```
+
+---
+
+## Notes
+
+- Prestige has **no hard cap** - costs scale infinitely with ×5 multiplier
+- Roman numerals: I, II, III, IV, V, VI, VII, VIII, IX, X, etc.
+- Gender roll is independent of rarity
+- Female Ukkos (Akkas) are statistically identical except for trait pools

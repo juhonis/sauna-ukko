@@ -193,8 +193,12 @@ Social Multiplier:
 - [ ] **Sauna hattu** - Some kind of item, once added, cannot be removed
   - Some buffs idk
 
-- [ ] **Burn saunas** - Unlock ability, maybe also rng chance
+- [x] **Burn saunas** - Unlock ability, maybe also rng chance
   - Kills all the ukkos inside
+
+- [ ] **Prestige Public Sauna** 
+  - all rolls upgrade to higher tier
+  - possible unlock Akkas 
 ---
 
 ## 4. Implementation Notes
