@@ -157,18 +157,18 @@ export interface Sauna {
 
 	visual: SaunaVisual;
 
-  // Spa-specific state (only used by THE_SPA)
-  spaState?: {
-    coolingEndTime: number | null;
-    hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
-  };
-  
-  // Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
-  heritageHutState?: {
-    parentMaleId: string | null; // ID of male Ukko locked in hut
-    parentFemaleId: string | null; // ID of female Akka locked in hut
-    heirCreated: boolean; // Whether heir has been bred from these parents
-  };
+	// Spa-specific state (only used by THE_SPA)
+	spaState?: {
+		coolingEndTime: number | null;
+		hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
+	};
+
+	// Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
+	heritageHutState?: {
+		parentMaleId: string | null; // ID of male Ukko locked in hut
+		parentFemaleId: string | null; // ID of female Akka locked in hut
+		heirCreated: boolean; // Whether heir has been bred from these parents
+	};
 }
 
 export type SpecialBuilding = Sauna;

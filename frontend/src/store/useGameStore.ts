@@ -2,10 +2,10 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { v4 as uuidv4 } from "uuid";
 import {
-  type Ukko,
-  type Sauna,
-  type CoolingZone,
-  type SpecialBuilding,
+	type Ukko,
+	type Sauna,
+	type CoolingZone,
+	type SpecialBuilding,
 } from "../types/game";
 import { runGameTick } from "../engine/tickEngine";
 import { generateHeir } from "../engine/heirGenerator";
@@ -117,12 +117,12 @@ export interface GameState {
 	henkiTier: number;
 	upgradeHenkiTier: () => void;
 
-  // Village Grid Expansion
-  villageGridCols: number;
-  expandVillageGrid: () => void;
-  
-  // Heritage Hut Breeding
-  breedHeritageHutParents: (hutId: string) => void;
+	// Village Grid Expansion
+	villageGridCols: number;
+	expandVillageGrid: () => void;
+
+	// Heritage Hut Breeding
+	breedHeritageHutParents: (hutId: string) => void;
 }
 
 export const useGameStore = create<GameState>()(
@@ -196,61 +196,68 @@ export const useGameStore = create<GameState>()(
 					return {};
 				}),
 
-  expandVillageGrid: () =>
-    set((state) => {
-      const MAX_COLS = 30;
-      if (state.villageGridCols < MAX_COLS) {
-        return {
-          villageGridCols: Math.min(
-            state.villageGridCols + 2,
-            MAX_COLS,
-          ),
-        };
-      }
-      return {};
-    }),
+			expandVillageGrid: () =>
+				set((state) => {
+					const MAX_COLS = 30;
+					if (state.villageGridCols < MAX_COLS) {
+						return {
+							villageGridCols: Math.min(
+								state.villageGridCols + 2,
+								MAX_COLS,
+							),
+						};
+					}
+					return {};
+				}),
 
-  // Heritage Hut Breeding
-  breedHeritageHutParents: (hutId) =>
-    set((state) => {
-      const hut = state.specialBuildings.find(
-        (sb) => sb.id === hutId && sb.blueprintKey === "THE_HERITAGE_HUT",
-      );
-      if (!hut || !hut.heritageHutState) return {};
+			// Heritage Hut Breeding
+			breedHeritageHutParents: (hutId) =>
+				set((state) => {
+					const hut = state.specialBuildings.find(
+						(sb) =>
+							sb.id === hutId &&
+							sb.blueprintKey === "THE_HERITAGE_HUT",
+					);
+					if (!hut || !hut.heritageHutState) return {};
 
-      const { parentMaleId, parentFemaleId, heirCreated } = hut.heritageHutState;
-      if (heirCreated) return {}; // Already bred from these parents
+					const { parentMaleId, parentFemaleId, heirCreated } =
+						hut.heritageHutState;
+					if (heirCreated) return {}; // Already bred from these parents
 
-      const parentMale = state.ukkos.find((u) => u.id === parentMaleId);
-      const parentFemale = state.ukkos.find((u) => u.id === parentFemaleId);
+					const parentMale = state.ukkos.find(
+						(u) => u.id === parentMaleId,
+					);
+					const parentFemale = state.ukkos.find(
+						(u) => u.id === parentFemaleId,
+					);
 
-      if (!parentMale || !parentFemale) return {}; // Need both parents
+					if (!parentMale || !parentFemale) return {}; // Need both parents
 
-      // Generate the heir
-      const heir = generateHeir(parentMale, parentFemale);
-      
-      // Place heir in the hut's cooling slot (slot 0)
-      heir.locationId = hutId;
-      heir.coolSlotIndex = 0;
-      heir.status = "cooling_off";
+					// Generate the heir
+					const heir = generateHeir(parentMale, parentFemale);
 
-      return {
-        ukkos: [...state.ukkos, heir],
-        specialBuildings: state.specialBuildings.map((sb) =>
-          sb.id === hutId
-            ? {
-                ...sb,
-                heritageHutState: {
-                  ...sb.heritageHutState,
-                  heirCreated: true,
-                },
-              }
-            : sb,
-        ),
-      };
-    }),
+					// Place heir in the hut's cooling slot (slot 0)
+					heir.locationId = hutId;
+					heir.coolSlotIndex = 0;
+					heir.status = "cooling_off";
 
-  // --- UI ACTIONS ---
+					return {
+						ukkos: [...state.ukkos, heir],
+						specialBuildings: state.specialBuildings.map((sb) =>
+							sb.id === hutId
+								? {
+										...sb,
+										heritageHutState: {
+											...sb.heritageHutState,
+											heirCreated: true,
+										},
+									}
+								: sb,
+						),
+					};
+				}),
+
+			// --- UI ACTIONS ---
 			selectSauna: (id) => set({ selectedSaunaId: id }),
 			selectUkko: (id) => set({ selectedUkkoId: id }),
 			setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
