@@ -78,7 +78,7 @@ export function UkkoRoster() {
 						<div className="flex items-center gap-3 p-3 bg-stone-900/30 rounded-lg border border-stone-800">
 							{/* Left Side: Attributes 1 & 2 */}
 							<div className="flex-1 space-y-2">
-								<div className="flex flex-col">
+								<div className="flex flex-col group relative cursor-help">
 									<span className="text-[10px] font-black text-stone-600 uppercase leading-tight">
 										Heat Res
 									</span>
@@ -103,14 +103,22 @@ export function UkkoRoster() {
 												: 0)}
 										°C
 									</span>
+									{/* Tooltip */}
+									<div className="absolute -bottom-12 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
+										Maximum heat tolerance. Higher resistance allows staying in hotter saunas without taking damage.
+									</div>
 								</div>
-								<div className="flex flex-col">
+								<div className="flex flex-col group relative cursor-help">
 									<span className="text-[10px] font-black text-stone-600 uppercase leading-tight">
 										Alcohol
 									</span>
 									<span className="text-[10px] font-bold text-blue-200">
 										{selectedUkko.alcoholTolerance}
 									</span>
+									{/* Tooltip */}
+									<div className="absolute -bottom-8 left-0 w-32 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+										Not implemented yet
+									</div>
 								</div>
 							</div>
 
@@ -127,21 +135,29 @@ export function UkkoRoster() {
 
 							{/* Right Side: Attributes 3 & 4 */}
 							<div className="flex-1 space-y-2 text-right">
-								<div className="flex flex-col">
+								<div className="flex flex-col group relative cursor-help">
 									<span className="text-[10px] font-black text-stone-600 uppercase leading-tight">
 										Social
 									</span>
 									<span className="text-[10px] font-bold text-purple-200">
 										{selectedUkko.social}/10
 									</span>
+									{/* Tooltip */}
+									<div className="absolute -bottom-12 right-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-left">
+										Influences sauna atmosphere. High average Social provides a Löyly multiplier (up to 1.2x).
+									</div>
 								</div>
-								<div className="flex flex-col">
+								<div className="flex flex-col group relative cursor-help">
 									<span className="text-[10px] font-black text-stone-600 uppercase leading-tight">
 										Wisdom
 									</span>
 									<span className="text-[10px] font-bold text-indigo-200">
 										{selectedUkko.wisdom}
 									</span>
+									{/* Tooltip */}
+									<div className="absolute -bottom-10 right-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-left">
+										Experience bonus (+3% Löyly per point). Increases every 10 years.
+									</div>
 								</div>
 							</div>
 						</div>
@@ -175,7 +191,7 @@ export function UkkoRoster() {
 						{/* Vitals Section */}
 						<div className="grid grid-cols-2 gap-3 px-1">
 							{/* HP */}
-							<div className="space-y-1">
+							<div className="space-y-1 group relative cursor-help">
 								<div className="flex justify-between text-[8px] font-black uppercase text-red-500/70">
 									<span>Health</span>
 									<span>
@@ -190,9 +206,13 @@ export function UkkoRoster() {
 										}}
 									/>
 								</div>
+								{/* Tooltip */}
+								<div className="absolute -bottom-10 left-0 w-40 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
+									Ukko's vital force. Reduced by extreme heat. Death occurs at 0.
+								</div>
 							</div>
 							{/* Stamina */}
-							<div className="space-y-1">
+							<div className="space-y-1 group relative cursor-help">
 								<div className="flex justify-between text-[8px] font-black uppercase text-emerald-500/70">
 									<span>Stamina</span>
 									<span>
@@ -209,14 +229,22 @@ export function UkkoRoster() {
 										}}
 									/>
 								</div>
+								{/* Tooltip */}
+								<div className="absolute -bottom-10 right-0 w-40 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-right">
+									Drains in heat (over 50°C). Regenerates in cooling areas.
+								</div>
 							</div>
 						</div>
 
 						{/* Traits */}
-						<div className="space-y-2">
+						<div className="space-y-2 group relative cursor-help">
 							<h4 className="text-[10px] font-black text-stone-500 uppercase tracking-[0.2em] mb-1 px-1 border-l-2 border-stone-700">
 								Traits
 							</h4>
+							{/* Tooltip */}
+							<div className="absolute -top-6 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+								Special abilities and characteristics.
+							</div>
 							<div className="flex flex-col gap-1">
 								{selectedUkko.traits.length > 0 ? (
 									selectedUkko.traits.map((trait) => (
@@ -242,24 +270,36 @@ export function UkkoRoster() {
 
 						{/* Life Info */}
 						<div className="p-2 bg-stone-950 rounded border border-stone-800/50 space-y-1">
-							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
+							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500 group relative cursor-help">
 								<span>Lifetime Löyly</span>
 								<span className="text-amber-500">
 									{Math.floor(
 										selectedUkko.totalLoylyGenerated,
 									)}
 								</span>
+								{/* Tooltip */}
+								<div className="absolute -top-8 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+									Total steam generated. Increases Sisu reward.
+								</div>
 							</div>
-							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
+							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500 group relative cursor-help">
 								<span>Age</span>
 								<span>
 									{Math.floor(selectedUkko.ageInTicks / 12)}y{" "}
 									{selectedUkko.ageInTicks % 12}m
 								</span>
+								{/* Tooltip */}
+								<div className="absolute -top-8 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+									Current age. One year is 12 game ticks.
+								</div>
 							</div>
-							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500">
+							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500 group relative cursor-help">
 								<span>Expectancy</span>
 								<span>~{selectedUkko.lifeExpectancy}y</span>
+								{/* Tooltip */}
+								<div className="absolute -top-10 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
+									Natural lifespan limit. Death risk starts at 80% of this value.
+								</div>
 							</div>
 						</div>
 
