@@ -9,6 +9,7 @@ import { SaunaBuilding } from "./SaunaBulding/SaunaBuilding";
 import { VILLAGE_MAP_CONFIG } from "../constants/game";
 import { SpiritForgeProcessor } from "./SpiritForgeProcessor";
 import { SpaProcessor } from "./SpaProcessor";
+import { HeritageHutProcessor } from "./HeritageHutProcessor";
 
 interface VillageMapProps {
 	isDragging?: boolean;
@@ -472,19 +473,24 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 										/>
 									</>
 								)}
-								{building.blueprintKey === "THE_SPA" && (
-									<>
-										<SpaProcessor
-											spaId={building.id}
-											hotSlotCount={building.slots}
-											coolingSlotCount={
-												building.coolingSlots
-											}
-										/>
-									</>
-								)}
+            {building.blueprintKey === "THE_SPA" && (
+              <>
+                <SpaProcessor
+                  spaId={building.id}
+                  hotSlotCount={building.slots}
+                  coolingSlotCount={
+                    building.coolingSlots
+                  }
+                />
+              </>
+            )}
+            {building.blueprintKey === "THE_HERITAGE_HUT" && (
+              <>
+                <HeritageHutProcessor hutId={building.id} />
+              </>
+            )}
 
-								{/* Label tag */}
+            {/* Label tag */}
 								<div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-stone-950/90 border border-stone-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-amber-500 whitespace-nowrap pointer-events-none">
 									{building.icon} {building.name}
 								</div>

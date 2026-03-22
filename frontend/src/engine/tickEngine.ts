@@ -319,11 +319,67 @@ export const runGameTick = (state: GameState) => {
 				spaState.coolingEndTime = null;
 			}
 
-			spa.spaState = spaState;
-		}
-	});
+    spa.spaState = spaState;
+  }
+});
 
-	// 2. UPDATE UKKOS (Health, Stamina, Aging)
+// --- HERITAGE HUT LOGIC FOR SPECIAL BUILDINGS ---
+// The Heritage Hut is stored in specialBuildings, so process it separately
+state.specialBuildings.forEach((hut) => {
+  if (hut.blueprintKey === "THE_HERITAGE_HUT") {
+    const hutState = hut.heritageHutState || {
+      parentMaleId: null,
+      parentFemaleId: null,
+      heirCreated: false,
+    };
+
+    // Find parents in the hut
+    const parentMale = state.ukkos.find(
+      (u) => u.id === hutState.parentMaleId && u.status !== "dead",
+    );
+    const parentFemale = state.ukkos.find(
+      (u) => u.id === hutState.parentFemaleId && u.status !== "dead",
+    );
+
+    // Age the parents (they still age even while locked)
+    if (parentMale) {
+      parentMale.ageInTicks += 1;
+    }
+    if (parentFemale) {
+      parentFemale.ageInTicks += 1;
+    }
+
+    // Check for natural death on parents (locked until death)
+    [parentMale, parentFemale].forEach((parent) => {
+      if (!parent) return;
+      const ageFactor = parent.ageInTicks / (parent.lifeExpectancy * 12);
+      if (ageFactor > 0.8) {
+        const deathChance = (ageFactor - 0.8) * 0.05;
+        if (Math.random() < deathChance || ageFactor >= 1.1) {
+          parent.status = "dead";
+          parent.causeOfDeath = "age";
+        }
+      }
+    });
+
+    // Update hut state if parents died
+    if (parentMale?.status === "dead") {
+      hutState.parentMaleId = null;
+    }
+    if (parentFemale?.status === "dead") {
+      hutState.parentFemaleId = null;
+    }
+
+    // Reset heirCreated flag if both parents are gone (ready for next breeding)
+    if (!hutState.parentMaleId && !hutState.parentFemaleId) {
+      hutState.heirCreated = false;
+    }
+
+    hut.heritageHutState = hutState;
+  }
+});
+
+// 2. UPDATE UKKOS (Health, Stamina, Aging)
 	const updatedUkkos = state.ukkos.map((ukko) => {
 		if (ukko.status === "dead") return ukko;
 		const u = { ...ukko };

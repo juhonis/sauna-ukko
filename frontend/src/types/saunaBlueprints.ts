@@ -384,6 +384,36 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<
 			extras: ["hot_tub"],
 		},
 	},
+	THE_HERITAGE_HUT: {
+		id: 'THE_HERITAGE_HUT',
+		name: 'The Heritage Hut',
+		icon: '🏠',
+		description: 'A lineage breeding building. Place one Male Ukko and one Female Akka to produce a powerful Heir with inherited traits and stats.',
+		cost: 200000,
+		type: 'Special',
+		tier: 5,
+		baseSlots: 2,
+		baseCoolingSlots: 1,
+		limitSlots: 2,
+		limitCoolingSlots: 1,
+		limitStoneQuality: 1,
+		limitInsulation: 1,
+		baseMinTemp: 40,
+		baseMaxTemp: 40,
+		tempPerLevel: 0,
+		heatingSpeed: 0,
+		baseBurst: 0,
+		burstPerLevel: 0,
+		staminaRegen: 0,
+		healthRegen: 0,
+		visual: {
+			width: 3, height: 2,
+			roof: 'gambrel',
+			material: 'wood_classic',
+			chimney: 'pipe',
+			extras: ['woodpile'],
+		}
+	}
 };
 
 export const SAUNA_XP_THRESHOLDS = [0, 500, 2500, 10000, 50000];
