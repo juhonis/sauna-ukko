@@ -170,6 +170,11 @@ export function UkkoRoster() {
 									(Age:{" "}
 									{Math.floor(selectedUkko.ageInTicks / 12)})
 								</span>
+								<span className="text-lg">
+									{selectedUkko.gender === "female"
+										? "♀"
+										: "♂"}
+								</span>
 							</h3>
 							<p className="text-[10px] text-stone-500 font-bold uppercase tracking-widest mt-1">
 								{selectedUkko.rarity} {selectedUkko.archetype}
