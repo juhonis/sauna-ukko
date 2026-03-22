@@ -1,23 +1,24 @@
 import { useGameStore } from "../store/useGameStore";
 
 export function MaineShop() {
-	const {
-		maine,
-		specialBuildings,
-		addMaine,
-		villageGridCols,
-		expandVillageGrid,
-	} = useGameStore();
+  const {
+    maine,
+    specialBuildings,
+    addMaine,
+    villageGridCols,
+    expandVillageGrid,
+    updateSpecialBuilding,
+  } = useGameStore();
 
-	// Calculate current land expansion cost (starts at 1,000, scales 10x)
-	const spa = specialBuildings.find((sb) => sb.blueprintKey === "THE_SPA");
-	// Calculate expansion count based on current grid size (starts at 12, +5 per expansion)
-	const landExpansionCount = Math.floor((villageGridCols - 12) / 5);
-	const landExpansionCost = 1000 * Math.pow(10, landExpansionCount);
+  // Calculate current land expansion cost (starts at 1,000, scales 10x)
+  const spa = specialBuildings.find((sb) => sb.blueprintKey === "THE_SPA");
+  // Calculate expansion count based on current grid size (starts at 12, +5 per expansion)
+  const landExpansionCount = Math.floor((villageGridCols - 12) / 5);
+  const landExpansionCost = 1000 * Math.pow(10, landExpansionCount);
 
-	// Check if massage therapy is purchased
-	const hasMassageTherapy = spa?.upgrades?.hasMassageTherapy || false;
-	const massageTherapyCost = 5000;
+  // Check if massage therapy is purchased (stored in spaState, not upgrades)
+  const hasMassageTherapy = spa?.spaState?.hasMassageTherapy || false;
+  const massageTherapyCost = 5000;
 
 	// Calculate global löyly multiplier from Maine
 	const loylyMultiplier = (maine * 0.1).toFixed(1);
@@ -29,12 +30,19 @@ export function MaineShop() {
 		}
 	};
 
-	const handleMassageTherapy = () => {
-		if (maine >= massageTherapyCost && spa && !hasMassageTherapy) {
-			addMaine(-massageTherapyCost);
-			purchaseSaunaUpgrade(spa.id, "massageTherapy", 0);
-		}
-	};
+  const handleMassageTherapy = () => {
+    if (maine >= massageTherapyCost && spa && !hasMassageTherapy) {
+      addMaine(-massageTherapyCost);
+      // Update spaState to enable massage therapy (in specialBuildings, not saunas)
+      updateSpecialBuilding(spa.id, {
+        spaState: {
+          ...spa.spaState,
+          coolingEndTime: spa.spaState?.coolingEndTime || null,
+          hasMassageTherapy: true,
+        },
+      });
+    }
+  };
 
 	return (
 		<div className="w-full min-h-full flex flex-col items-center justify-center space-y-4 p-4">

@@ -202,17 +202,18 @@ export const runGameTick = (state: GameState) => {
 				state.maine += totalMaine;
 			}
 
-			// 2. Health drain for hot seat Ukkos (2 HP per tick, ignores resistance)
-			const healthUpdates: {
-				id: string;
-				currentHealth: number;
-				hotSlotIndex: number | null;
-				coolSlotIndex: number | null;
-				status: UkkoStatus;
-			}[] = [];
+      // 2. Health drain for hot seat Ukkos (2 HP per tick normally, 1 HP with massage therapy)
+      const healthDrain = spa.spaState?.hasMassageTherapy ? 1 : 2;
+      const healthUpdates: {
+        id: string;
+        currentHealth: number;
+        hotSlotIndex: number | null;
+        coolSlotIndex: number | null;
+        status: UkkoStatus;
+      }[] = [];
 
-			hotUkkos.forEach((ukko) => {
-				const newHealth = Math.max(0, ukko.currentHealth - 2);
+      hotUkkos.forEach((ukko) => {
+        const newHealth = Math.max(0, ukko.currentHealth - healthDrain);
 
 				// Auto-eject at 10 HP to cooling bench
 				if (newHealth <= 10 && ukko.currentHealth > 10) {
