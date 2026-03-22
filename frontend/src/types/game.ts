@@ -157,11 +157,11 @@ export interface Sauna {
 
 	visual: SaunaVisual;
 
-  // Spa-specific state (only used by THE_SPA)
-  spaState?: {
-    coolingEndTime: number | null;
-    hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
-  };
+	// Spa-specific state (only used by THE_SPA)
+	spaState?: {
+		coolingEndTime: number | null;
+		hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
+	};
 }
 
 export type SpecialBuilding = Sauna;

@@ -60,16 +60,16 @@ export interface GameState {
 	updateUkko: (id: string, updates: Partial<Ukko>) => void;
 	removeUkko: (id: string) => void;
 
-  // Actions - Saunas
-  purchaseSauna: (blueprintKey: string, x: number, y: number) => void;
-  purchaseSpecialBuilding: (
-    blueprintKey: string,
-    x: number,
-    y: number,
-  ) => void;
-  moveSauna: (id: string, x: number, y: number) => void;
-  updateSauna: (id: string, updates: Partial<Sauna>) => void;
-  updateSpecialBuilding: (id: string, updates: Partial<Sauna>) => void;
+	// Actions - Saunas
+	purchaseSauna: (blueprintKey: string, x: number, y: number) => void;
+	purchaseSpecialBuilding: (
+		blueprintKey: string,
+		x: number,
+		y: number,
+	) => void;
+	moveSauna: (id: string, x: number, y: number) => void;
+	updateSauna: (id: string, updates: Partial<Sauna>) => void;
+	updateSpecialBuilding: (id: string, updates: Partial<Sauna>) => void;
 	setSaunaHeat: (id: string, heat: number) => void;
 	throwWater: (saunaId: string) => void;
 	purchaseSaunaUpgrade: (
@@ -198,7 +198,7 @@ export const useGameStore = create<GameState>()(
 					if (state.villageGridCols < MAX_COLS) {
 						return {
 							villageGridCols: Math.min(
-								state.villageGridCols + 5,
+								state.villageGridCols + 2,
 								MAX_COLS,
 							),
 						};
@@ -402,19 +402,19 @@ export const useGameStore = create<GameState>()(
 					),
 				})),
 
-  updateSauna: (id, updates) =>
-    set((state) => ({
-      saunas: state.saunas.map((s) =>
-        s.id === id ? { ...s, ...updates } : s,
-      ),
-    })),
+			updateSauna: (id, updates) =>
+				set((state) => ({
+					saunas: state.saunas.map((s) =>
+						s.id === id ? { ...s, ...updates } : s,
+					),
+				})),
 
-  updateSpecialBuilding: (id, updates) =>
-    set((state) => ({
-      specialBuildings: state.specialBuildings.map((s) =>
-        s.id === id ? { ...s, ...updates } : s,
-      ),
-    })),
+			updateSpecialBuilding: (id, updates) =>
+				set((state) => ({
+					specialBuildings: state.specialBuildings.map((s) =>
+						s.id === id ? { ...s, ...updates } : s,
+					),
+				})),
 
 			setSaunaHeat: (id, heat) =>
 				set((state) => ({
