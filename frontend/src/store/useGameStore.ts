@@ -844,9 +844,9 @@ export const useGameStore = create<GameState>()(
 		{
 			name: "sauna-ukko-storage",
 			storage: createJSONStorage(() => localStorage),
-			version: 1, // Version number, try to remember updating whenever Ukko/Sauna data model changes
+			version: 2, // Version number, try to remember updating whenever Ukko/Sauna data model changes
 			migrate: (persistedState: any, version: number) => {
-				if (version < 1) {
+				if (version < 2) {
 					// If the save is old, we can either try to fix it or just clear it
 					console.log(
 						"Old save detected, resetting to prevent crash.",
