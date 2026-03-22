@@ -53,12 +53,12 @@ export function PublicSauna() {
 	const prestigeCost = DRAFT_PRESTIGE_COST * Math.pow(5, draftPrestigeLevel);
 	const canPrestige = sisu >= prestigeCost;
 
-	// Discovery logic: once sisu hits the cost, it stays visible forever
+	// Discovery logic: once sisu hits 1,000 (Grandmaster cost), it stays visible forever
 	useEffect(() => {
-		if (canPrestige && !hasDiscoveredPrestige) {
+		if (sisu >= 1000 && !hasDiscoveredPrestige) {
 			discoverPrestige();
 		}
-	}, [canPrestige, hasDiscoveredPrestige, discoverPrestige]);
+	}, [sisu, hasDiscoveredPrestige, discoverPrestige]);
 
 	const isPrestigeVisible = hasDiscoveredPrestige || draftPrestigeLevel > 0;
 
@@ -94,24 +94,32 @@ export function PublicSauna() {
 						</div>
 						{/* Prestige Button */}
 						{isPrestigeVisible && (
-							<button
-								onClick={handlePrestige}
-								disabled={!canPrestige}
-								className={`px-4 py-2 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none flex flex-col items-center
-									${
-										canPrestige
-											? "bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700"
-											: "bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed"
-									}
-								`}
-							>
-								<div className="flex items-center gap-1">
-									<span>Prestige</span>
-									<span className="text-[8px] opacity-80">
-										{prestigeCost.toLocaleString()} Sisu
-									</span>
+							<div className="group relative cursor-help">
+								<button
+									onClick={handlePrestige}
+									disabled={!canPrestige}
+									className={`px-4 py-2 text-[10px] font-black uppercase rounded transition-all border shadow-[0_2px_0_rgba(0,0,0,0.3)] active:translate-y-[2px] active:shadow-none flex flex-col items-center
+										${
+											canPrestige
+												? "bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700"
+												: "bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed"
+										}
+									`}
+								>
+									<div className="flex items-center gap-1">
+										<span>Prestige</span>
+										<span className="text-[8px] opacity-80">
+											{prestigeCost.toLocaleString()} Sisu
+										</span>
+									</div>
+								</button>
+								{/* Prestige Tooltip */}
+								<div className="absolute -bottom-16 left-1/2 -translate-x-1/2 w-64 px-3 py-2 bg-stone-900 border border-purple-700 rounded text-[11px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-center">
+									{draftPrestigeLevel === 0 
+										? "Unlocks Akkas (Females) and provides +25% Heat Res & HP to all future recruits." 
+										: `Increases recruitment stat bonus to +${(draftPrestigeLevel + 1) * 25}%. Costs increase 5x.`}
 								</div>
-							</button>
+							</div>
 						)}
 					</div>
 

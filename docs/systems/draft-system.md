@@ -66,9 +66,9 @@ finalStat = baseStat × (1 + (prestigeLevel × 0.25))
 
 ## Gender System (Sauna-Akka)
 
-Ukkos can be either **male** (Ukko) or **female** (Akka). This is purely a gender field that affects trait pools.
+Ukkos can be either **male** (Ukko) or **female** (Akka). This is a gender field that affects trait pools. **Note: Females are locked until the first Draft Prestige level.**
 
-### Gender Roll Chance
+### Gender Roll Chance (Prestige I+)
 
 | Gender | Chance |
 |--------|--------|
