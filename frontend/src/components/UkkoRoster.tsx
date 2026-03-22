@@ -35,7 +35,7 @@ export function UkkoRoster() {
 		},
 		{
 			id: "dead",
-			label: "Graveyard",
+			label: "Dead",
 			count: unclaimedDeadUkkos.length,
 			color: "text-red-500",
 		},
