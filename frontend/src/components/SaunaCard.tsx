@@ -10,6 +10,8 @@ import { SAUNA_XP_THRESHOLDS } from "../types/saunaBlueprints";
 import { SaunaUpgradePanel } from "./SaunaUpgradePanel";
 import { SaunaStatsPanel } from "./SaunaStatsPanel";
 import { HeritageHutPanel } from "./HeritageHutPanel";
+import { SpiritUuniPanel } from "./SpiritUuniPanel";
+import { TheSpaPanel } from "./TheSpaPanel";
 import {
 	ROOM_W,
 	ROOM_H,
@@ -231,6 +233,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 			{/* Stats Panel - positioned on left, above upgrade panel */}
 			{sauna.blueprintKey === "THE_HERITAGE_HUT" ? (
 				<HeritageHutPanel sauna={sauna} />
+			) : sauna.blueprintKey === "SPIRIT_UUNI" ? (
+				<SpiritUuniPanel sauna={sauna} />
+			) : sauna.blueprintKey === "THE_SPA" ? (
+				<TheSpaPanel sauna={sauna} ukkos={ukkos} />
 			) : (
 				<div className="absolute left-12 top-6 z-30">
 					<SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
