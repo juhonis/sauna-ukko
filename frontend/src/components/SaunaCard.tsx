@@ -213,10 +213,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 					title="Open Upgrades"
 				>
 					<div className="flex flex-col items-center gap-4">
-						<span className="text-lg group-hover:scale-110 transition-transform">
+						<span className="text-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
 							🛠️
 						</span>
-						<span className="[writing-mode:vertical-lr] rotate-180 text-[9px] font-black uppercase tracking-[0.3em] text-amber-900/60 group-hover:text-amber-600 transition-colors">
+						<span className="[writing-mode:vertical-lr] rotate-180 text-[10px] font-black uppercase tracking-[0.4em] text-amber-600/80 group-hover:text-amber-500 transition-all drop-shadow-sm">
 							Upgrades
 						</span>
 					</div>
