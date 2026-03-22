@@ -114,6 +114,10 @@ export interface GameState {
 	// Henki Altar
 	henkiTier: number;
 	upgradeHenkiTier: () => void;
+
+	// Village Grid Expansion
+	villageGridCols: number;
+	expandVillageGrid: () => void;
 }
 
 export const useGameStore = create<GameState>()(
@@ -138,6 +142,9 @@ export const useGameStore = create<GameState>()(
 			],
 			// Henki Altar
 			henkiTier: 0,
+
+			// Village Grid
+			villageGridCols: 12, // Starting columns, can expand via Maine
 
 			draftBoard: [
 				generateRandomUkko("Volunteer"),
@@ -179,6 +186,20 @@ export const useGameStore = create<GameState>()(
 						return {
 							henki: state.henki - UPGRADE_COST,
 							henkiTier: state.henkiTier + 1,
+						};
+					}
+					return {};
+				}),
+
+			expandVillageGrid: () =>
+				set((state) => {
+					const MAX_COLS = 30;
+					if (state.villageGridCols < MAX_COLS) {
+						return {
+							villageGridCols: Math.min(
+								state.villageGridCols + 5,
+								MAX_COLS,
+							),
 						};
 					}
 					return {};
@@ -797,6 +818,7 @@ export const useGameStore = create<GameState>()(
 					isPaused: state.isPaused,
 					draftPrestigeLevel: state.draftPrestigeLevel,
 					hasDiscoveredPrestige: state.hasDiscoveredPrestige,
+					villageGridCols: state.villageGridCols,
 				};
 			},
 			// Ensure the game starts PAUSED when loading a save

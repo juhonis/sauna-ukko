@@ -1,13 +1,18 @@
 import { useGameStore } from "../store/useGameStore";
-import { VILLAGE_MAP_CONFIG } from "../constants/game";
 
 export function MaineShop() {
-	const { maine, specialBuildings, addMaine, purchaseSaunaUpgrade } =
-		useGameStore();
+	const {
+		maine,
+		specialBuildings,
+		addMaine,
+		villageGridCols,
+		expandVillageGrid,
+	} = useGameStore();
 
 	// Calculate current land expansion cost (starts at 1,000, scales 10x)
 	const spa = specialBuildings.find((sb) => sb.blueprintKey === "THE_SPA");
-	const landExpansionCount = spa?.upgrades?.landExpansionCount || 0;
+	// Calculate expansion count based on current grid size (starts at 12, +5 per expansion)
+	const landExpansionCount = Math.floor((villageGridCols - 12) / 5);
 	const landExpansionCost = 1000 * Math.pow(10, landExpansionCount);
 
 	// Check if massage therapy is purchased
@@ -18,10 +23,9 @@ export function MaineShop() {
 	const loylyMultiplier = (maine * 0.1).toFixed(1);
 
 	const handleLandExpansion = () => {
-		if (maine >= landExpansionCost && spa) {
+		if (maine >= landExpansionCost) {
 			addMaine(-landExpansionCost);
-			// Use purchaseSaunaUpgrade to handle the upgrade
-			purchaseSaunaUpgrade(spa.id, "landExpansion", 0);
+			expandVillageGrid();
 		}
 	};
 
@@ -94,8 +98,7 @@ export function MaineShop() {
 					</div>
 					<div className="flex justify-between items-center">
 						<span className="text-[10px] text-stone-600">
-							Current: {VILLAGE_MAP_CONFIG.COLS} cols ×{" "}
-							{VILLAGE_MAP_CONFIG.ROWS} rows
+							Current: {villageGridCols} cols × 6 rows
 						</span>
 						<span
 							className={`text-sm font-black ${

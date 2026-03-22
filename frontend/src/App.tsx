@@ -19,6 +19,9 @@ import { DraggableUkko } from "./components/DraggableUkko";
 import { YARD_CONFIG, VILLAGE_MAP_CONFIG } from "./constants/game";
 import CommerceHub from "./components/CommerceHub";
 
+//prettier
+//npx prettier . --write
+
 const dropAnimation: DropAnimation = {
 	sideEffects: defaultDropAnimationSideEffects({
 		styles: {

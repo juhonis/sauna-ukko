@@ -27,6 +27,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 		buildingBlueprint,
 		purchaseSauna,
 		purchaseSpecialBuilding,
+		villageGridCols,
 	} = useGameStore();
 
 	// Track where the mouse is
@@ -147,7 +148,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 	}, [isDragging, handlePointerMove]);
 
 	const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
-	const gridWidth = VILLAGE_MAP_CONFIG.COLS;
+	const gridWidth = villageGridCols;
 	const cellSize = 36; // w-12 (48px)
 	const gap = 18; // This matches gap-0.5 (2px)
 
