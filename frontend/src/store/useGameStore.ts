@@ -594,8 +594,10 @@ export const useGameStore = create<GameState>()(
 								coolingSlots += 1;
 							} else if (upgradeType === "autoBucket") {
 								up.hasAutoBucket = true;
+								up.autoBucketOn = true;
 							} else if (upgradeType === "autoRest") {
 								up.hasAutoRest = true;
+								up.autoRestOn = true;
 							} else if (
 								upgradeType === "stone" &&
 								up.stoneQuality < s.maxStoneQuality
