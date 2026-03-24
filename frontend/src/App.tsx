@@ -11,6 +11,7 @@ import {
 	type DropAnimation,
 } from "@dnd-kit/core";
 import { useGameStore } from "./store/useGameStore";
+import { type Ukko } from "./types/game";
 import { HUD } from "./components/HUD";
 import { SaunaCard } from "./components/SaunaCard";
 import { VillageMap } from "./components/VillageMap";
@@ -81,6 +82,54 @@ function App() {
 		setActiveId(event.active.id as string);
 	};
 
+	// Helper function to handle yard fallback when no sauna slot available
+	const handleYardFallback = (ukkoId: string, ukko: Ukko) => {
+		// Stubborn trait check for moving from hot seat
+		const isCurrentlyInHotSeat =
+			ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
+		if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
+			console.log(
+				`[DND] Prevented yard drop: ${ukko.name} is Stubborn and in hot seat.`,
+			);
+			return;
+		}
+
+		const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
+		const occupiedPositions = new Set(
+			ukkos
+				.filter((u) => u.yardPosition !== null)
+				.map((u) => u.yardPosition!),
+		);
+
+		let yardPosition: number | null = null;
+		for (let i = 0; i < totalCells; i++) {
+			if (!occupiedPositions.has(i)) {
+				yardPosition = i;
+				break;
+			}
+		}
+
+		if (yardPosition === null) {
+			console.log(`[DND] Yard is full, cannot place ${ukko.name}.`);
+			return;
+		}
+
+		const newStatus =
+			ukko.status === "dead"
+				? "dead"
+				: ukko.currentStamina <= 0
+					? "fainted"
+					: "idle";
+		console.log(`[DND] ${ukko.name} moved to yard (slot ${yardPosition})`);
+		updateUkko(ukkoId, {
+			status: newStatus,
+			locationId: null,
+			yardPosition,
+			hotSlotIndex: null,
+			coolSlotIndex: null,
+		});
+	};
+
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		setActiveId(null);
@@ -92,6 +141,121 @@ function App() {
 		if (!ukko) return;
 
 		const destination = over.id as string;
+
+		// Handle drops on VillageMap buildings (villagemap-sauna:{id})
+		if (destination.startsWith("villagemap-sauna:")) {
+			const buildingId = destination.split(":")[1];
+			const targetBuilding = [...saunas, ...specialBuildings].find(
+				(s) => s.id === buildingId,
+			);
+			if (!targetBuilding) return;
+
+			// Find first available hot slot
+			const ukkosInBuilding = ukkos.filter(
+				(u) => u.locationId === buildingId,
+			);
+			const occupiedHotSlots = new Set(
+				ukkosInBuilding
+					.filter((u) => u.hotSlotIndex !== null)
+					.map((u) => u.hotSlotIndex!),
+			);
+
+			// Heritage Hut special handling
+			if (targetBuilding.blueprintKey === "THE_HERITAGE_HUT") {
+				const hutState = targetBuilding.heritageHutState || {
+					parentMaleId: null,
+					parentFemaleId: null,
+					heirCreated: false,
+				};
+
+				// Check gender requirements
+				const isMaleSlot = ukko.gender === "male";
+				const isFemaleSlot = ukko.gender === "female";
+
+				const maleOccupied = ukkosInBuilding.some(
+					(u) =>
+						u.id === hutState.parentMaleId && u.status !== "dead",
+				);
+				const femaleOccupied = ukkosInBuilding.some(
+					(u) =>
+						u.id === hutState.parentFemaleId && u.status !== "dead",
+				);
+
+				// Try to place in appropriate slot
+				if (isMaleSlot && !maleOccupied) {
+					const { updateSpecialBuilding } = useGameStore.getState();
+					updateUkko(ukkoId, {
+						status: ukko.status === "dead" ? "dead" : "in_sauna",
+						locationId: buildingId,
+						yardPosition: null,
+						hotSlotIndex: 0,
+						coolSlotIndex: null,
+					});
+					updateSpecialBuilding(buildingId, {
+						heritageHutState: {
+							...hutState,
+							parentMaleId: ukkoId,
+						},
+					});
+					return;
+				}
+				if (isFemaleSlot && !femaleOccupied) {
+					const { updateSpecialBuilding } = useGameStore.getState();
+					updateUkko(ukkoId, {
+						status: ukko.status === "dead" ? "dead" : "in_sauna",
+						locationId: buildingId,
+						yardPosition: null,
+						hotSlotIndex: 1,
+						coolSlotIndex: null,
+					});
+					updateSpecialBuilding(buildingId, {
+						heritageHutState: {
+							...hutState,
+							parentFemaleId: ukkoId,
+						},
+					});
+					return;
+				}
+				// No available slot - fallback to yard
+				return handleYardFallback(ukkoId, ukko);
+			}
+
+			// Regular saunas and other special buildings
+			const maxSlots = targetBuilding.slots;
+			let availableSlot: number | null = null;
+
+			for (let i = 0; i < maxSlots; i++) {
+				if (!occupiedHotSlots.has(i)) {
+					availableSlot = i;
+					break;
+				}
+			}
+
+			if (availableSlot !== null) {
+				// Stubborn trait check
+				const isCurrentlyInHotSeat =
+					ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
+				if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
+					console.log(
+						`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`,
+					);
+					return;
+				}
+
+				const status = ukko.status === "dead" ? "dead" : "in_sauna";
+				updateUkko(ukkoId, {
+					status,
+					locationId: buildingId,
+					yardPosition: null,
+					hotSlotIndex: availableSlot,
+					coolSlotIndex: null,
+				});
+			} else {
+				// No available slot - fallback to yard
+				return handleYardFallback(ukkoId, ukko);
+			}
+			return;
+		}
 
 		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
 		if (destination.startsWith("yard-cell:")) {
@@ -218,24 +382,25 @@ function App() {
 					return;
 				}
 
-    // Place ukko in Spirit Uuni
-      // Preserve dead status - don't revive dead ukkos
-      const status = ukko.status === "dead"
-        ? "dead"
-        : isHot
-        ? "in_sauna"
-        : "cooling_off";
-      const slotUpdate = isHot
-        ? { hotSlotIndex: slotIndex, coolSlotIndex: null }
-        : { coolSlotIndex: slotIndex, hotSlotIndex: null };
-      updateUkko(ukkoId, {
-        status,
-        locationId: saunaId,
-        yardPosition: null,
-        ...slotUpdate,
-      });
-      return;
-    }
+				// Place ukko in Spirit Uuni
+				// Preserve dead status - don't revive dead ukkos
+				const status =
+					ukko.status === "dead"
+						? "dead"
+						: isHot
+							? "in_sauna"
+							: "cooling_off";
+				const slotUpdate = isHot
+					? { hotSlotIndex: slotIndex, coolSlotIndex: null }
+					: { coolSlotIndex: slotIndex, hotSlotIndex: null };
+				updateUkko(ukkoId, {
+					status,
+					locationId: saunaId,
+					yardPosition: null,
+					...slotUpdate,
+				});
+				return;
+			}
 
 			// Heritage Hut handling
 			if (targetBuilding.blueprintKey === "THE_HERITAGE_HUT") {
@@ -312,17 +477,17 @@ function App() {
 						return;
 					}
 
-    // Place as parent - update both ukko AND hut state
-      // Preserve dead status - don't revive dead ukkos
-      const slotUpdate = isMaleSlot
-        ? { hotSlotIndex: 0, coolSlotIndex: null }
-        : { hotSlotIndex: 1, coolSlotIndex: null };
-      updateUkko(ukkoId, {
-        status: ukko.status === "dead" ? "dead" : "in_sauna",
-        locationId: saunaId,
-        yardPosition: null,
-        ...slotUpdate,
-      });
+					// Place as parent - update both ukko AND hut state
+					// Preserve dead status - don't revive dead ukkos
+					const slotUpdate = isMaleSlot
+						? { hotSlotIndex: 0, coolSlotIndex: null }
+						: { hotSlotIndex: 1, coolSlotIndex: null };
+					updateUkko(ukkoId, {
+						status: ukko.status === "dead" ? "dead" : "in_sauna",
+						locationId: saunaId,
+						yardPosition: null,
+						...slotUpdate,
+					});
 
 					// Update hut state to track parent IDs
 					const { updateSpecialBuilding } = useGameStore.getState();
@@ -355,20 +520,20 @@ function App() {
 						return;
 					}
 
-    // Allow placing ukko in cooling slot (for the heir)
-      // Preserve dead status - don't revive dead ukkos
-      updateUkko(ukkoId, {
-        status: ukko.status === "dead" ? "dead" : "cooling_off",
-        locationId: saunaId,
-        yardPosition: null,
-        hotSlotIndex: null,
-        coolSlotIndex: 0,
-      });
-      return;
-    }
+					// Allow placing ukko in cooling slot (for the heir)
+					// Preserve dead status - don't revive dead ukkos
+					updateUkko(ukkoId, {
+						status: ukko.status === "dead" ? "dead" : "cooling_off",
+						locationId: saunaId,
+						yardPosition: null,
+						hotSlotIndex: null,
+						coolSlotIndex: 0,
+					});
+					return;
+				}
 
-    return;
-  }
+				return;
+			}
 
 			// Regular sauna handling (includes special buildings like The Spa)
 			const targetSauna = [...saunas, ...specialBuildings].find(
@@ -426,23 +591,24 @@ function App() {
 				return;
 			}
 
-    // Preserve dead status - don't revive dead ukkos
-    const status = ukko.status === "dead"
-      ? "dead"
-      : isHot
-      ? "in_sauna"
-      : "cooling_off";
-    const slotUpdate = isHot
-      ? { hotSlotIndex: slotIndex, coolSlotIndex: null }
-      : { coolSlotIndex: slotIndex, hotSlotIndex: null };
-    updateUkko(ukkoId, {
-      status,
-      locationId: saunaId,
-      yardPosition: null,
-      ...slotUpdate,
-    });
-  }
-};
+			// Preserve dead status - don't revive dead ukkos
+			const status =
+				ukko.status === "dead"
+					? "dead"
+					: isHot
+						? "in_sauna"
+						: "cooling_off";
+			const slotUpdate = isHot
+				? { hotSlotIndex: slotIndex, coolSlotIndex: null }
+				: { coolSlotIndex: slotIndex, hotSlotIndex: null };
+			updateUkko(ukkoId, {
+				status,
+				locationId: saunaId,
+				yardPosition: null,
+				...slotUpdate,
+			});
+		}
+	};
 
 	const handleDragCancel = () => setActiveId(null);
 

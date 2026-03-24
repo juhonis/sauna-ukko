@@ -28,9 +28,11 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 				{/* Description */}
 				<div className="space-y-3">
 					<p className="text-[10px] leading-relaxed text-stone-300 font-medium">
-						A luxurious wellness center where Ukkos generate <span className="text-cyan-400 font-black">Maine</span> through social interaction.
+						A luxurious wellness center where Ukkos generate{" "}
+						<span className="text-cyan-400 font-black">Maine</span>{" "}
+						through social interaction.
 					</p>
-					
+
 					<div className="p-2 bg-cyan-950/30 border border-cyan-800/30 rounded space-y-2">
 						<div className="flex justify-between items-center">
 							<p className="text-[9px] text-cyan-200 font-bold uppercase tracking-tight">
@@ -41,7 +43,9 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 							</span>
 						</div>
 						<p className="text-[9px] text-stone-400 leading-snug">
-							Each Ukko generates <span className="text-stone-300">Social / 10</span> Maine per tick.
+							Each Ukko generates{" "}
+							<span className="text-stone-300">Social / 10</span>{" "}
+							Maine per tick.
 						</p>
 					</div>
 
@@ -50,13 +54,22 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 							Process Logic:
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
-							1. Ukkos lose <span className="text-red-500 font-bold">2 HP/tick</span> in Hot Seats.
+							1. Ukkos lose{" "}
+							<span className="text-red-500 font-bold">
+								2 HP/tick
+							</span>{" "}
+							in Hot Seats.
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
-							2. At <span className="text-red-400">10 HP</span>, they move to Cooling Bench.
+							2. At <span className="text-red-400">10 HP</span>,
+							they move to Cooling Bench.
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
-							3. <span className="text-cyan-400 font-bold">5s Recovery</span> restores health to 100%.
+							3.{" "}
+							<span className="text-cyan-400 font-bold">
+								5s Recovery
+							</span>{" "}
+							restores health to 100%.
 						</p>
 					</div>
 				</div>

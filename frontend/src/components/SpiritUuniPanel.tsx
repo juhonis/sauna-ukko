@@ -19,15 +19,27 @@ export function SpiritUuniPanel({ sauna }: SpiritUuniPanelProps) {
 				{/* Description */}
 				<div className="space-y-3">
 					<p className="text-[10px] leading-relaxed text-stone-300 font-medium">
-						A mystical furnace burning at a constant <span className="text-orange-400 font-bold">1,000°C</span>.
+						A mystical furnace burning at a constant{" "}
+						<span className="text-orange-400 font-bold">
+							1,000°C
+						</span>
+						.
 					</p>
-					
+
 					<div className="p-2 bg-purple-950/30 border border-purple-800/30 rounded space-y-2">
 						<p className="text-[9px] text-purple-200 font-bold uppercase tracking-tight">
 							The Forging Ritual:
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
-							Drag dead ukkos here for them to release <span className="text-amber-400 font-bold">Sisu</span> and gain <span className="text-cyan-400 font-bold">Henki</span>.
+							Drag dead ukkos here for them to release{" "}
+							<span className="text-amber-400 font-bold">
+								Sisu
+							</span>{" "}
+							and gain{" "}
+							<span className="text-cyan-400 font-bold">
+								Henki
+							</span>
+							.
 						</p>
 					</div>
 

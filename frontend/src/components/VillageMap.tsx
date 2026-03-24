@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
+import { useDroppable } from "@dnd-kit/core";
 import { useGameStore } from "../store/useGameStore";
 import { Yard } from "./Yard";
 import {
@@ -15,6 +16,62 @@ interface VillageMapProps {
 }
 
 const HOVER_DELAY_MS = 300; // 300ms delay before auto-selecting
+
+// Droppable wrapper component for buildings
+interface DroppableBuildingProps {
+	id: string;
+	hasAvailableSlot: boolean;
+	isDragging: boolean;
+	children: React.ReactNode;
+	className?: string;
+	style?: React.CSSProperties;
+	onClick?: (e: React.MouseEvent) => void;
+	onMouseEnter?: () => void;
+	onMouseLeave?: () => void;
+}
+
+function DroppableBuilding({
+	id,
+	hasAvailableSlot,
+	isDragging,
+	children,
+	className = "",
+	style,
+	onClick,
+	onMouseEnter,
+	onMouseLeave,
+}: DroppableBuildingProps) {
+	const { setNodeRef, isOver } = useDroppable({
+		id,
+		disabled: !isDragging,
+	});
+
+	const isOverClass = isOver
+		? hasAvailableSlot
+			? "ring-2 ring-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-[1.02]"
+			: "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
+		: "";
+
+	return (
+		<div
+			ref={setNodeRef}
+			className={`${className} ${isOverClass} transition-all duration-150`}
+			style={style}
+			onClick={onClick}
+			onMouseEnter={onMouseEnter}
+			onMouseLeave={onMouseLeave}
+		>
+			{children}
+			{isOver && !hasAvailableSlot && (
+				<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+					<span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-xl animate-pulse">
+						FULL
+					</span>
+				</div>
+			)}
+		</div>
+	);
+}
 
 export function VillageMap({ isDragging = false }: VillageMapProps) {
 	console.log(`[VillageMap] Render: isDragging prop=${isDragging}`);
@@ -320,11 +377,12 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const ukkosInSauna = ukkos.filter(
 							(u) => u.locationId === sauna.id,
 						);
-						const takenSlots = ukkosInSauna.filter(
+						const takenHotSlots = ukkosInSauna.filter(
 							(u) =>
-								u.status === "in_sauna" ||
-								u.status === "fainted" ||
-								u.status === "dead",
+								u.hotSlotIndex !== null &&
+								(u.status === "in_sauna" ||
+									u.status === "fainted" ||
+									u.status === "dead"),
 						).length;
 						const hasFainted = ukkosInSauna.some(
 							(u) => u.status === "fainted",
@@ -333,24 +391,24 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 							(u) => u.status === "dead",
 						);
 
+						// Check if there's an available hot slot
+						const occupiedHotSlots = new Set(
+							ukkosInSauna
+								.filter((u) => u.hotSlotIndex !== null)
+								.map((u) => u.hotSlotIndex!),
+						);
+						const hasAvailableSlot =
+							occupiedHotSlots.size < sauna.slots;
+
 						return (
-							<div
-								ref={(node) => {
-									if (node) {
-										registerBuildingPosition(sauna.id, {
-											left: leftPx,
-											top: topPx,
-											width: widthPx,
-											height: heightPx,
-										});
-									} else {
-										unregisterBuildingPosition(sauna.id);
-									}
-								}}
+							<DroppableBuilding
 								key={sauna.id}
+								id={`villagemap-sauna:${sauna.id}`}
+								hasAvailableSlot={hasAvailableSlot}
+								isDragging={isDragging}
 								className={`absolute transition-all group z-10 pointer-events-auto
-                                    ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
-                                `}
+            ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
+            `}
 								style={{
 									width: `${widthPx}px`,
 									height: `${heightPx}px`,
@@ -382,7 +440,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 								{/* Status Indicators */}
 								<div className="absolute -bottom-4 right-0 flex flex-col-reverse items-end p-1.5">
 									<span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
-										{sauna.currentTemp}° {takenSlots}/
+										{sauna.currentTemp}° {takenHotSlots}/
 										{sauna.slots}
 									</span>
 									{hasFainted && (
@@ -405,7 +463,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									{sauna.name} (
 									{Math.floor(sauna.currentTemp)}°C)
 								</div>
-							</div>
+							</DroppableBuilding>
 						);
 					})}
 
@@ -421,24 +479,49 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const topPx = building.gridY * (cellSize + gap);
 						const isSelected = selectedSaunaId === building.id;
 
+						// Calculate available hot slots for special buildings
+						const ukkosInBuilding = ukkos.filter(
+							(u) => u.locationId === building.id,
+						);
+
+						// Heritage Hut has specific slot logic
+						let hasAvailableSlot = false;
+						if (building.blueprintKey === "THE_HERITAGE_HUT") {
+							const hutState = building.heritageHutState || {
+								parentMaleId: null,
+								parentFemaleId: null,
+							};
+							const maleOccupied = ukkosInBuilding.some(
+								(u) =>
+									u.id === hutState.parentMaleId &&
+									u.status !== "dead",
+							);
+							const femaleOccupied = ukkosInBuilding.some(
+								(u) =>
+									u.id === hutState.parentFemaleId &&
+									u.status !== "dead",
+							);
+							hasAvailableSlot = !maleOccupied || !femaleOccupied;
+						} else {
+							// Other buildings use standard hot slot logic
+							const occupiedHotSlots = new Set(
+								ukkosInBuilding
+									.filter((u) => u.hotSlotIndex !== null)
+									.map((u) => u.hotSlotIndex!),
+							);
+							hasAvailableSlot =
+								occupiedHotSlots.size < building.slots;
+						}
+
 						return (
-							<div
-								ref={(node) => {
-									if (node) {
-										registerBuildingPosition(building.id, {
-											left: leftPx,
-											top: topPx,
-											width: widthPx,
-											height: heightPx,
-										});
-									} else {
-										unregisterBuildingPosition(building.id);
-									}
-								}}
+							<DroppableBuilding
 								key={building.id}
+								id={`villagemap-sauna:${building.id}`}
+								hasAvailableSlot={hasAvailableSlot}
+								isDragging={isDragging}
 								className={`absolute transition-all group z-10 pointer-events-auto
-                                ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
-                            `}
+            ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
+            `}
 								style={{
 									width: `${widthPx}px`,
 									height: `${heightPx}px`,
@@ -492,7 +575,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 								{isSelected && (
 									<div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
 								)}
-							</div>
+							</DroppableBuilding>
 						);
 					})}
 				</div>
