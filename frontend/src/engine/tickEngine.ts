@@ -276,6 +276,7 @@ export const runGameTick = (state: GameState) => {
 					const coolingUpdates: {
 						id: string;
 						currentHealth: number;
+						currnetStamina: number;
 						hotSlotIndex: number | null;
 						coolSlotIndex: number | null;
 						status: UkkoStatus;
@@ -299,6 +300,7 @@ export const runGameTick = (state: GameState) => {
 							coolingUpdates.push({
 								id: ukko.id,
 								currentHealth: ukko.maxHealth,
+								currnetStamina: ukko.maxStamina,
 								hotSlotIndex: availableSlot,
 								coolSlotIndex: null,
 								status: "in_sauna",
