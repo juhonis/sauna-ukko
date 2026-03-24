@@ -115,7 +115,8 @@ export function HUD() {
 						</div>
 						{/* Maine Tooltip */}
 						<div className="absolute -bottom-10 left-0 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
-							Reputation from The Spa. Expands grid and boosts Löyly.
+							Reputation from The Spa. Expands grid and boosts
+							Löyly.
 						</div>
 					</div>
 				)}

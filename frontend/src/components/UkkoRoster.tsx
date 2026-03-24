@@ -105,7 +105,9 @@ export function UkkoRoster() {
 									</span>
 									{/* Tooltip */}
 									<div className="absolute -bottom-12 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
-										Maximum heat tolerance. Higher resistance allows staying in hotter saunas without taking damage.
+										Maximum heat tolerance. Higher
+										resistance allows staying in hotter
+										saunas without taking damage.
 									</div>
 								</div>
 								<div className="flex flex-col group relative cursor-help">
@@ -144,7 +146,9 @@ export function UkkoRoster() {
 									</span>
 									{/* Tooltip */}
 									<div className="absolute -bottom-12 right-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-left">
-										Influences sauna atmosphere. High average Social provides a Löyly multiplier (up to 1.2x).
+										Influences sauna atmosphere. High
+										average Social provides a Löyly
+										multiplier (up to 1.2x).
 									</div>
 								</div>
 								<div className="flex flex-col group relative cursor-help">
@@ -156,7 +160,8 @@ export function UkkoRoster() {
 									</span>
 									{/* Tooltip */}
 									<div className="absolute -bottom-10 right-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-left">
-										Experience bonus (+3% Löyly per point). Increases every 10 years.
+										Experience bonus (+3% Löyly per point).
+										Increases every 10 years.
 									</div>
 								</div>
 							</div>
@@ -213,7 +218,8 @@ export function UkkoRoster() {
 								</div>
 								{/* Tooltip */}
 								<div className="absolute -bottom-10 left-0 w-40 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
-									Ukko's vital force. Reduced by extreme heat. Death occurs at 0.
+									Ukko's vital force. Reduced by extreme heat.
+									Death occurs at 0.
 								</div>
 							</div>
 							{/* Stamina */}
@@ -236,7 +242,8 @@ export function UkkoRoster() {
 								</div>
 								{/* Tooltip */}
 								<div className="absolute -bottom-10 right-0 w-40 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-right">
-									Drains in heat (over 50°C). Regenerates in cooling areas.
+									Drains in heat (over 50°C). Regenerates in
+									cooling areas.
 								</div>
 							</div>
 						</div>
@@ -284,7 +291,8 @@ export function UkkoRoster() {
 								</span>
 								{/* Tooltip */}
 								<div className="absolute -top-8 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
-									Total steam generated. Increases Sisu reward.
+									Total steam generated. Increases Sisu
+									reward.
 								</div>
 							</div>
 							<div className="flex justify-between text-[10px] font-bold uppercase text-stone-500 group relative cursor-help">
@@ -303,7 +311,8 @@ export function UkkoRoster() {
 								<span>~{selectedUkko.lifeExpectancy}y</span>
 								{/* Tooltip */}
 								<div className="absolute -top-10 left-0 w-48 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight">
-									Natural lifespan limit. Death risk starts at 80% of this value.
+									Natural lifespan limit. Death risk starts at
+									80% of this value.
 								</div>
 							</div>
 						</div>

@@ -44,10 +44,12 @@ function YardCell({ cellIndex, ukkoId, isSelected, onSelect }: YardCellProps) {
 }
 
 export function Yard() {
-	const { ukkos, buriedUkkos, selectUkko, selectedUkkoId, saunas } = useGameStore();
+	const { ukkos, buriedUkkos, selectUkko, selectedUkkoId, saunas } =
+		useGameStore();
 	const yardUkkos = ukkos.filter((u) => u.locationId === null);
 
-	const showDraftTooltip = saunas.length > 0 && ukkos.length === 0 && buriedUkkos.length === 0;
+	const showDraftTooltip =
+		saunas.length > 0 && ukkos.length === 0 && buriedUkkos.length === 0;
 
 	const { setNodeRef } = useDroppable({
 		id: "yard",
