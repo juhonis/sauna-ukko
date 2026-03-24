@@ -83,39 +83,39 @@ export const runGameTick = (state: GameState) => {
 			);
 		}
 
-    // --- 4b. AUTO-REST ---
-    if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
-      const threshold = s.upgrades.autoRestThreshold;
-      const ukkosInSauna = state.ukkos.filter(
-        (u) => u.locationId === s.id,
-      );
-      // All ukkos occupying hot slots (including dead) - for slot occupancy
-      const ukkosInHotSlots = ukkosInSauna.filter(
-        (u) => u.hotSlotIndex !== null,
-      );
-      // Only active heating ukkos (for checking who needs to move to cooling)
-      const ukkosHeating = ukkosInHotSlots.filter(
-        (u) => u.status === "in_sauna" || u.status === "fainted",
-      );
-      const ukkosCooling = ukkosInSauna.filter(
-        (u) => u.status === "cooling_off" && u.coolSlotIndex !== null,
-      );
+		// --- 4b. AUTO-REST ---
+		if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
+			const threshold = s.upgrades.autoRestThreshold;
+			const ukkosInSauna = state.ukkos.filter(
+				(u) => u.locationId === s.id,
+			);
+			// All ukkos occupying hot slots (including dead) - for slot occupancy
+			const ukkosInHotSlots = ukkosInSauna.filter(
+				(u) => u.hotSlotIndex !== null,
+			);
+			// Only active heating ukkos (for checking who needs to move to cooling)
+			const ukkosHeating = ukkosInHotSlots.filter(
+				(u) => u.status === "in_sauna" || u.status === "fainted",
+			);
+			const ukkosCooling = ukkosInSauna.filter(
+				(u) => u.status === "cooling_off" && u.coolSlotIndex !== null,
+			);
 
-      // Find available cooling slot
-      const occupiedCoolSlots = new Set(
-        ukkosCooling.map((u) => u.coolSlotIndex),
-      );
-      const availableCoolSlot = Array.from({
-        length: s.coolingSlots,
-      }).findIndex((_, i) => !occupiedCoolSlots.has(i));
+			// Find available cooling slot
+			const occupiedCoolSlots = new Set(
+				ukkosCooling.map((u) => u.coolSlotIndex),
+			);
+			const availableCoolSlot = Array.from({
+				length: s.coolingSlots,
+			}).findIndex((_, i) => !occupiedCoolSlots.has(i));
 
-      // Find available heating slot - include ALL ukkos in hot slots (dead included)
-      const occupiedHotSlots = new Set(
-        ukkosInHotSlots.map((u) => u.hotSlotIndex),
-      );
-      const availableHotSlot = Array.from({ length: s.slots }).findIndex(
-        (_, i) => !occupiedHotSlots.has(i),
-      );
+			// Find available heating slot - include ALL ukkos in hot slots (dead included)
+			const occupiedHotSlots = new Set(
+				ukkosInHotSlots.map((u) => u.hotSlotIndex),
+			);
+			const availableHotSlot = Array.from({ length: s.slots }).findIndex(
+				(_, i) => !occupiedHotSlots.has(i),
+			);
 
 			// Check for ukkos needing to move to cooling
 			if (availableCoolSlot !== -1) {

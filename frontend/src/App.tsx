@@ -273,6 +273,30 @@ function App() {
 				);
 				return;
 			}
+
+			// Check if ukko is a locked parent in Heritage Hut
+			const currentBuilding = [...saunas, ...specialBuildings].find(
+				(s) => s.id === ukko.locationId,
+			);
+			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
+				const hutState = currentBuilding.heritageHutState || {
+					parentMaleId: null,
+					parentFemaleId: null,
+					heirCreated: false,
+				};
+				const isLockedParent =
+					hutState.heirCreated &&
+					(ukko.id === hutState.parentMaleId ||
+						ukko.id === hutState.parentFemaleId) &&
+					ukko.status !== "dead";
+				if (isLockedParent) {
+					console.log(
+						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
+					);
+					return;
+				}
+			}
+
 			const newStatus =
 				ukko.status === "dead"
 					? "dead"
@@ -296,6 +320,29 @@ function App() {
 					`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`,
 				);
 				return;
+			}
+
+			// Check if ukko is a locked parent in Heritage Hut
+			const currentBuilding = [...saunas, ...specialBuildings].find(
+				(s) => s.id === ukko.locationId,
+			);
+			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
+				const hutState = currentBuilding.heritageHutState || {
+					parentMaleId: null,
+					parentFemaleId: null,
+					heirCreated: false,
+				};
+				const isLockedParent =
+					hutState.heirCreated &&
+					(ukko.id === hutState.parentMaleId ||
+						ukko.id === hutState.parentFemaleId) &&
+					ukko.status !== "dead";
+				if (isLockedParent) {
+					console.log(
+						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
+					);
+					return;
+				}
 			}
 
 			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;

@@ -1,18 +1,11 @@
 import { useState } from "react";
 import { useGameStore } from "../store/useGameStore";
-import { calculateSisuReward } from "../engine/calculations";
 import { UkkoAvatar } from "./UkkoAvatar";
 import { TRAIT_DESCRIPTIONS } from "../types/game";
 
 export function UkkoRoster() {
-	const {
-		ukkos,
-		buriedUkkos,
-		selectedUkkoId,
-		selectUkko,
-		removeUkko,
-		selectSauna,
-	} = useGameStore();
+	const { ukkos, buriedUkkos, selectedUkkoId, selectUkko, selectSauna } =
+		useGameStore();
 	const [activeTab, setActiveTab] = useState<"living" | "dead" | "buried">(
 		"living",
 	);
