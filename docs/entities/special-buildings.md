@@ -79,6 +79,31 @@ Maine represents your village's reach. Spending it expands your physical and eco
 3.  **Massage Therapy:** Reduces the Spa's Health Drain from 2 HP/tick to 1 HP/tick.
     *   *Cost:* 5,000 Maine.
 
+
+## 5. Sielunkantajan Maja (The Soul-Bearer's Cabin)
+**Type:** Automation & Sisu Optimization
+**Cost:** 1000000 Löyly | **Size:** 1x2 Grid
+
+This building automates the transition of souls from the village to the **Spirit Forge**. It is the ultimate late-game convenience building.
+
+### A. The Automation Mechanic
+*   **The Pilot Seat (1 Slot):** 
+    *   Requires one living Ukko (The "Bearer") to be assigned.
+    *   **Safe Work:** The Bearer takes **0 Damage** and loses **0 Stamina** while working. It is a peaceful, meditative role.
+    *   **The Action:** Every **5 seconds**, the Bearer automatically "processes" one dead Ukko from anywhere in the village.
+    *   **Processing Effect:** This counts as if the player manually dragged the body to the **Spirit Forge** (Grants normal Sisu reward + 1 Henki).
+
+### B. The Bearer's Honor (Bonus Sisu)
+The Bearer adds their own wisdom to the ritual, squeezing more spirit out of every soul processed.
+
+*   **Bearer Bonus:** Every time a soul is automated, the player receives a flat **+5 Sisu** bonus.
+*   **Wisdom Multiplier:** The Pilot's **Wisdom stat** multiplies this specific +5 bonus.
+    *   *Formula:* `Extra_Sisu = 5 * (1 + (Bearer_Wisdom * 0.1))`
+*   **Example:**
+    *   If the Bearer has **Wisdom 0**: +5 Sisu per soul.
+    *   If the Bearer has **Wisdom 10** (Elder): +10 Sisu per soul.
+    *   If the Bearer has **Wisdom 20** (Legendary Heir): +15 Sisu per soul.
+
 ---
 
 # Why these systems work together:

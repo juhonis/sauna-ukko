@@ -12,6 +12,7 @@ import { SaunaStatsPanel } from "./SaunaStatsPanel";
 import { HeritageHutPanel } from "./HeritageHutPanel";
 import { SpiritUuniPanel } from "./SpiritUuniPanel";
 import { TheSpaPanel } from "./TheSpaPanel";
+import { SoulBearerCabinPanel } from "./SoulBearerCabinPanel";
 import {
 	ROOM_W,
 	ROOM_H,
@@ -237,6 +238,8 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 				<SpiritUuniPanel sauna={sauna} />
 			) : sauna.blueprintKey === "THE_SPA" ? (
 				<TheSpaPanel sauna={sauna} ukkos={ukkos} />
+			) : sauna.blueprintKey === "SOUL_BEARER_CABIN" ? (
+				<SoulBearerCabinPanel sauna={sauna} />
 			) : (
 				<div className="absolute left-12 top-6 z-30">
 					<SaunaStatsPanel sauna={sauna} ukkos={ukkos} />

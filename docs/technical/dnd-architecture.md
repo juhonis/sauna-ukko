@@ -1,0 +1,78 @@
+# Drag and Drop (DnD) Architecture
+
+This document explains the technical implementation of the Drag and Drop system in Sauna-Ukko, powered by `@dnd-kit/core`.
+
+## 1. Overview
+The DnD system allows players to move Ukkos between the **Yard**, **Village Map buildings**, and **Sauna Card slots**. It uses a centralized `DndContext` in `App.tsx` to manage global drag state and resolve drops.
+
+### Key Components
+- **`DraggableUkko`**: The draggable entity. Uses `useDraggable`.
+- **`DragOverlay`**: A portal-rendered Ukko that follows the cursor, ensuring the drag visual is never clipped by `overflow: hidden` containers.
+- **Droppable Zones**:
+    - `YardCell`: Individual slots in the Yard.
+    - `SaunaSlot`: Specific hot/cool slots inside a `SaunaCard`.
+    - `DroppableBuilding`: The pixel-art buildings on the `VillageMap`.
+
+---
+
+## 2. The "Hover-to-Select" Logic
+One of the most complex features is the ability to drag an Ukko over a building on the `VillageMap` to automatically select that building (opening its `SaunaCard`).
+
+### The Pointer Capture Problem
+When a drag starts, `@dnd-kit`'s `PointerSensor` takes "capture" of the pointer. This prevents standard browser events like `onMouseEnter` or `onPointerEnter` from firing on elements the user is dragging over.
+
+### The Solution: `isOver` State
+Instead of browser events, we use the `isOver` property provided by the `useDroppable` hook. 
+1. **Reporting**: `DroppableBuilding` monitors its own `isOver` state and reports changes to the parent via an `onHoverChange` callback.
+2. **Stability**: To prevent frequent re-renders (from mouse movement over the grid) from resetting the selection timer, the `VillageMap` uses a `useRef` based timeout system.
+3. **ID-Awareness**: We track the `activeHoverIdRef`. A "Leave" event only clears the timer if it matches the building that started it. This prevents "race conditions" when brushing past multiple buildings quickly.
+
+```typescript
+// Inside VillageMap.tsx
+const handleBuildingHoverChange = useCallback((buildingId: string, isOver: boolean) => {
+    if (!isOver) {
+        // Only clear if we are leaving the building that actually started the timer
+        if (activeHoverIdRef.current === buildingId) {
+            clearTimeout(hoverTimeoutRef.current);
+            activeHoverIdRef.current = null;
+        }
+        return;
+    }
+    
+    // Start 300ms timer to auto-select
+    activeHoverIdRef.current = buildingId;
+    hoverTimeoutRef.current = setTimeout(() => {
+        if (activeHoverIdRef.current === buildingId) {
+            selectSauna(buildingId);
+        }
+    }, 300);
+}, []);
+```
+
+---
+
+## 3. ID Schema & Resolution
+Drop targets use a colon-delimited string format to encode metadata:
+
+- `yard-cell:{index}` -> Move to a specific spot in the yard.
+- `sauna:{id}:hot:{index}` -> Move to a specific hot slot in a specific sauna.
+- `villagemap-sauna:{id}` -> Move to the "first available" hot slot in that building.
+
+The `handleDragEnd` function in `App.tsx` parses these strings to update the `useGameStore`.
+
+---
+
+## 4. Interaction Rules & Constraints
+The system enforces several gameplay rules during the `onDragEnd` phase:
+
+1. **The Stubborn Trait**: Ukkos with this trait cannot be dragged out of a "hot" seat unless they have fainted.
+2. **Heritage Hut**: Only accepts drops if the Ukko's gender matches the specific slot (Male for Slot 0, Female for Slot 1).
+3. **Soul-Bearer Cabin**: Only accepts living Ukkos.
+4. **Yard Fallback**: If a user drops an Ukko onto a full building (via the Village Map), the system automatically finds the first empty cell in the Yard instead of canceling the drag.
+
+---
+
+## 5. Visual Feedback
+- **Source Styling**: The original Ukko element is styled with `opacity-0` and `pointer-events-none` during drag to ensure it doesn't interfere with hit detection.
+- **Valid/Invalid Targets**: `DroppableBuilding` applies a `ring-amber-400` highlight if a slot is available, or `ring-red-500` with a "FULL" label if it is blocked.
+- **Z-Index**: `DragOverlay` is set to `z-[1000]` to ensure it stays above all UI panels.

@@ -45,6 +45,9 @@ function App() {
 		selectedSaunaId,
 		ukkos,
 		updateUkko,
+		updateSpecialBuilding,
+		versionMismatch,
+		setVersionMismatch,
 	} = useGameStore();
 	const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -220,6 +223,57 @@ function App() {
 				return handleYardFallback(ukkoId, ukko);
 			}
 
+			// Soul-Bearer Cabin handling (VillageMap drop)
+			if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
+				// Only allow living ukkos
+				if (ukko.status === "dead") {
+					console.log(
+						`[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
+					);
+					return;
+				}
+
+				// Check if slot is occupied
+				if (occupiedHotSlots.has(0)) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
+					);
+					return;
+				}
+
+				// Check if there's already a bearer
+				const currentBearer = ukkosInBuilding.find(
+					(u) => u.hotSlotIndex !== null && u.status !== "dead",
+				);
+				if (currentBearer) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
+					);
+					return;
+				}
+
+				// Place ukko as bearer
+				updateUkko(ukkoId, {
+					status: "in_sauna",
+					locationId: buildingId,
+					yardPosition: null,
+					hotSlotIndex: 0,
+					coolSlotIndex: null,
+				});
+
+				// Update cabin state
+				const { updateSpecialBuilding } = useGameStore.getState();
+				const cabinState = targetBuilding.soulBearerCabinState || {
+					bearerId: null,
+					lastProcessTime: null,
+					processedCount: 0,
+				};
+				updateSpecialBuilding(buildingId, {
+					soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
+				});
+				return;
+			}
+
 			// Regular saunas and other special buildings
 			const maxSlots = targetBuilding.slots;
 			let availableSlot: number | null = null;
@@ -264,17 +318,7 @@ function App() {
 
 			if (!isValidCell) return;
 
-			const isOccupied = ukkos.some(
-				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
-			);
-			if (isOccupied) {
-				console.log(
-					`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
-				);
-				return;
-			}
-
-			// Check if ukko is a locked parent in Heritage Hut
+			// Check if ukko is a locked parent in Heritage Hut FIRST
 			const currentBuilding = [...saunas, ...specialBuildings].find(
 				(s) => s.id === ukko.locationId,
 			);
@@ -295,6 +339,36 @@ function App() {
 					);
 					return;
 				}
+			}
+
+			// Check if ukko is being moved out of Soul-Bearer Cabin
+			if (ukko.locationId) {
+				const originBuilding = [...saunas, ...specialBuildings].find(
+					(s) => s.id === ukko.locationId,
+				);
+				if (
+					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+					originBuilding.soulBearerCabinState?.bearerId === ukkoId
+				) {
+					const cabinState = originBuilding.soulBearerCabinState || {
+						bearerId: null,
+						lastProcessTime: null,
+						processedCount: 0,
+					};
+					updateSpecialBuilding(originBuilding.id, {
+						soulBearerCabinState: { ...cabinState, bearerId: null },
+					});
+				}
+			}
+
+			const isOccupied = ukkos.some(
+				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
+			);
+			if (isOccupied) {
+				console.log(
+					`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
+				);
+				return;
 			}
 
 			const newStatus =
@@ -342,6 +416,26 @@ function App() {
 						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
 					);
 					return;
+				}
+			}
+
+			// Check if ukko is being moved out of Soul-Bearer Cabin
+			if (ukko.locationId) {
+				const originBuilding = [...saunas, ...specialBuildings].find(
+					(s) => s.id === ukko.locationId,
+				);
+				if (
+					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+					originBuilding.soulBearerCabinState?.bearerId === ukkoId
+				) {
+					const cabinState = originBuilding.soulBearerCabinState || {
+						bearerId: null,
+						lastProcessTime: null,
+						processedCount: 0,
+					};
+					updateSpecialBuilding(originBuilding.id, {
+						soulBearerCabinState: { ...cabinState, bearerId: null },
+					});
 				}
 			}
 
@@ -582,6 +676,79 @@ function App() {
 				return;
 			}
 
+			// Soul-Bearer Cabin handling
+			if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
+				const isHot = type === "hot";
+
+				// Only allow hot slot drops (the bearer slot)
+				if (!isHot) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin only accepts hot slots.`,
+					);
+					return;
+				}
+
+				// Check if slot is already occupied
+				const isSlotOccupied = ukkos.some(
+					(u) =>
+						u.locationId === saunaId &&
+						u.hotSlotIndex === slotIndex,
+				);
+
+				if (isSlotOccupied) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
+					);
+					return;
+				}
+
+				// Check if there's already a bearer (only 1 slot)
+				const currentBearer = ukkos.find(
+					(u) =>
+						u.locationId === saunaId &&
+						u.hotSlotIndex !== null &&
+						u.status !== "dead",
+				);
+				if (currentBearer) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
+					);
+					return;
+				}
+
+				// Check if dropping dead ukko (only living ukkos allowed as bearers)
+				if (ukko.status === "dead") {
+					console.log(
+						`[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
+					);
+					return;
+				}
+
+				// Place ukko as bearer and update cabin state
+				updateUkko(ukkoId, {
+					status: "in_sauna",
+					locationId: saunaId,
+					yardPosition: null,
+					hotSlotIndex: slotIndex,
+					coolSlotIndex: null,
+				});
+
+				// Initialize or update cabin state with bearer ID
+				const { updateSpecialBuilding } = useGameStore.getState();
+				const cabinState = targetBuilding.soulBearerCabinState || {
+					bearerId: null,
+					lastProcessTime: null,
+					processedCount: 0,
+				};
+				updateSpecialBuilding(saunaId, {
+					soulBearerCabinState: {
+						...cabinState,
+						bearerId: ukkoId,
+					},
+				});
+				return;
+			}
+
 			// Regular sauna handling (includes special buildings like The Spa)
 			const targetSauna = [...saunas, ...specialBuildings].find(
 				(s) => s.id === saunaId,
@@ -750,6 +917,36 @@ function App() {
 					</DragOverlay>
 				</DndContext>
 			</div>
+
+			{/* Version Mismatch Modal */}
+			{versionMismatch && (
+				<div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] backdrop-blur-sm p-4">
+					<div className="bg-stone-900 border-2 border-amber-600 rounded-lg p-8 max-w-md w-full shadow-2xl text-center relative overflow-hidden">
+						{/* Decorative flame background for modal */}
+						<div className="absolute -top-10 -right-10 text-9xl opacity-10 rotate-12 pointer-events-none">
+							🔥
+						</div>
+
+						<div className="text-5xl mb-4">⚠️</div>
+						<h3 className="text-2xl font-black text-amber-500 uppercase mb-4 tracking-tighter">
+							Save Version Mismatch
+						</h3>
+						<p className="text-stone-300 mb-8 text-sm leading-relaxed font-bold uppercase">
+							Your save data was from an older version of the game
+							and has been reset to prevent crashes.
+							<br />
+							<br />
+							Enjoy the fresh start in the village!
+						</p>
+						<button
+							onClick={() => setVersionMismatch(false)}
+							className="w-full py-4 bg-amber-600 hover:bg-amber-500 text-white text-base font-black uppercase rounded transition-all shadow-[0_4px_0_rgb(146,64,14)] active:translate-y-[2px] active:shadow-none"
+						>
+							Got it, let's go!
+						</button>
+					</div>
+				</div>
+			)}
 
 			{/* Background Decor */}
 			<div className="fixed inset-0 pointer-events-none opacity-[0.02] overflow-hidden z-[-1]">

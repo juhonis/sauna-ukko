@@ -169,6 +169,13 @@ export interface Sauna {
 		parentFemaleId: string | null; // ID of female Akka locked in hut
 		heirCreated: boolean; // Whether heir has been bred from these parents
 	};
+
+	// Soul-Bearer's Cabin-specific state (only used by SOUL_BEARER_CABIN)
+	soulBearerCabinState?: {
+		bearerId: string | null; // ID of the Ukko serving as Soul-Bearer
+		lastProcessTime: number | null; // Timestamp of last soul processing
+		processedCount: number; // Total souls processed
+	};
 }
 
 export type SpecialBuilding = Sauna;

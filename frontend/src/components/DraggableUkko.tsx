@@ -35,7 +35,7 @@ export function DraggableUkko({
 				{...attributes}
 				onClick={onClick}
 				className={`w-10 h-10 rounded flex items-center justify-center transition-all border
-                    ${isSource ? "opacity-20 cursor-grabbing border-amber-500/50" : "bg-stone-900 hover:bg-stone-800 cursor-grab border-stone-800"}
+                    ${isSource ? "opacity-20 cursor-grabbing border-amber-500/50 pointer-events-none" : "bg-stone-900 hover:bg-stone-800 cursor-grab border-stone-800"}
                     ${ukko.status === "cooling_off" ? "bg-cyan-950/20" : ""}
                     ${isOverlay ? "shadow-2xl scale-110 z-[1000] !cursor-grabbing" : ""}
                 `}
@@ -57,7 +57,7 @@ export function DraggableUkko({
 			{...attributes}
 			onClick={onClick}
 			className={`relative p-2 rounded-lg border transition-all flex flex-col items-center gap-1 min-w-[64px] origin-bottom
-      ${isSource ? "opacity-0" : "cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5"}
+      ${isSource ? "opacity-0 pointer-events-none" : "cursor-grab active:cursor-grabbing hover:border-amber-500/50 hover:bg-white/5"}
       ${isDead ? "opacity-40 grayscale border-stone-800" : "bg-stone-900/40 border-stone-800/50 shadow-lg"}
       ${isOverlay ? "shadow-2xl scale-110 z-[1000] !cursor-grabbing rotate-3" : ""}
       `}

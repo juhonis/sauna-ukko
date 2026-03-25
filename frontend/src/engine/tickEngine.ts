@@ -385,6 +385,94 @@ export const runGameTick = (state: GameState) => {
 		}
 	});
 
+	// --- SOUL-BEARER'S CABIN LOGIC FOR SPECIAL BUILDINGS ---
+	// The Soul-Bearer's Cabin automatically transports dead Ukkos to Spirit Uuni
+	state.specialBuildings.forEach((cabin) => {
+		if (cabin.blueprintKey === "SOUL_BEARER_CABIN") {
+			const cabinState = cabin.soulBearerCabinState || {
+				bearerId: null,
+				lastProcessTime: null,
+				processedCount: 0,
+			};
+
+			// Check if bearer exists and is alive
+			const bearer = state.ukkos.find(
+				(u) => u.id === cabinState.bearerId && u.status !== "dead",
+			);
+
+			if (bearer) {
+				const now = Date.now();
+				const lastProcess = cabinState.lastProcessTime || 0;
+				const cooldownMs = 5000;
+
+				// Check if cooldown has passed
+				if (now - lastProcess >= cooldownMs) {
+					// Find Spirit Uuni
+					const spiritUuni = state.specialBuildings.find(
+						(sb) => sb.blueprintKey === "SPIRIT_UUNI",
+					);
+
+					if (!spiritUuni) return;
+
+					// Check available hot slots in Spirit Uuni
+					const occupiedHotSlots = new Set(
+						state.ukkos
+							.filter(
+								(u) =>
+									u.locationId === spiritUuni.id &&
+									u.hotSlotIndex !== null,
+							)
+							.map((u) => u.hotSlotIndex!),
+					);
+
+					const availableSlot = Array.from({
+						length: spiritUuni.slots,
+					}).findIndex((_, i) => !occupiedHotSlots.has(i));
+
+					// If Spirit Uuni is full, do nothing
+					if (availableSlot === -1) return;
+
+					// Find dead ukkos anywhere in the village (oldest first)
+					const deadUkkos = state.ukkos
+						.filter((u) => u.status === "dead" && u.causeOfDeath)
+						.sort((a, b) => a.ageInTicks - b.ageInTicks);
+
+					if (deadUkkos.length > 0) {
+						const ukkoToMove = deadUkkos[0];
+
+						// Calculate transport bonus (wisdom-based)
+						const transportBonus = Math.floor(
+							5 * (1 + bearer.wisdom * 0.1),
+						);
+
+						// Give transport bonus immediately
+						state.sisu += transportBonus;
+
+						// Move dead ukko to Spirit Uuni hot slot
+						// Spirit Uuni will process it separately
+						state.ukkos = state.ukkos.map((u) =>
+							u.id === ukkoToMove.id
+								? {
+										...u,
+										locationId: spiritUuni.id,
+										hotSlotIndex: availableSlot,
+										coolSlotIndex: null,
+										yardPosition: null,
+									}
+								: u,
+						);
+
+						// Update cabin state
+						cabinState.lastProcessTime = now;
+						cabinState.processedCount += 1;
+					}
+				}
+
+				cabin.soulBearerCabinState = cabinState;
+			}
+		}
+	});
+
 	// 2. UPDATE UKKOS (Health, Stamina, Aging)
 	const updatedUkkos = state.ukkos.map((ukko) => {
 		if (ukko.status === "dead") return ukko;

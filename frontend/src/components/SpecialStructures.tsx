@@ -20,6 +20,18 @@ export function SpecialStructures() {
 
 	const canAfford = (cost: number) => loyly >= cost;
 
+	// Check if Spirit Uuni is built (required for Soul-Bearer's Cabin)
+	const hasSpiritUuni = specialBuildings.some(
+		(sb) => sb.blueprintKey === "SPIRIT_UUNI",
+	);
+
+	const canPurchase = (key: string) => {
+		if (key === "SOUL_BEARER_CABIN" && !hasSpiritUuni) {
+			return false;
+		}
+		return canAfford(SPECIAL_BUILDING_BLUEPRINTS[key].cost);
+	};
+
 	return (
 		<div className="scale-90">
 			<div className="w-full min-h-full flex flex-col items-center justify-center space-y-4">
@@ -47,21 +59,37 @@ export function SpecialStructures() {
 									(sb) => sb.blueprintKey === key,
 								);
 
+								// Check requirements
+								const requiresSpiritUuni =
+									key === "SOUL_BEARER_CABIN";
+								const requirementMet =
+									!requiresSpiritUuni || hasSpiritUuni;
+
 								// Check if unaffordable and not built
 								const isUnaffordable =
-									!affordable && !alreadyBuilt;
+									(!affordable || !requirementMet) &&
+									!alreadyBuilt;
+
+								const isDisabled =
+									!affordable ||
+									alreadyBuilt ||
+									!requirementMet;
 
 								return (
 									<button
 										key={key}
-										onClick={() => handleBuildingClick(key)}
-										disabled={!affordable || alreadyBuilt}
+										onClick={() =>
+											requirementMet &&
+											handleBuildingClick(key)
+										}
+										disabled={isDisabled}
 										className={`relative p-3 rounded border transition-all text-left ${
 											isSelected
 												? "bg-purple-900/30 border-purple-500 ring-1 ring-purple-500/50"
 												: alreadyBuilt
 													? "bg-stone-900/50 border-stone-800 opacity-50"
-													: affordable
+													: affordable &&
+														  requirementMet
 														? "bg-stone-900 border-stone-700 hover:border-stone-600"
 														: "bg-black border-stone-800 cursor-not-allowed"
 										}`}
