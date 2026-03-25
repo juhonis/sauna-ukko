@@ -25,9 +25,9 @@ interface DroppableBuildingProps {
 	children: React.ReactNode;
 	className?: string;
 	style?: React.CSSProperties;
-	onClick?: (e: React.MouseEvent) => void;
-	onMouseEnter?: () => void;
-	onMouseLeave?: () => void;
+  onClick?: (e: React.MouseEvent) => void;
+  onPointerEnter?: () => void;
+  onPointerLeave?: () => void;
 }
 
 function DroppableBuilding({
@@ -38,8 +38,8 @@ function DroppableBuilding({
   className = "",
   style,
   onClick,
-  onMouseEnter,
-  onMouseLeave,
+  onPointerEnter,
+  onPointerLeave,
   registerBuildingPosition,
   unregisterBuildingPosition,
 }: DroppableBuildingProps & {
@@ -53,6 +53,18 @@ function DroppableBuilding({
     id,
     disabled: !isDragging,
   });
+
+  // Trigger hover logic via isOver instead of pointer events
+  // This is more reliable during dnd-kit dragging where pointer events might be captured
+  useEffect(() => {
+    if (isDragging) {
+      if (isOver) {
+        onPointerEnter?.();
+      } else {
+        onPointerLeave?.();
+      }
+    }
+  }, [isOver, isDragging, onPointerEnter, onPointerLeave]);
 
   const isOverClass = isOver
     ? hasAvailableSlot
@@ -91,8 +103,6 @@ function DroppableBuilding({
       className={`${className} ${isOverClass} transition-all duration-150`}
       style={style}
       onClick={onClick}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
     >
       {children}
       {isOver && !hasAvailableSlot && (
@@ -369,13 +379,13 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
             e.stopPropagation();
             selectSauna(sauna.id);
           }}
-          onMouseEnter={() =>
+          onPointerEnter={() =>
             handleBuildingMouseEnter(
               sauna.id,
               isSelected,
             )
           }
-          onMouseLeave={handleBuildingMouseLeave}
+          onPointerLeave={handleBuildingMouseLeave}
           registerBuildingPosition={registerBuildingPosition}
           unregisterBuildingPosition={unregisterBuildingPosition}
         >
@@ -484,13 +494,13 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									e.stopPropagation();
 									selectSauna(building.id);
 								}}
-          onMouseEnter={() =>
+          onPointerEnter={() =>
             handleBuildingMouseEnter(
               building.id,
               isSelected,
             )
           }
-          onMouseLeave={handleBuildingMouseLeave}
+          onPointerLeave={handleBuildingMouseLeave}
           registerBuildingPosition={registerBuildingPosition}
           unregisterBuildingPosition={unregisterBuildingPosition}
         >
