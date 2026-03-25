@@ -31,46 +31,76 @@ interface DroppableBuildingProps {
 }
 
 function DroppableBuilding({
-	id,
-	hasAvailableSlot,
-	isDragging,
-	children,
-	className = "",
-	style,
-	onClick,
-	onMouseEnter,
-	onMouseLeave,
-}: DroppableBuildingProps) {
-	const { setNodeRef, isOver } = useDroppable({
-		id,
-		disabled: !isDragging,
-	});
+  id,
+  hasAvailableSlot,
+  isDragging,
+  children,
+  className = "",
+  style,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  registerBuildingPosition,
+  unregisterBuildingPosition,
+}: DroppableBuildingProps & {
+  registerBuildingPosition: (
+    id: string,
+    rect: { left: number; top: number; width: number; height: number },
+  ) => void;
+  unregisterBuildingPosition: (id: string) => void;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id,
+    disabled: !isDragging,
+  });
 
-	const isOverClass = isOver
-		? hasAvailableSlot
-			? "ring-2 ring-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-[1.02]"
-			: "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
-		: "";
+  const isOverClass = isOver
+    ? hasAvailableSlot
+      ? "ring-2 ring-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-[1.02]"
+      : "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
+    : "";
 
-	return (
-		<div
-			ref={setNodeRef}
-			className={`${className} ${isOverClass} transition-all duration-150`}
-			style={style}
-			onClick={onClick}
-			onMouseEnter={onMouseEnter}
-			onMouseLeave={onMouseLeave}
-		>
-			{children}
-			{isOver && !hasAvailableSlot && (
-				<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-					<span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-xl animate-pulse">
-						FULL
-					</span>
-				</div>
-			)}
-		</div>
-	);
+  // Combined ref handler for droppable + position registration
+  const combinedRef = (node: HTMLDivElement | null) => {
+    // Set droppable ref
+    setNodeRef(node);
+
+    // Register building position for hover detection
+    if (node) {
+      const rect = node.getBoundingClientRect();
+      const parentRect = node.parentElement?.getBoundingClientRect();
+      if (parentRect) {
+        registerBuildingPosition(id, {
+          left: rect.left - parentRect.left,
+          top: rect.top - parentRect.top,
+          width: rect.width,
+          height: rect.height,
+        });
+      }
+    } else {
+      unregisterBuildingPosition(id);
+    }
+  };
+
+  return (
+    <div
+      ref={combinedRef}
+      className={`${className} ${isOverClass} transition-all duration-150`}
+      style={style}
+      onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {children}
+      {isOver && !hasAvailableSlot && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-xl animate-pulse">
+            FULL
+          </span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function VillageMap({ isDragging = false }: VillageMapProps) {
@@ -400,33 +430,35 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const hasAvailableSlot =
 							occupiedHotSlots.size < sauna.slots;
 
-						return (
-							<DroppableBuilding
-								key={sauna.id}
-								id={`villagemap-sauna:${sauna.id}`}
-								hasAvailableSlot={hasAvailableSlot}
-								isDragging={isDragging}
-								className={`absolute transition-all group z-10 pointer-events-auto
-            ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
-            `}
-								style={{
-									width: `${widthPx}px`,
-									height: `${heightPx}px`,
-									left: `${leftPx}px`,
-									top: `${topPx}px`,
-								}}
-								onClick={(e) => {
-									e.stopPropagation();
-									selectSauna(sauna.id);
-								}}
-								onMouseEnter={() =>
-									handleBuildingMouseEnter(
-										sauna.id,
-										isSelected,
-									)
-								}
-								onMouseLeave={handleBuildingMouseLeave}
-							>
+      return (
+        <DroppableBuilding
+          key={sauna.id}
+          id={`villagemap-sauna:${sauna.id}`}
+          hasAvailableSlot={hasAvailableSlot}
+          isDragging={isDragging}
+          className={`absolute transition-all group z-10 pointer-events-auto
+          ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
+          `}
+          style={{
+            width: `${widthPx}px`,
+            height: `${heightPx}px`,
+            left: `${leftPx}px`,
+            top: `${topPx}px`,
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectSauna(sauna.id);
+          }}
+          onMouseEnter={() =>
+            handleBuildingMouseEnter(
+              sauna.id,
+              isSelected,
+            )
+          }
+          onMouseLeave={handleBuildingMouseLeave}
+          registerBuildingPosition={registerBuildingPosition}
+          unregisterBuildingPosition={unregisterBuildingPosition}
+        >
 								{/* THE PIXEL ART BUILDING */}
 								<SaunaBuilding
 									visual={sauna.visual}
@@ -532,21 +564,23 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									e.stopPropagation();
 									selectSauna(building.id);
 								}}
-								onMouseEnter={() =>
-									handleBuildingMouseEnter(
-										building.id,
-										isSelected,
-									)
-								}
-								onMouseLeave={handleBuildingMouseLeave}
-							>
-								<SaunaBuilding
-									visual={building.visual}
-									isHot={
-										building.blueprintKey === "SPIRIT_UUNI"
-									}
-									isSelected={isSelected}
-								/>
+          onMouseEnter={() =>
+            handleBuildingMouseEnter(
+              building.id,
+              isSelected,
+            )
+          }
+          onMouseLeave={handleBuildingMouseLeave}
+          registerBuildingPosition={registerBuildingPosition}
+          unregisterBuildingPosition={unregisterBuildingPosition}
+        >
+          <SaunaBuilding
+            visual={building.visual}
+            isHot={
+              building.blueprintKey === "SPIRIT_UUNI"
+            }
+            isSelected={isSelected}
+          />
 								{building.blueprintKey === "SPIRIT_UUNI" && (
 									<>
 										<SpiritUuniProcessor

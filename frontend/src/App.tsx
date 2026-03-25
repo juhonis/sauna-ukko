@@ -45,6 +45,7 @@ function App() {
 		selectedSaunaId,
 		ukkos,
 		updateUkko,
+		updateSpecialBuilding,
 	} = useGameStore();
 	const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -308,61 +309,81 @@ function App() {
 			return;
 		}
 
-		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
-		if (destination.startsWith("yard-cell:")) {
-			const cellIndex = parseInt(destination.split(":")[1], 10);
-			const isValidCell = cellIndex >= 0 && cellIndex < 20;
+    // Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+    if (destination.startsWith("yard-cell:")) {
+      const cellIndex = parseInt(destination.split(":")[1], 10);
+      const isValidCell = cellIndex >= 0 && cellIndex < 20;
 
-			if (!isValidCell) return;
+      if (!isValidCell) return;
 
-			const isOccupied = ukkos.some(
-				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
-			);
-			if (isOccupied) {
-				console.log(
-					`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
-				);
-				return;
-			}
+      // Check if ukko is a locked parent in Heritage Hut FIRST
+      const currentBuilding = [...saunas, ...specialBuildings].find(
+        (s) => s.id === ukko.locationId,
+      );
+      if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
+        const hutState = currentBuilding.heritageHutState || {
+          parentMaleId: null,
+          parentFemaleId: null,
+          heirCreated: false,
+        };
+        const isLockedParent =
+          hutState.heirCreated &&
+          (ukko.id === hutState.parentMaleId ||
+            ukko.id === hutState.parentFemaleId) &&
+          ukko.status !== "dead";
+        if (isLockedParent) {
+          console.log(
+            `[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
+          );
+          return;
+        }
+      }
 
-			// Check if ukko is a locked parent in Heritage Hut
-			const currentBuilding = [...saunas, ...specialBuildings].find(
-				(s) => s.id === ukko.locationId,
-			);
-			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
-				const hutState = currentBuilding.heritageHutState || {
-					parentMaleId: null,
-					parentFemaleId: null,
-					heirCreated: false,
-				};
-				const isLockedParent =
-					hutState.heirCreated &&
-					(ukko.id === hutState.parentMaleId ||
-						ukko.id === hutState.parentFemaleId) &&
-					ukko.status !== "dead";
-				if (isLockedParent) {
-					console.log(
-						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-					);
-					return;
-				}
-			}
+      // Check if ukko is being moved out of Soul-Bearer Cabin
+      if (ukko.locationId) {
+        const originBuilding = [...saunas, ...specialBuildings].find(
+          (s) => s.id === ukko.locationId,
+        );
+        if (
+          originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+          originBuilding.soulBearerCabinState?.bearerId === ukkoId
+        ) {
+          const cabinState = originBuilding.soulBearerCabinState || {
+            bearerId: null,
+            lastProcessTime: null,
+            processedCount: 0,
+          };
+          updateSpecialBuilding(originBuilding.id, {
+            soulBearerCabinState: { ...cabinState, bearerId: null },
+          });
+        }
+      }
 
-			const newStatus =
-				ukko.status === "dead"
-					? "dead"
-					: ukko.currentStamina <= 0
-						? "fainted"
-						: "idle";
-			console.log(`Ukko status updated ${newStatus}`);
-			updateUkko(ukkoId, {
-				status: newStatus,
-				locationId: null,
-				yardPosition: cellIndex,
-				hotSlotIndex: null,
-				coolSlotIndex: null,
-			});
-		} else if (destination === "yard") {
+      const isOccupied = ukkos.some(
+        (u) => u.yardPosition === cellIndex && u.id !== ukkoId,
+      );
+      if (isOccupied) {
+        console.log(
+          `[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
+        );
+        return;
+      }
+
+      const newStatus =
+        ukko.status === "dead"
+          ? "dead"
+          : ukko.currentStamina <= 0
+            ? "fainted"
+            : "idle";
+      console.log(`Ukko status updated ${newStatus}`);
+      updateUkko(ukkoId, {
+        status: newStatus,
+        locationId: null,
+        yardPosition: cellIndex,
+        hotSlotIndex: null,
+        coolSlotIndex: null,
+      });
+    } else if (destination === "yard") {
 			// Stubborn trait: cannot be moved from hot seat unless fainted
 			const isCurrentlyInHotSeat =
 				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
@@ -391,12 +412,32 @@ function App() {
 				if (isLockedParent) {
 					console.log(
 						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-					);
-					return;
-				}
-			}
+          );
+          return;
+        }
+      }
 
-			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
+      // Check if ukko is being moved out of Soul-Bearer Cabin
+      if (ukko.locationId) {
+        const originBuilding = [...saunas, ...specialBuildings].find(
+          (s) => s.id === ukko.locationId,
+        );
+        if (
+          originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+          originBuilding.soulBearerCabinState?.bearerId === ukkoId
+        ) {
+          const cabinState = originBuilding.soulBearerCabinState || {
+            bearerId: null,
+            lastProcessTime: null,
+            processedCount: 0,
+          };
+          updateSpecialBuilding(originBuilding.id, {
+            soulBearerCabinState: { ...cabinState, bearerId: null },
+          });
+        }
+      }
+
+      const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 
 			const occupiedPositions = new Set(
 				ukkos
