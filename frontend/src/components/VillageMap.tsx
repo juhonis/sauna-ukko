@@ -122,117 +122,34 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 		null,
 	);
 
-	// Ref for hover timeout (used by both saunas and special buildings)
-	const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Ref for hover timeout (used by both saunas and special buildings)
+  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-	// Refs for tracking mouse position during drag
-	const containerRef = useRef<HTMLDivElement>(null);
-	const currentHoveredBuildingId = useRef<string | null>(null);
+  // Ref for the grid container
+  const containerRef = useRef<HTMLDivElement>(null);
 
-	// Track building positions for hit detection during drag
-	const buildingPositionsRef = useRef<
-		Map<
-			string,
-			{ left: number; top: number; width: number; height: number }
-		>
-	>(new Map());
+  // Track building positions for hit detection
+  const buildingPositionsRef = useRef<
+    Map<
+      string,
+      { left: number; top: number; width: number; height: number }
+    >
+  >(new Map());
 
-	// Register building position for hit detection
-	const registerBuildingPosition = useCallback(
-		(
-			id: string,
-			rect: { left: number; top: number; width: number; height: number },
-		) => {
-			buildingPositionsRef.current.set(id, rect);
-		},
-		[],
-	);
+  // Register building position for droppable hit detection
+  const registerBuildingPosition = useCallback(
+    (
+      id: string,
+      rect: { left: number; top: number; width: number; height: number },
+    ) => {
+      buildingPositionsRef.current.set(id, rect);
+    },
+    [],
+  );
 
-	const unregisterBuildingPosition = useCallback((id: string) => {
-		buildingPositionsRef.current.delete(id);
-	}, []);
-
-	// Check which building is under cursor during drag
-	const checkHoveredBuilding = useCallback(
-		(clientX: number, clientY: number) => {
-			if (!containerRef.current) return null;
-
-			const containerRect = containerRef.current.getBoundingClientRect();
-			const relativeX = clientX - containerRect.left;
-			const relativeY = clientY - containerRect.top;
-
-			for (const [id, rect] of buildingPositionsRef.current) {
-				if (
-					relativeX >= rect.left &&
-					relativeX <= rect.left + rect.width &&
-					relativeY >= rect.top &&
-					relativeY <= rect.top + rect.height
-				) {
-					return id;
-				}
-			}
-			return null;
-		},
-		[],
-	);
-
-	// Handle pointer move during drag
-	const handlePointerMove = useCallback(
-		(e: PointerEvent) => {
-			if (!isDragging) return;
-
-			const hoveredId = checkHoveredBuilding(e.clientX, e.clientY);
-			const previousId = currentHoveredBuildingId.current;
-
-			if (hoveredId !== previousId) {
-				// Clear timeout for previous building
-				if (hoverTimeoutRef.current) {
-					clearTimeout(hoverTimeoutRef.current);
-					hoverTimeoutRef.current = null;
-				}
-
-				// If hovering over a new building and it's not selected
-				if (hoveredId) {
-					const isSelected = selectedSaunaId === hoveredId;
-					console.log(
-						`[VillageMap] Drag hover: building=${hoveredId}, isSelected=${isSelected}`,
-					);
-
-					if (!isSelected) {
-						console.log(
-							`[VillageMap] Setting timeout to select ${hoveredId} in ${HOVER_DELAY_MS}ms`,
-						);
-						hoverTimeoutRef.current = setTimeout(() => {
-							console.log(
-								`[VillageMap] Selecting sauna ${hoveredId}`,
-							);
-							selectSauna(hoveredId);
-						}, HOVER_DELAY_MS);
-					}
-				}
-
-				currentHoveredBuildingId.current = hoveredId;
-			}
-		},
-		[isDragging, selectedSaunaId, selectSauna, checkHoveredBuilding],
-	);
-
-	// Track pointer move during drag
-	useEffect(() => {
-		if (isDragging) {
-			console.log("[VillageMap] Adding pointermove listener");
-			document.addEventListener("pointermove", handlePointerMove);
-			return () => {
-				console.log("[VillageMap] Removing pointermove listener");
-				document.removeEventListener("pointermove", handlePointerMove);
-				if (hoverTimeoutRef.current) {
-					clearTimeout(hoverTimeoutRef.current);
-					hoverTimeoutRef.current = null;
-				}
-				currentHoveredBuildingId.current = null;
-			};
-		}
-	}, [isDragging, handlePointerMove]);
+  const unregisterBuildingPosition = useCallback((id: string) => {
+    buildingPositionsRef.current.delete(id);
+  }, []);
 
 	const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
 	const gridWidth = villageGridCols;
