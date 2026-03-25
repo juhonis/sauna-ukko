@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, memo } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { useGameStore } from "../store/useGameStore";
 import { Yard } from "./Yard";
@@ -25,99 +25,90 @@ interface DroppableBuildingProps {
 	children: React.ReactNode;
 	className?: string;
 	style?: React.CSSProperties;
-  onClick?: (e: React.MouseEvent) => void;
-  onPointerEnter?: () => void;
-  onPointerLeave?: () => void;
+	onClick?: (e: React.MouseEvent) => void;
+	onHoverChange?: (isOver: boolean) => void;
+	registerBuildingPosition: (
+		id: string,
+		rect: { left: number; top: number; width: number; height: number },
+	) => void;
+	unregisterBuildingPosition: (id: string) => void;
 }
 
-function DroppableBuilding({
-  id,
-  hasAvailableSlot,
-  isDragging,
-  children,
-  className = "",
-  style,
-  onClick,
-  onPointerEnter,
-  onPointerLeave,
-  registerBuildingPosition,
-  unregisterBuildingPosition,
-}: DroppableBuildingProps & {
-  registerBuildingPosition: (
-    id: string,
-    rect: { left: number; top: number; width: number; height: number },
-  ) => void;
-  unregisterBuildingPosition: (id: string) => void;
-}) {
-  const { setNodeRef, isOver } = useDroppable({
-    id,
-    disabled: !isDragging,
-  });
+const DroppableBuilding = memo(function DroppableBuilding({
+	id,
+	hasAvailableSlot,
+	isDragging,
+	children,
+	className = "",
+	style,
+	onClick,
+	onHoverChange,
+	registerBuildingPosition,
+	unregisterBuildingPosition,
+}: DroppableBuildingProps) {
+	const { setNodeRef, isOver } = useDroppable({
+		id,
+		disabled: !isDragging,
+	});
 
-  // Trigger hover logic via isOver instead of pointer events
-  // This is more reliable during dnd-kit dragging where pointer events might be captured
-  useEffect(() => {
-    if (isDragging) {
-      if (isOver) {
-        onPointerEnter?.();
-      } else {
-        onPointerLeave?.();
-      }
-    }
-  }, [isOver, isDragging, onPointerEnter, onPointerLeave]);
+	// Report hover state changes back to parent
+	useEffect(() => {
+		if (isDragging) {
+			onHoverChange?.(isOver);
+		}
+	}, [isOver, isDragging, onHoverChange]);
 
-  const isOverClass = isOver
-    ? hasAvailableSlot
-      ? "ring-2 ring-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-[1.02]"
-      : "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
-    : "";
+	const isOverClass = isOver
+		? hasAvailableSlot
+			? "ring-2 ring-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.5)] scale-[1.02]"
+			: "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
+		: "";
 
-  // Memoized combined ref handler for droppable + position registration
-  const combinedRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      // Set droppable ref
-      setNodeRef(node);
+	// Memoized combined ref handler for droppable + position registration
+	const combinedRef = useCallback(
+		(node: HTMLDivElement | null) => {
+			// Set droppable ref
+			setNodeRef(node);
 
-      // Register building position for hover detection
-      if (node) {
-        const rect = node.getBoundingClientRect();
-        const parentRect = node.parentElement?.getBoundingClientRect();
-        if (parentRect) {
-          registerBuildingPosition(id, {
-            left: rect.left - parentRect.left,
-            top: rect.top - parentRect.top,
-            width: rect.width,
-            height: rect.height,
-          });
-        }
-      } else {
-        unregisterBuildingPosition(id);
-      }
-    },
-    [id, setNodeRef, registerBuildingPosition, unregisterBuildingPosition],
-  );
+			// Register building position for hover detection
+			if (node) {
+				const rect = node.getBoundingClientRect();
+				const parentRect = node.parentElement?.getBoundingClientRect();
+				if (parentRect) {
+					registerBuildingPosition(id, {
+						left: rect.left - parentRect.left,
+						top: rect.top - parentRect.top,
+						width: rect.width,
+						height: rect.height,
+					});
+				}
+			} else {
+				unregisterBuildingPosition(id);
+			}
+		},
+		[id, setNodeRef, registerBuildingPosition, unregisterBuildingPosition],
+	);
 
-  return (
-    <div
-      ref={combinedRef}
-      className={`${className} ${isOverClass} transition-all duration-150`}
-      style={style}
-      onClick={onClick}
-    >
-      {children}
-      {isOver && !hasAvailableSlot && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-xl animate-pulse">
-            FULL
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
+	return (
+		<div
+			ref={combinedRef}
+			className={`${className} ${isOverClass} transition-all duration-150`}
+			style={style}
+			onClick={onClick}
+		>
+			{children}
+			{isOver && !hasAvailableSlot && (
+				<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+					<span className="bg-red-600 text-white text-[10px] font-black px-2 py-1 rounded shadow-xl animate-pulse">
+						FULL
+					</span>
+				</div>
+			)}
+		</div>
+	);
+});
 
 export function VillageMap({ isDragging = false }: VillageMapProps) {
-	console.log(`[VillageMap] Render: isDragging prop=${isDragging}`);
 	const {
 		saunas,
 		specialBuildings,
@@ -135,75 +126,79 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 		null,
 	);
 
-  // Ref for hover timeout (used by both saunas and special buildings)
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+	// Refs for hover selection logic
+	const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+	const activeHoverIdRef = useRef<string | null>(null);
 
-  // Ref for the grid container
-  const containerRef = useRef<HTMLDivElement>(null);
+	// Ref for the grid container
+	const containerRef = useRef<HTMLDivElement>(null);
 
-  // Track building positions for hit detection
-  const buildingPositionsRef = useRef<
-    Map<
-      string,
-      { left: number; top: number; width: number; height: number }
-    >
-  >(new Map());
+	// Track building positions for hit detection
+	const buildingPositionsRef = useRef<
+		Map<string, { left: number; top: number; width: number; height: number }>
+	>(new Map());
 
-  // Register building position for droppable hit detection
-  const registerBuildingPosition = useCallback(
-    (
-      id: string,
-      rect: { left: number; top: number; width: number; height: number },
-    ) => {
-      buildingPositionsRef.current.set(id, rect);
-    },
-    [],
-  );
+	const registerBuildingPosition = useCallback(
+		(
+			id: string,
+			rect: { left: number; top: number; width: number; height: number },
+		) => {
+			buildingPositionsRef.current.set(id, rect);
+		},
+		[],
+	);
 
-  const unregisterBuildingPosition = useCallback((id: string) => {
-    buildingPositionsRef.current.delete(id);
-  }, []);
+	const unregisterBuildingPosition = useCallback((id: string) => {
+		buildingPositionsRef.current.delete(id);
+	}, []);
 
 	const gridHeight = VILLAGE_MAP_CONFIG.ROWS;
 	const gridWidth = villageGridCols;
-	const cellSize = 36; // w-12 (48px)
-	const gap = 18; // This matches gap-0.5 (2px)
+	const cellSize = 36;
+	const gap = 18;
 
-	// --- HOVER HANDLERS ---
-	const handleBuildingMouseEnter = useCallback(
-		(buildingId: string, isSelected: boolean) => {
-			console.log(
-				`[VillageMap] MouseEnter: building=${buildingId}, isDragging=${isDragging}, isSelected=${isSelected}`,
-			);
-			if (isDragging && !isSelected) {
-				// Clear any existing timeout
-				if (hoverTimeoutRef.current) {
-					clearTimeout(hoverTimeoutRef.current);
+	// Clear timeout when dragging stops
+	useEffect(() => {
+		if (!isDragging) {
+			if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+			hoverTimeoutRef.current = null;
+			activeHoverIdRef.current = null;
+		}
+	}, [isDragging]);
+
+	// --- HOVER SELECTION HANDLER ---
+	const handleBuildingHoverChange = useCallback(
+		(buildingId: string, isOver: boolean) => {
+			// If we stopped hovering this building, clear its timeout
+			if (!isOver) {
+				if (activeHoverIdRef.current === buildingId) {
+					if (hoverTimeoutRef.current)
+						clearTimeout(hoverTimeoutRef.current);
+					hoverTimeoutRef.current = null;
+					activeHoverIdRef.current = null;
 				}
-				// Set new timeout
-				console.log(
-					`[VillageMap] Setting timeout to select ${buildingId} in ${HOVER_DELAY_MS}ms`,
-				);
+				return;
+			}
+
+			// If we started hovering a new building
+			if (isOver) {
+				const currentSelectedId = useGameStore.getState().selectedSaunaId;
+				if (buildingId === currentSelectedId) return;
+
+				// Clear existing timeout
+				if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+
+				activeHoverIdRef.current = buildingId;
 				hoverTimeoutRef.current = setTimeout(() => {
-					console.log(`[VillageMap] Selecting sauna ${buildingId}`);
-					selectSauna(buildingId);
+					if (activeHoverIdRef.current === buildingId) {
+						console.log(`[VillageMap] Auto-selecting ${buildingId}`);
+						selectSauna(buildingId);
+					}
 				}, HOVER_DELAY_MS);
-			} else {
-				console.log(
-					`[VillageMap] Not setting timeout - isDragging=${isDragging}, isSelected=${isSelected}`,
-				);
 			}
 		},
-		[isDragging, selectSauna],
+		[selectSauna],
 	);
-
-	const handleBuildingMouseLeave = useCallback(() => {
-		console.log(`[VillageMap] MouseLeave: clearing timeout`);
-		if (hoverTimeoutRef.current) {
-			clearTimeout(hoverTimeoutRef.current);
-			hoverTimeoutRef.current = null;
-		}
-	}, []);
 
 	// --- GHOST VALIDATION LOGIC ---
 	const getGhostStatus = () => {
@@ -216,7 +211,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 		const { x, y } = hoverPos;
 
-		// 1. Check Bounds
 		if (
 			x + bp.visual.width > gridWidth ||
 			y + bp.visual.height > gridHeight
@@ -224,7 +218,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 			return { isValid: false, bp };
 		}
 
-		// 2. Check Collisions with existing saunas and special buildings
 		const isBlocked = [...saunas, ...specialBuildings].some((s) => {
 			return (
 				x < s.gridX + s.visual.width &&
@@ -234,7 +227,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 			);
 		});
 
-		// 3. Special Building uniqueness check
 		if (SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) {
 			const alreadyExists = specialBuildings.some(
 				(sb) => sb.blueprintKey === buildingBlueprint,
@@ -249,7 +241,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 	const handleCellClick = (x: number, y: number) => {
 		if (!buildingBlueprint) return;
-
 		if (SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) {
 			purchaseSpecialBuilding(buildingBlueprint, x, y);
 		} else {
@@ -259,9 +250,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 	return (
 		<div className="flex h-full gap-2">
-			{/* Grid Container */}
 			<div className="flex-1 bg-stone-950/80 rounded-lg border-2 border-stone-700 p-2 overflow-auto relative custom-scrollbar flex items-center justify-center">
-				{/* 1. The Interactive Background Layer */}
 				<div
 					ref={containerRef}
 					className="grid relative"
@@ -271,7 +260,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						width: "fit-content",
 					}}
 				>
-					{/* 1. Background Grid & Hover Tracking */}
 					{Array.from({ length: gridHeight * gridWidth }).map(
 						(_, i) => {
 							const x = i % gridWidth;
@@ -291,7 +279,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						},
 					)}
 
-					{/* 2. BUILDING GHOST */}
 					{buildingBlueprint && hoverPos && bp && (
 						<div
 							className={`absolute pointer-events-none z-20 transition-all duration-75
@@ -319,9 +306,7 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						</div>
 					)}
 
-					{/* 2. The Sauna Overlay Layer */}
 					{saunas.map((sauna) => {
-						// Calculate dimensions based on width/height in cells
 						const widthPx =
 							sauna.visual.width * cellSize +
 							(sauna.visual.width - 1) * gap;
@@ -332,8 +317,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const topPx = sauna.gridY * (cellSize + gap);
 
 						const isSelected = selectedSaunaId === sauna.id;
-
-						// Status indicators
 						const ukkosInSauna = ukkos.filter(
 							(u) => u.locationId === sauna.id,
 						);
@@ -351,7 +334,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 							(u) => u.status === "dead",
 						);
 
-						// Check if there's an available hot slot
 						const occupiedHotSlots = new Set(
 							ukkosInSauna
 								.filter((u) => u.hotSlotIndex !== null)
@@ -360,36 +342,31 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const hasAvailableSlot =
 							occupiedHotSlots.size < sauna.slots;
 
-      return (
-        <DroppableBuilding
-          key={sauna.id}
-          id={`villagemap-sauna:${sauna.id}`}
-          hasAvailableSlot={hasAvailableSlot}
-          isDragging={isDragging}
-          className={`absolute transition-all group z-10 pointer-events-auto
+						return (
+							<DroppableBuilding
+								key={sauna.id}
+								id={`villagemap-sauna:${sauna.id}`}
+								hasAvailableSlot={hasAvailableSlot}
+								isDragging={isDragging}
+								className={`absolute transition-all group z-10 pointer-events-auto
           ${isSelected ? "z-20" : "hover:brightness-110 cursor-pointer"}
           `}
-          style={{
-            width: `${widthPx}px`,
-            height: `${heightPx}px`,
-            left: `${leftPx}px`,
-            top: `${topPx}px`,
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectSauna(sauna.id);
-          }}
-          onPointerEnter={() =>
-            handleBuildingMouseEnter(
-              sauna.id,
-              isSelected,
-            )
-          }
-          onPointerLeave={handleBuildingMouseLeave}
-          registerBuildingPosition={registerBuildingPosition}
-          unregisterBuildingPosition={unregisterBuildingPosition}
-        >
-								{/* THE PIXEL ART BUILDING */}
+								style={{
+									width: `${widthPx}px`,
+									height: `${heightPx}px`,
+									left: `${leftPx}px`,
+									top: `${topPx}px`,
+								}}
+								onClick={(e) => {
+									e.stopPropagation();
+									selectSauna(sauna.id);
+								}}
+								onHoverChange={(isOver) =>
+									handleBuildingHoverChange(sauna.id, isOver)
+								}
+								registerBuildingPosition={registerBuildingPosition}
+								unregisterBuildingPosition={unregisterBuildingPosition}
+							>
 								<SaunaBuilding
 									visual={sauna.visual}
 									isHot={
@@ -399,7 +376,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									isSelected={isSelected}
 								/>
 
-								{/* Status Indicators */}
 								<div className="absolute -bottom-4 right-0 flex flex-col-reverse items-end p-1.5">
 									<span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
 										{sauna.currentTemp}° {takenHotSlots}/
@@ -415,12 +391,10 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									)}
 								</div>
 
-								{/* Selected Outline & Glow */}
 								{isSelected && (
 									<div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
 								)}
 
-								{/* Hover Tooltip */}
 								<div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[8px] font-black uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none z-30 shadow-2xl transition-opacity">
 									{sauna.name} (
 									{Math.floor(sauna.currentTemp)}°C)
@@ -429,7 +403,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						);
 					})}
 
-					{/* 3. Special Buildings Layer */}
 					{specialBuildings.map((building) => {
 						const widthPx =
 							building.visual.width * cellSize +
@@ -441,12 +414,10 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 						const topPx = building.gridY * (cellSize + gap);
 						const isSelected = selectedSaunaId === building.id;
 
-						// Calculate available hot slots for special buildings
 						const ukkosInBuilding = ukkos.filter(
 							(u) => u.locationId === building.id,
 						);
 
-						// Heritage Hut has specific slot logic
 						let hasAvailableSlot = false;
 						if (building.blueprintKey === "THE_HERITAGE_HUT") {
 							const hutState = building.heritageHutState || {
@@ -465,7 +436,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 							);
 							hasAvailableSlot = !maleOccupied || !femaleOccupied;
 						} else {
-							// Other buildings use standard hot slot logic
 							const occupiedHotSlots = new Set(
 								ukkosInBuilding
 									.filter((u) => u.hotSlotIndex !== null)
@@ -494,23 +464,17 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									e.stopPropagation();
 									selectSauna(building.id);
 								}}
-          onPointerEnter={() =>
-            handleBuildingMouseEnter(
-              building.id,
-              isSelected,
-            )
-          }
-          onPointerLeave={handleBuildingMouseLeave}
-          registerBuildingPosition={registerBuildingPosition}
-          unregisterBuildingPosition={unregisterBuildingPosition}
-        >
-          <SaunaBuilding
-            visual={building.visual}
-            isHot={
-              building.blueprintKey === "SPIRIT_UUNI"
-            }
-            isSelected={isSelected}
-          />
+								onHoverChange={(isOver) =>
+									handleBuildingHoverChange(building.id, isOver)
+								}
+								registerBuildingPosition={registerBuildingPosition}
+								unregisterBuildingPosition={unregisterBuildingPosition}
+							>
+								<SaunaBuilding
+									visual={building.visual}
+									isHot={building.blueprintKey === "SPIRIT_UUNI"}
+									isSelected={isSelected}
+								/>
 								{building.blueprintKey === "SPIRIT_UUNI" && (
 									<>
 										<SpiritUuniProcessor
@@ -524,18 +488,14 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 										<SpaProcessor
 											spaId={building.id}
 											hotSlotCount={building.slots}
-											coolingSlotCount={
-												building.coolingSlots
-											}
+											coolingSlotCount={building.coolingSlots}
 										/>
 									</>
 								)}
-								{/* Label tag */}
 								<div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-stone-950/90 border border-stone-700 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest text-amber-500 whitespace-nowrap pointer-events-none">
 									{building.icon} {building.name}
 								</div>
 
-								{/* Selection Outline */}
 								{isSelected && (
 									<div className="absolute inset-[-1px] border-2 border-amber-500 rounded-sm shadow-[0_0_15px_rgba(245,158,11,0.4)] pointer-events-none animate-pulse" />
 								)}
@@ -545,7 +505,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 				</div>
 			</div>
 
-			{/* Vertical Yard on the right */}
 			<div className="w-70 flex-shrink-0 border-l border-stone-800 pl-2">
 				<Yard />
 			</div>
