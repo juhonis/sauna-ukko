@@ -46,6 +46,8 @@ function App() {
 		ukkos,
 		updateUkko,
 		updateSpecialBuilding,
+		versionMismatch,
+		setVersionMismatch,
 	} = useGameStore();
 	const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -915,6 +917,36 @@ function App() {
 					</DragOverlay>
 				</DndContext>
 			</div>
+
+			{/* Version Mismatch Modal */}
+			{versionMismatch && (
+				<div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] backdrop-blur-sm p-4">
+					<div className="bg-stone-900 border-2 border-amber-600 rounded-lg p-8 max-w-md w-full shadow-2xl text-center relative overflow-hidden">
+						{/* Decorative flame background for modal */}
+						<div className="absolute -top-10 -right-10 text-9xl opacity-10 rotate-12 pointer-events-none">
+							🔥
+						</div>
+
+						<div className="text-5xl mb-4">⚠️</div>
+						<h3 className="text-2xl font-black text-amber-500 uppercase mb-4 tracking-tighter">
+							Save Version Mismatch
+						</h3>
+						<p className="text-stone-300 mb-8 text-sm leading-relaxed font-bold uppercase">
+							Your save data was from an older version of the game
+							and has been reset to prevent crashes.
+							<br />
+							<br />
+							Enjoy the fresh start in the village!
+						</p>
+						<button
+							onClick={() => setVersionMismatch(false)}
+							className="w-full py-4 bg-amber-600 hover:bg-amber-500 text-white text-base font-black uppercase rounded transition-all shadow-[0_4px_0_rgb(146,64,14)] active:translate-y-[2px] active:shadow-none"
+						>
+							Got it, let's go!
+						</button>
+					</div>
+				</div>
+			)}
 
 			{/* Background Decor */}
 			<div className="fixed inset-0 pointer-events-none opacity-[0.02] overflow-hidden z-[-1]">

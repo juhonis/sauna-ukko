@@ -99,6 +99,8 @@ export interface GameState {
 	setHasHydrated: (value: boolean) => void;
 	hardReset: () => void;
 	isResetting: boolean;
+	versionMismatch: boolean;
+	setVersionMismatch: (value: boolean) => void;
 
 	// Löyly tracking
 	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
@@ -824,6 +826,9 @@ export const useGameStore = create<GameState>()(
 			hasHydrated: false,
 			setHasHydrated: (value) => set({ hasHydrated: value }),
 
+			versionMismatch: false,
+			setVersionMismatch: (value) => set({ versionMismatch: value }),
+
 			totalTicks: 0,
 			isResetting: false,
 
@@ -849,13 +854,17 @@ export const useGameStore = create<GameState>()(
 		{
 			name: "sauna-ukko-storage",
 			storage: createJSONStorage(() => localStorage),
-			version: 1, // Version number, try to remember updating whenever Ukko/Sauna data model changes
+			version: 2, // Version number, try to remember updating whenever Ukko/Sauna data model changes
 			migrate: (persistedState: any, version: number) => {
-				if (version < 1) {
+				if (version < 2) {
 					// If the save is old, we can either try to fix it or just clear it
 					console.log(
 						"Old save detected, resetting to prevent crash.",
 					);
+					// Set a temporary flag to show a message after hydration
+					if (typeof window !== "undefined") {
+						(window as any).__SAVE_VERSION_MISMATCH__ = true;
+					}
 					return undefined; // Returning undefined forces a reset to initial state
 				}
 				return persistedState;
@@ -895,6 +904,15 @@ export const useGameStore = create<GameState>()(
 					if (state) {
 						console.log("Store rehydrated. Current state:", state);
 						state.setHasHydrated(true);
+
+						// Check for version mismatch flag set during migration
+						if (
+							typeof window !== "undefined" &&
+							(window as any).__SAVE_VERSION_MISMATCH__
+						) {
+							state.setVersionMismatch(true);
+							delete (window as any).__SAVE_VERSION_MISMATCH__;
+						}
 					}
 				};
 			},
