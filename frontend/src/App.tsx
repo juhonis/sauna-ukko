@@ -216,11 +216,62 @@ function App() {
 					});
 					return;
 				}
-				// No available slot - fallback to yard
-				return handleYardFallback(ukkoId, ukko);
-			}
+      // No available slot - fallback to yard
+      return handleYardFallback(ukkoId, ukko);
+    }
 
-			// Regular saunas and other special buildings
+    // Soul-Bearer Cabin handling (VillageMap drop)
+    if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
+      // Only allow living ukkos
+      if (ukko.status === "dead") {
+        console.log(
+          `[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
+        );
+        return;
+      }
+
+      // Check if slot is occupied
+      if (occupiedHotSlots.has(0)) {
+        console.log(
+          `[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
+        );
+        return;
+      }
+
+      // Check if there's already a bearer
+      const currentBearer = ukkosInBuilding.find(
+        (u) => u.hotSlotIndex !== null && u.status !== "dead",
+      );
+      if (currentBearer) {
+        console.log(
+          `[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
+        );
+        return;
+      }
+
+      // Place ukko as bearer
+      updateUkko(ukkoId, {
+        status: "in_sauna",
+        locationId: buildingId,
+        yardPosition: null,
+        hotSlotIndex: 0,
+        coolSlotIndex: null,
+      });
+
+      // Update cabin state
+      const { updateSpecialBuilding } = useGameStore.getState();
+      const cabinState = targetBuilding.soulBearerCabinState || {
+        bearerId: null,
+        lastProcessTime: null,
+        processedCount: 0,
+      };
+      updateSpecialBuilding(buildingId, {
+        soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
+      });
+      return;
+    }
+
+    // Regular saunas and other special buildings
 			const maxSlots = targetBuilding.slots;
 			let availableSlot: number | null = null;
 
@@ -579,6 +630,79 @@ function App() {
 					return;
 				}
 
+      return;
+			}
+
+			// Soul-Bearer Cabin handling
+			if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
+				const isHot = type === "hot";
+
+				// Only allow hot slot drops (the bearer slot)
+				if (!isHot) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin only accepts hot slots.`,
+					);
+					return;
+				}
+
+				// Check if slot is already occupied
+				const isSlotOccupied = ukkos.some(
+					(u) =>
+						u.locationId === saunaId && u.hotSlotIndex === slotIndex,
+				);
+
+				if (isSlotOccupied) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
+					);
+					return;
+				}
+
+				// Check if there's already a bearer (only 1 slot)
+				const currentBearer = ukkos.find(
+					(u) =>
+						u.locationId === saunaId &&
+						u.hotSlotIndex !== null &&
+						u.status !== "dead",
+				);
+				if (currentBearer) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
+					);
+					return;
+				}
+
+				// Check if dropping dead ukko (only living ukkos allowed as bearers)
+				if (ukko.status === "dead") {
+					console.log(
+						`[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
+					);
+					return;
+				}
+
+				// Place ukko as bearer and update cabin state
+				updateUkko(ukkoId, {
+					status: "in_sauna",
+					locationId: saunaId,
+					yardPosition: null,
+					hotSlotIndex: slotIndex,
+					coolSlotIndex: null,
+				});
+
+				// Initialize or update cabin state with bearer ID
+				const { updateSpecialBuilding } = useGameStore.getState();
+				const cabinState =
+					targetBuilding.soulBearerCabinState || {
+						bearerId: null,
+						lastProcessTime: null,
+						processedCount: 0,
+					};
+				updateSpecialBuilding(saunaId, {
+					soulBearerCabinState: {
+						...cabinState,
+						bearerId: ukkoId,
+					},
+				});
 				return;
 			}
 
