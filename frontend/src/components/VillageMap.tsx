@@ -60,27 +60,30 @@ function DroppableBuilding({
       : "ring-2 ring-red-500 shadow-[0_0_20px_rgba(239,68,68,0.5)]"
     : "";
 
-  // Combined ref handler for droppable + position registration
-  const combinedRef = (node: HTMLDivElement | null) => {
-    // Set droppable ref
-    setNodeRef(node);
+  // Memoized combined ref handler for droppable + position registration
+  const combinedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      // Set droppable ref
+      setNodeRef(node);
 
-    // Register building position for hover detection
-    if (node) {
-      const rect = node.getBoundingClientRect();
-      const parentRect = node.parentElement?.getBoundingClientRect();
-      if (parentRect) {
-        registerBuildingPosition(id, {
-          left: rect.left - parentRect.left,
-          top: rect.top - parentRect.top,
-          width: rect.width,
-          height: rect.height,
-        });
+      // Register building position for hover detection
+      if (node) {
+        const rect = node.getBoundingClientRect();
+        const parentRect = node.parentElement?.getBoundingClientRect();
+        if (parentRect) {
+          registerBuildingPosition(id, {
+            left: rect.left - parentRect.left,
+            top: rect.top - parentRect.top,
+            width: rect.width,
+            height: rect.height,
+          });
+        }
+      } else {
+        unregisterBuildingPosition(id);
       }
-    } else {
-      unregisterBuildingPosition(id);
-    }
-  };
+    },
+    [id, setNodeRef, registerBuildingPosition, unregisterBuildingPosition],
+  );
 
   return (
     <div
