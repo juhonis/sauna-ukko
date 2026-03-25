@@ -217,62 +217,62 @@ function App() {
 					});
 					return;
 				}
-      // No available slot - fallback to yard
-      return handleYardFallback(ukkoId, ukko);
-    }
+				// No available slot - fallback to yard
+				return handleYardFallback(ukkoId, ukko);
+			}
 
-    // Soul-Bearer Cabin handling (VillageMap drop)
-    if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
-      // Only allow living ukkos
-      if (ukko.status === "dead") {
-        console.log(
-          `[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
-        );
-        return;
-      }
+			// Soul-Bearer Cabin handling (VillageMap drop)
+			if (targetBuilding.blueprintKey === "SOUL_BEARER_CABIN") {
+				// Only allow living ukkos
+				if (ukko.status === "dead") {
+					console.log(
+						`[DND] Prevented drop: Cannot place dead ukko as Soul-Bearer.`,
+					);
+					return;
+				}
 
-      // Check if slot is occupied
-      if (occupiedHotSlots.has(0)) {
-        console.log(
-          `[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
-        );
-        return;
-      }
+				// Check if slot is occupied
+				if (occupiedHotSlots.has(0)) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin slot is occupied.`,
+					);
+					return;
+				}
 
-      // Check if there's already a bearer
-      const currentBearer = ukkosInBuilding.find(
-        (u) => u.hotSlotIndex !== null && u.status !== "dead",
-      );
-      if (currentBearer) {
-        console.log(
-          `[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
-        );
-        return;
-      }
+				// Check if there's already a bearer
+				const currentBearer = ukkosInBuilding.find(
+					(u) => u.hotSlotIndex !== null && u.status !== "dead",
+				);
+				if (currentBearer) {
+					console.log(
+						`[DND] Prevented drop: Soul-Bearer Cabin already has a bearer.`,
+					);
+					return;
+				}
 
-      // Place ukko as bearer
-      updateUkko(ukkoId, {
-        status: "in_sauna",
-        locationId: buildingId,
-        yardPosition: null,
-        hotSlotIndex: 0,
-        coolSlotIndex: null,
-      });
+				// Place ukko as bearer
+				updateUkko(ukkoId, {
+					status: "in_sauna",
+					locationId: buildingId,
+					yardPosition: null,
+					hotSlotIndex: 0,
+					coolSlotIndex: null,
+				});
 
-      // Update cabin state
-      const { updateSpecialBuilding } = useGameStore.getState();
-      const cabinState = targetBuilding.soulBearerCabinState || {
-        bearerId: null,
-        lastProcessTime: null,
-        processedCount: 0,
-      };
-      updateSpecialBuilding(buildingId, {
-        soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
-      });
-      return;
-    }
+				// Update cabin state
+				const { updateSpecialBuilding } = useGameStore.getState();
+				const cabinState = targetBuilding.soulBearerCabinState || {
+					bearerId: null,
+					lastProcessTime: null,
+					processedCount: 0,
+				};
+				updateSpecialBuilding(buildingId, {
+					soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
+				});
+				return;
+			}
 
-    // Regular saunas and other special buildings
+			// Regular saunas and other special buildings
 			const maxSlots = targetBuilding.slots;
 			let availableSlot: number | null = null;
 
@@ -309,81 +309,81 @@ function App() {
 			return;
 		}
 
-    // Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
-    if (destination.startsWith("yard-cell:")) {
-      const cellIndex = parseInt(destination.split(":")[1], 10);
-      const isValidCell = cellIndex >= 0 && cellIndex < 20;
+		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+		if (destination.startsWith("yard-cell:")) {
+			const cellIndex = parseInt(destination.split(":")[1], 10);
+			const isValidCell = cellIndex >= 0 && cellIndex < 20;
 
-      if (!isValidCell) return;
+			if (!isValidCell) return;
 
-      // Check if ukko is a locked parent in Heritage Hut FIRST
-      const currentBuilding = [...saunas, ...specialBuildings].find(
-        (s) => s.id === ukko.locationId,
-      );
-      if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
-        const hutState = currentBuilding.heritageHutState || {
-          parentMaleId: null,
-          parentFemaleId: null,
-          heirCreated: false,
-        };
-        const isLockedParent =
-          hutState.heirCreated &&
-          (ukko.id === hutState.parentMaleId ||
-            ukko.id === hutState.parentFemaleId) &&
-          ukko.status !== "dead";
-        if (isLockedParent) {
-          console.log(
-            `[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-          );
-          return;
-        }
-      }
+			// Check if ukko is a locked parent in Heritage Hut FIRST
+			const currentBuilding = [...saunas, ...specialBuildings].find(
+				(s) => s.id === ukko.locationId,
+			);
+			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
+				const hutState = currentBuilding.heritageHutState || {
+					parentMaleId: null,
+					parentFemaleId: null,
+					heirCreated: false,
+				};
+				const isLockedParent =
+					hutState.heirCreated &&
+					(ukko.id === hutState.parentMaleId ||
+						ukko.id === hutState.parentFemaleId) &&
+					ukko.status !== "dead";
+				if (isLockedParent) {
+					console.log(
+						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
+					);
+					return;
+				}
+			}
 
-      // Check if ukko is being moved out of Soul-Bearer Cabin
-      if (ukko.locationId) {
-        const originBuilding = [...saunas, ...specialBuildings].find(
-          (s) => s.id === ukko.locationId,
-        );
-        if (
-          originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-          originBuilding.soulBearerCabinState?.bearerId === ukkoId
-        ) {
-          const cabinState = originBuilding.soulBearerCabinState || {
-            bearerId: null,
-            lastProcessTime: null,
-            processedCount: 0,
-          };
-          updateSpecialBuilding(originBuilding.id, {
-            soulBearerCabinState: { ...cabinState, bearerId: null },
-          });
-        }
-      }
+			// Check if ukko is being moved out of Soul-Bearer Cabin
+			if (ukko.locationId) {
+				const originBuilding = [...saunas, ...specialBuildings].find(
+					(s) => s.id === ukko.locationId,
+				);
+				if (
+					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+					originBuilding.soulBearerCabinState?.bearerId === ukkoId
+				) {
+					const cabinState = originBuilding.soulBearerCabinState || {
+						bearerId: null,
+						lastProcessTime: null,
+						processedCount: 0,
+					};
+					updateSpecialBuilding(originBuilding.id, {
+						soulBearerCabinState: { ...cabinState, bearerId: null },
+					});
+				}
+			}
 
-      const isOccupied = ukkos.some(
-        (u) => u.yardPosition === cellIndex && u.id !== ukkoId,
-      );
-      if (isOccupied) {
-        console.log(
-          `[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
-        );
-        return;
-      }
+			const isOccupied = ukkos.some(
+				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
+			);
+			if (isOccupied) {
+				console.log(
+					`[DND] Prevented drop: Yard cell ${cellIndex} is occupied.`,
+				);
+				return;
+			}
 
-      const newStatus =
-        ukko.status === "dead"
-          ? "dead"
-          : ukko.currentStamina <= 0
-            ? "fainted"
-            : "idle";
-      console.log(`Ukko status updated ${newStatus}`);
-      updateUkko(ukkoId, {
-        status: newStatus,
-        locationId: null,
-        yardPosition: cellIndex,
-        hotSlotIndex: null,
-        coolSlotIndex: null,
-      });
-    } else if (destination === "yard") {
+			const newStatus =
+				ukko.status === "dead"
+					? "dead"
+					: ukko.currentStamina <= 0
+						? "fainted"
+						: "idle";
+			console.log(`Ukko status updated ${newStatus}`);
+			updateUkko(ukkoId, {
+				status: newStatus,
+				locationId: null,
+				yardPosition: cellIndex,
+				hotSlotIndex: null,
+				coolSlotIndex: null,
+			});
+		} else if (destination === "yard") {
 			// Stubborn trait: cannot be moved from hot seat unless fainted
 			const isCurrentlyInHotSeat =
 				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
@@ -412,32 +412,32 @@ function App() {
 				if (isLockedParent) {
 					console.log(
 						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-          );
-          return;
-        }
-      }
+					);
+					return;
+				}
+			}
 
-      // Check if ukko is being moved out of Soul-Bearer Cabin
-      if (ukko.locationId) {
-        const originBuilding = [...saunas, ...specialBuildings].find(
-          (s) => s.id === ukko.locationId,
-        );
-        if (
-          originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-          originBuilding.soulBearerCabinState?.bearerId === ukkoId
-        ) {
-          const cabinState = originBuilding.soulBearerCabinState || {
-            bearerId: null,
-            lastProcessTime: null,
-            processedCount: 0,
-          };
-          updateSpecialBuilding(originBuilding.id, {
-            soulBearerCabinState: { ...cabinState, bearerId: null },
-          });
-        }
-      }
+			// Check if ukko is being moved out of Soul-Bearer Cabin
+			if (ukko.locationId) {
+				const originBuilding = [...saunas, ...specialBuildings].find(
+					(s) => s.id === ukko.locationId,
+				);
+				if (
+					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
+					originBuilding.soulBearerCabinState?.bearerId === ukkoId
+				) {
+					const cabinState = originBuilding.soulBearerCabinState || {
+						bearerId: null,
+						lastProcessTime: null,
+						processedCount: 0,
+					};
+					updateSpecialBuilding(originBuilding.id, {
+						soulBearerCabinState: { ...cabinState, bearerId: null },
+					});
+				}
+			}
 
-      const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
+			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 
 			const occupiedPositions = new Set(
 				ukkos
@@ -671,7 +671,7 @@ function App() {
 					return;
 				}
 
-      return;
+				return;
 			}
 
 			// Soul-Bearer Cabin handling
@@ -689,7 +689,8 @@ function App() {
 				// Check if slot is already occupied
 				const isSlotOccupied = ukkos.some(
 					(u) =>
-						u.locationId === saunaId && u.hotSlotIndex === slotIndex,
+						u.locationId === saunaId &&
+						u.hotSlotIndex === slotIndex,
 				);
 
 				if (isSlotOccupied) {
@@ -732,12 +733,11 @@ function App() {
 
 				// Initialize or update cabin state with bearer ID
 				const { updateSpecialBuilding } = useGameStore.getState();
-				const cabinState =
-					targetBuilding.soulBearerCabinState || {
-						bearerId: null,
-						lastProcessTime: null,
-						processedCount: 0,
-					};
+				const cabinState = targetBuilding.soulBearerCabinState || {
+					bearerId: null,
+					lastProcessTime: null,
+					processedCount: 0,
+				};
 				updateSpecialBuilding(saunaId, {
 					soulBearerCabinState: {
 						...cabinState,

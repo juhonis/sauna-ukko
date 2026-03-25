@@ -135,7 +135,10 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 	// Track building positions for hit detection
 	const buildingPositionsRef = useRef<
-		Map<string, { left: number; top: number; width: number; height: number }>
+		Map<
+			string,
+			{ left: number; top: number; width: number; height: number }
+		>
 	>(new Map());
 
 	const registerBuildingPosition = useCallback(
@@ -182,16 +185,20 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 			// If we started hovering a new building
 			if (isOver) {
-				const currentSelectedId = useGameStore.getState().selectedSaunaId;
+				const currentSelectedId =
+					useGameStore.getState().selectedSaunaId;
 				if (buildingId === currentSelectedId) return;
 
 				// Clear existing timeout
-				if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+				if (hoverTimeoutRef.current)
+					clearTimeout(hoverTimeoutRef.current);
 
 				activeHoverIdRef.current = buildingId;
 				hoverTimeoutRef.current = setTimeout(() => {
 					if (activeHoverIdRef.current === buildingId) {
-						console.log(`[VillageMap] Auto-selecting ${buildingId}`);
+						console.log(
+							`[VillageMap] Auto-selecting ${buildingId}`,
+						);
 						selectSauna(buildingId);
 					}
 				}, HOVER_DELAY_MS);
@@ -364,8 +371,12 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 								onHoverChange={(isOver) =>
 									handleBuildingHoverChange(sauna.id, isOver)
 								}
-								registerBuildingPosition={registerBuildingPosition}
-								unregisterBuildingPosition={unregisterBuildingPosition}
+								registerBuildingPosition={
+									registerBuildingPosition
+								}
+								unregisterBuildingPosition={
+									unregisterBuildingPosition
+								}
 							>
 								<SaunaBuilding
 									visual={sauna.visual}
@@ -465,14 +476,23 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 									selectSauna(building.id);
 								}}
 								onHoverChange={(isOver) =>
-									handleBuildingHoverChange(building.id, isOver)
+									handleBuildingHoverChange(
+										building.id,
+										isOver,
+									)
 								}
-								registerBuildingPosition={registerBuildingPosition}
-								unregisterBuildingPosition={unregisterBuildingPosition}
+								registerBuildingPosition={
+									registerBuildingPosition
+								}
+								unregisterBuildingPosition={
+									unregisterBuildingPosition
+								}
 							>
 								<SaunaBuilding
 									visual={building.visual}
-									isHot={building.blueprintKey === "SPIRIT_UUNI"}
+									isHot={
+										building.blueprintKey === "SPIRIT_UUNI"
+									}
 									isSelected={isSelected}
 								/>
 								{building.blueprintKey === "SPIRIT_UUNI" && (
@@ -488,7 +508,9 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 										<SpaProcessor
 											spaId={building.id}
 											hotSlotCount={building.slots}
-											coolingSlotCount={building.coolingSlots}
+											coolingSlotCount={
+												building.coolingSlots
+											}
 										/>
 									</>
 								)}

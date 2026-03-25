@@ -231,20 +231,20 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 				/>
 			)}
 
-      {/* Stats Panel - positioned on left, above upgrade panel */}
-      {sauna.blueprintKey === "THE_HERITAGE_HUT" ? (
-        <HeritageHutPanel sauna={sauna} />
-      ) : sauna.blueprintKey === "SPIRIT_UUNI" ? (
-        <SpiritUuniPanel sauna={sauna} />
-      ) : sauna.blueprintKey === "THE_SPA" ? (
-        <TheSpaPanel sauna={sauna} ukkos={ukkos} />
-      ) : sauna.blueprintKey === "SOUL_BEARER_CABIN" ? (
-        <SoulBearerCabinPanel sauna={sauna} />
-      ) : (
-        <div className="absolute left-12 top-6 z-30">
-          <SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
-        </div>
-      )}
+			{/* Stats Panel - positioned on left, above upgrade panel */}
+			{sauna.blueprintKey === "THE_HERITAGE_HUT" ? (
+				<HeritageHutPanel sauna={sauna} />
+			) : sauna.blueprintKey === "SPIRIT_UUNI" ? (
+				<SpiritUuniPanel sauna={sauna} />
+			) : sauna.blueprintKey === "THE_SPA" ? (
+				<TheSpaPanel sauna={sauna} ukkos={ukkos} />
+			) : sauna.blueprintKey === "SOUL_BEARER_CABIN" ? (
+				<SoulBearerCabinPanel sauna={sauna} />
+			) : (
+				<div className="absolute left-12 top-6 z-30">
+					<SaunaStatsPanel sauna={sauna} ukkos={ukkos} />
+				</div>
+			)}
 
 			{/* Card background — dark wood grain */}
 			<div

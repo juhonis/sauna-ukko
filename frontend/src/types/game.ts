@@ -163,19 +163,19 @@ export interface Sauna {
 		hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
 	};
 
-  // Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
-  heritageHutState?: {
-    parentMaleId: string | null; // ID of male Ukko locked in hut
-    parentFemaleId: string | null; // ID of female Akka locked in hut
-    heirCreated: boolean; // Whether heir has been bred from these parents
-  };
+	// Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
+	heritageHutState?: {
+		parentMaleId: string | null; // ID of male Ukko locked in hut
+		parentFemaleId: string | null; // ID of female Akka locked in hut
+		heirCreated: boolean; // Whether heir has been bred from these parents
+	};
 
-  // Soul-Bearer's Cabin-specific state (only used by SOUL_BEARER_CABIN)
-  soulBearerCabinState?: {
-    bearerId: string | null; // ID of the Ukko serving as Soul-Bearer
-    lastProcessTime: number | null; // Timestamp of last soul processing
-    processedCount: number; // Total souls processed
-  };
+	// Soul-Bearer's Cabin-specific state (only used by SOUL_BEARER_CABIN)
+	soulBearerCabinState?: {
+		bearerId: string | null; // ID of the Ukko serving as Soul-Bearer
+		lastProcessTime: number | null; // Timestamp of last soul processing
+		processedCount: number; // Total souls processed
+	};
 }
 
 export type SpecialBuilding = Sauna;

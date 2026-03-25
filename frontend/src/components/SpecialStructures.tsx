@@ -18,21 +18,21 @@ export function SpecialStructures() {
 		}
 	};
 
-  const canAfford = (cost: number) => loyly >= cost;
+	const canAfford = (cost: number) => loyly >= cost;
 
-  // Check if Spirit Uuni is built (required for Soul-Bearer's Cabin)
-  const hasSpiritUuni = specialBuildings.some(
-    (sb) => sb.blueprintKey === "SPIRIT_UUNI",
-  );
+	// Check if Spirit Uuni is built (required for Soul-Bearer's Cabin)
+	const hasSpiritUuni = specialBuildings.some(
+		(sb) => sb.blueprintKey === "SPIRIT_UUNI",
+	);
 
-  const canPurchase = (key: string) => {
-    if (key === "SOUL_BEARER_CABIN" && !hasSpiritUuni) {
-      return false;
-    }
-    return canAfford(SPECIAL_BUILDING_BLUEPRINTS[key].cost);
-  };
+	const canPurchase = (key: string) => {
+		if (key === "SOUL_BEARER_CABIN" && !hasSpiritUuni) {
+			return false;
+		}
+		return canAfford(SPECIAL_BUILDING_BLUEPRINTS[key].cost);
+	};
 
-  return (
+	return (
 		<div className="scale-90">
 			<div className="w-full min-h-full flex flex-col items-center justify-center space-y-4">
 				<div className="w-full space-y-2">
@@ -49,44 +49,51 @@ export function SpecialStructures() {
 						</p>
 					</div>
 
-      {/* Special Buildings Grid */}
-      <div className="grid grid-cols-3 gap-2">
-        {Object.entries(SPECIAL_BUILDING_BLUEPRINTS).map(
-          ([key, bp]) => {
-            const affordable = canAfford(bp.cost);
-            const isSelected = buildingBlueprint === key;
-            const alreadyBuilt = specialBuildings.some(
-              (sb) => sb.blueprintKey === key,
-            );
+					{/* Special Buildings Grid */}
+					<div className="grid grid-cols-3 gap-2">
+						{Object.entries(SPECIAL_BUILDING_BLUEPRINTS).map(
+							([key, bp]) => {
+								const affordable = canAfford(bp.cost);
+								const isSelected = buildingBlueprint === key;
+								const alreadyBuilt = specialBuildings.some(
+									(sb) => sb.blueprintKey === key,
+								);
 
-            // Check requirements
-            const requiresSpiritUuni = key === "SOUL_BEARER_CABIN";
-            const requirementMet = !requiresSpiritUuni || hasSpiritUuni;
+								// Check requirements
+								const requiresSpiritUuni =
+									key === "SOUL_BEARER_CABIN";
+								const requirementMet =
+									!requiresSpiritUuni || hasSpiritUuni;
 
-            // Check if unaffordable and not built
-            const isUnaffordable =
-              (!affordable || !requirementMet) && !alreadyBuilt;
+								// Check if unaffordable and not built
+								const isUnaffordable =
+									(!affordable || !requirementMet) &&
+									!alreadyBuilt;
 
-            const isDisabled =
-              !affordable || alreadyBuilt || !requirementMet;
+								const isDisabled =
+									!affordable ||
+									alreadyBuilt ||
+									!requirementMet;
 
-            return (
-              <button
-                key={key}
-                onClick={() =>
-                  requirementMet && handleBuildingClick(key)
-                }
-                disabled={isDisabled}
-                className={`relative p-3 rounded border transition-all text-left ${
-                  isSelected
-                    ? "bg-purple-900/30 border-purple-500 ring-1 ring-purple-500/50"
-                    : alreadyBuilt
-                      ? "bg-stone-900/50 border-stone-800 opacity-50"
-                      : affordable && requirementMet
-                        ? "bg-stone-900 border-stone-700 hover:border-stone-600"
-                        : "bg-black border-stone-800 cursor-not-allowed"
-                }`}
-              >
+								return (
+									<button
+										key={key}
+										onClick={() =>
+											requirementMet &&
+											handleBuildingClick(key)
+										}
+										disabled={isDisabled}
+										className={`relative p-3 rounded border transition-all text-left ${
+											isSelected
+												? "bg-purple-900/30 border-purple-500 ring-1 ring-purple-500/50"
+												: alreadyBuilt
+													? "bg-stone-900/50 border-stone-800 opacity-50"
+													: affordable &&
+														  requirementMet
+														? "bg-stone-900 border-stone-700 hover:border-stone-600"
+														: "bg-black border-stone-800 cursor-not-allowed"
+										}`}
+									>
 										{/* Image - only show if affordable or built */}
 										<div
 											className={`aspect-[2/1] rounded border border-stone-800 overflow-hidden relative mb-1 ${isUnaffordable ? "bg-black" : "bg-black/40"}`}

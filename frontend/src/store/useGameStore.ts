@@ -625,74 +625,74 @@ export const useGameStore = create<GameState>()(
 					};
 				}),
 
-    burnSauna: (saunaId) =>
-      set((state) => {
-        const sauna = state.saunas.find((s) => s.id === saunaId);
-        if (!sauna) return state;
+			burnSauna: (saunaId) =>
+				set((state) => {
+					const sauna = state.saunas.find((s) => s.id === saunaId);
+					if (!sauna) return state;
 
-        // Check if all upgrades are maxed
-        const allUpgradesMaxed =
-          sauna.slots >= sauna.maxSlots &&
-          sauna.coolingSlots >= sauna.maxCoolingSlots &&
-          sauna.upgrades.stoneQuality >= sauna.maxStoneQuality &&
-          sauna.upgrades.insulationLevel >=
-            sauna.maxInsulationLevel &&
-          sauna.upgrades.hasAutoBucket &&
-          sauna.upgrades.hasAutoRest;
+					// Check if all upgrades are maxed
+					const allUpgradesMaxed =
+						sauna.slots >= sauna.maxSlots &&
+						sauna.coolingSlots >= sauna.maxCoolingSlots &&
+						sauna.upgrades.stoneQuality >= sauna.maxStoneQuality &&
+						sauna.upgrades.insulationLevel >=
+							sauna.maxInsulationLevel &&
+						sauna.upgrades.hasAutoBucket &&
+						sauna.upgrades.hasAutoRest;
 
-        if (!allUpgradesMaxed) return state;
-        if (state.loyly < 10000) return state;
+					if (!allUpgradesMaxed) return state;
+					if (state.loyly < 10000) return state;
 
-        // Find all ukkos in this sauna (including already dead ones)
-        const ukkosInSauna = state.ukkos.filter(
-          (u) => u.locationId === saunaId,
-        );
-        // Track IDs for filtering later
-        const ukkosInSaunaIds = new Set(
-          ukkosInSauna.map((u) => u.id),
-        );
+					// Find all ukkos in this sauna (including already dead ones)
+					const ukkosInSauna = state.ukkos.filter(
+						(u) => u.locationId === saunaId,
+					);
+					// Track IDs for filtering later
+					const ukkosInSaunaIds = new Set(
+						ukkosInSauna.map((u) => u.id),
+					);
 
-        // Calculate sisu for ALL ukkos in the sauna (including already dead)
-        let totalSisuGained = 0;
-        ukkosInSauna.forEach((u) => {
-          const sisuReward = calculateSisuReward(
-            u,
-            u.causeOfDeath || "heat",
-          );
-          totalSisuGained += sisuReward;
-        });
+					// Calculate sisu for ALL ukkos in the sauna (including already dead)
+					let totalSisuGained = 0;
+					ukkosInSauna.forEach((u) => {
+						const sisuReward = calculateSisuReward(
+							u,
+							u.causeOfDeath || "heat",
+						);
+						totalSisuGained += sisuReward;
+					});
 
-        // Prepare all ukkos for burial (set status to dead, clear location)
-        const newlyBuriedUkkos = ukkosInSauna.map((u) => ({
-          ...u,
-          status: "dead" as const,
-          causeOfDeath: (u.causeOfDeath || "heat") as
-            | "heat"
-            | "age",
-          locationId: null,
-          hotSlotIndex: null,
-          coolSlotIndex: null,
-          yardPosition: null,
-        }));
+					// Prepare all ukkos for burial (set status to dead, clear location)
+					const newlyBuriedUkkos = ukkosInSauna.map((u) => ({
+						...u,
+						status: "dead" as const,
+						causeOfDeath: (u.causeOfDeath || "heat") as
+							| "heat"
+							| "age",
+						locationId: null,
+						hotSlotIndex: null,
+						coolSlotIndex: null,
+						yardPosition: null,
+					}));
 
-        return {
-          loyly: state.loyly - 10000,
-          sisu: state.sisu + totalSisuGained,
-          // Remove all ukkos that were in the sauna (including dead ones)
-          ukkos: state.ukkos.filter(
-            (u) => !ukkosInSaunaIds.has(u.id),
-          ),
-          buriedUkkos: [
-            ...state.buriedUkkos,
-            ...newlyBuriedUkkos,
-          ],
-          saunas: state.saunas.filter((s) => s.id !== saunaId),
-          selectedSaunaId:
-            state.selectedSaunaId === saunaId
-              ? null
-              : state.selectedSaunaId,
-        };
-      }),
+					return {
+						loyly: state.loyly - 10000,
+						sisu: state.sisu + totalSisuGained,
+						// Remove all ukkos that were in the sauna (including dead ones)
+						ukkos: state.ukkos.filter(
+							(u) => !ukkosInSaunaIds.has(u.id),
+						),
+						buriedUkkos: [
+							...state.buriedUkkos,
+							...newlyBuriedUkkos,
+						],
+						saunas: state.saunas.filter((s) => s.id !== saunaId),
+						selectedSaunaId:
+							state.selectedSaunaId === saunaId
+								? null
+								: state.selectedSaunaId,
+					};
+				}),
 
 			// --- DRAFTING ACTIONS ---
 			refreshDraft: (tier) =>
