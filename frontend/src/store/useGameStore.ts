@@ -714,9 +714,9 @@ export const useGameStore = create<GameState>()(
 						baseCost = DRAFT_COSTS.Grandmaster;
 					}
 
-					// Apply prestige multiplier: cost × (5 ^ prestigeLevel)
+					// Apply prestige multiplier: cost × (3 ^ prestigeLevel)
 					const cost = Math.floor(
-						baseCost * Math.pow(5, state.draftPrestigeLevel),
+						baseCost * Math.pow(3, state.draftPrestigeLevel),
 					);
 
 					// Check if player can afford it

@@ -31,7 +31,7 @@ export function PublicSauna() {
 
 	// Calculate prestiged costs
 	const getPrestigedCost = (baseCost: number) => {
-		return Math.floor(baseCost * Math.pow(5, draftPrestigeLevel));
+		return Math.floor(baseCost * Math.pow(3, draftPrestigeLevel));
 	};
 
 	const costs = {
@@ -355,7 +355,7 @@ export function PublicSauna() {
 										{prestigeCost.toLocaleString()} Sisu
 									</strong>
 								</li>
-								<li>• Draft costs will increase ×5</li>
+								<li>• Draft costs will increase ×3</li>
 								<li>
 									• All future Ukkos get{" "}
 									<strong className="text-amber-400">

@@ -24,8 +24,8 @@ Upgrade the entire Public Sauna to unlock higher-tier drafts with better stats. 
 
 | Property | Value |
 |----------|-------|
-| **Cost** | 50,000 Sisu per prestige |
-| **Cost Scaling** | ×5 for each subsequent prestige (50K → 250K → 1.25M → ...) |
+| **Cost** | 50,000 Sisu + 100,000 per level |
+| **Cost Scaling** | Linear (50K → 150K → 250K → 350K → ...) |
 | **Stat Bonus** | +25% base stats per prestige level |
 | **Tier Names** | Roman numerals (I, II, III, IV, etc.) |
 | **Rarity Chances** | Unchanged |
@@ -55,12 +55,13 @@ finalStat = baseStat × (1 + (prestigeLevel × 0.25))
 
 ### Cost Scaling
 
-| Prestige Level | Cost | Cumulative Cost |
-|----------------|------|-----------------|
-| **I** | 50,000 Sisu | 50,000 |
-| **II** | 250,000 Sisu | 300,000 |
-| **III** | 1,250,000 Sisu | 1,550,000 |
-| **IV** | 6,250,000 Sisu | 7,800,000 |
+| Prestige Level | Prestige Upgrade Cost | Refresh Cost Scaling |
+|----------------|-----------------------|----------------------|
+| **I** | 50,000 Sisu | ×1 (Base) |
+| **II** | 150,000 Sisu | ×3 |
+| **III** | 250,000 Sisu | ×9 |
+| **IV** | 350,000 Sisu | ×27 |
+| **V** | 450,000 Sisu | ×81 |
 
 ---
 
@@ -152,7 +153,7 @@ gender: 'male' | 'female' // Added to Ukko interface
 
 **Prestiged Cost Formula:**
 ```
-cost = baseCost × (5 ^ prestigeLevel)
+cost = baseCost × (3 ^ prestigeLevel)
 ```
 
 ### Files to Modify
