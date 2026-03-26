@@ -742,8 +742,8 @@ export const useGameStore = create<GameState>()(
 			upgradeDraftPrestige: () =>
 				set((state) => {
 					const cost =
-						DRAFT_PRESTIGE_COST *
-						Math.pow(5, state.draftPrestigeLevel);
+						DRAFT_PRESTIGE_COST +
+						state.draftPrestigeLevel * 100000;
 					if (state.sisu < cost) return state;
 
 					return {
