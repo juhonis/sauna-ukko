@@ -50,7 +50,7 @@ export function PublicSauna() {
 	};
 
 	// Calculate prestige cost
-	const prestigeCost = DRAFT_PRESTIGE_COST * Math.pow(5, draftPrestigeLevel);
+	const prestigeCost = DRAFT_PRESTIGE_COST + draftPrestigeLevel * 100000;
 	const canPrestige = sisu >= prestigeCost;
 
 	// Discovery logic: once sisu hits 1,000 (Grandmaster cost), it stays visible forever
@@ -102,7 +102,7 @@ export function PublicSauna() {
 										${
 											canPrestige
 												? "bg-purple-900 hover:bg-purple-800 text-purple-100 border-purple-700"
-												: "bg-stone-800 text-stone-600 border-stone-900 opacity-50 cursor-not-allowed"
+												: "bg-stone-800 text-stone-400 border-stone-900 opacity-50 cursor-not-allowed"
 										}
 									`}
 								>
@@ -117,7 +117,7 @@ export function PublicSauna() {
 								<div className="absolute -bottom-16 left-1/2 -translate-x-1/2 w-64 px-3 py-2 bg-stone-900 border border-purple-700 rounded text-[11px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl leading-tight text-center">
 									{draftPrestigeLevel === 0
 										? "Unlocks Akkas (Females) and provides +25% Heat Res & HP to all future recruits."
-										: `Increases recruitment stat bonus to +${(draftPrestigeLevel + 1) * 25}%. Costs increase 5x.`}
+										: `Increases recruitment stat bonus to +${(draftPrestigeLevel + 1) * 25}%. Costs +100K each level.`}
 								</div>
 							</div>
 						)}
