@@ -71,9 +71,11 @@ export const runGameTick = (state: GameState) => {
 			// Store per-ukko löyly for tracking
 			const adjustedPerUkko = new Map<string, number>();
 			perUkko.forEach((amount, id) => {
+				const ukko = state.ukkos.find((u) => u.id === id);
+				const stoneTenderBonus = ukko?.traits.includes("StoneTender") ? 1.15 : 1.0;
 				adjustedPerUkko.set(
 					id,
-					(s.loylyDecay / s.baseLoylyBurst) * amount,
+					(s.loylyDecay / s.baseLoylyBurst) * amount * stoneTenderBonus,
 				);
 			});
 			perUkkoLoylyAccumulator.push(

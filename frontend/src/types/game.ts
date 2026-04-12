@@ -39,7 +39,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	Stubborn: "Cannot be moved from hot seat unless fainted",
 	// Female traits
 	SteamWhisperer: "+10% Löyly generation in sauna",
-	StoneTender: "+15% Löyly decay value (steam ticks) (not yet implemented)",
+	StoneTender: "+15% Löyly decay value (steam ticks)",
 	HeatKeeper: "+20% heat retention (not yet implemented)",
 	WaterBender: "Auto-throw cooldown -1 second (not yet implemented)",
 	SocialMist: "+1 Social to all Ukkos in sauna (not yet implemented)",
