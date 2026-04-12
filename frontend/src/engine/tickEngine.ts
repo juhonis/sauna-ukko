@@ -521,7 +521,10 @@ export const runGameTick = (state: GameState) => {
 					u.heatResist + (u.traits.includes("HeatLover") ? 0.2 : 0);
 				const damageThreshold = 70 + heatResistTotal * 100;
 
-				if (sauna.currentTemp > damageThreshold) {
+				// IronLungs trait: immune to Smoke Sauna damage
+				const hasIronLungsImmunity = u.traits.includes("IronLungs") && sauna.type === "Smoke";
+
+				if (sauna.currentTemp > damageThreshold && !hasIronLungsImmunity) {
 					// Damage calculation uses total heat resistance (base + trait)
 					let damage =
 						sauna.currentTemp * 0.02 * (1 - heatResistTotal);

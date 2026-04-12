@@ -31,7 +31,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Male traits
 	HeatLover: "+20% Heat Resistance - withstand +20°C higher temps",
 	SisuSpirit: "+50% Sisu value upon death",
-	IronLungs: "Immune to smoke sauna damage (not yet implemented)",
+	IronLungs: "Immune to smoke sauna damage",
 	FastRecover: "+50% Stamina regen while cooling off",
 	Masochist: "20% more Löyly when Health < 50%",
 	Fragile: "-50% Max Health",
