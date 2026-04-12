@@ -41,7 +41,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	SteamWhisperer: "+10% Löyly generation in sauna",
 	StoneTender: "+15% Löyly decay value (steam ticks)",
 	HeatKeeper: "+20% heat retention (not yet implemented)",
-	WaterBender: "Auto-throw cooldown -1 second (not yet implemented)",
+	WaterBender: "Auto-throw cooldown -1 second",
 	SocialMist: "+1 Social to all Ukkos in sauna (not yet implemented)",
 	FaintGuardian: "50% faster auto-rest for fainted (not yet implemented)",
 	RestlessSpirit: "Randomly switches saunas every 60s (not yet implemented)",

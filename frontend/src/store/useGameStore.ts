@@ -484,7 +484,12 @@ export const useGameStore = create<GameState>()(
 					if (!s) return state;
 
 					const now = Date.now();
-					const isReady = now - s.lastWaterThrownAt >= 5000;
+					const waterBenderCount = state.ukkos.filter(
+						(u) => u.locationId === saunaId && u.status === "in_sauna" && u.traits.includes("WaterBender")
+					).length;
+					const cooldownReduction = Math.min(waterBenderCount, 4) * 1000;
+					const cooldownMs = 5000 - cooldownReduction;
+					const isReady = now - s.lastWaterThrownAt >= cooldownMs;
 					if (!isReady) return state;
 
 					const activeUkkos = state.ukkos.filter(

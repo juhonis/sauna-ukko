@@ -35,7 +35,14 @@ export const runGameTick = (state: GameState) => {
 
 		// --- 3. AUTO-LÖYLY ---
 		if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
-			const cooldownMs = 5000;
+			// waterBenderTrait
+			const waterBenderTrait = state.ukkos.filter(
+				(u) => u.traits.includes("WaterBender")
+			).length;
+			const coolddownReduction = Math.min(
+				waterBenderTrait, 4
+			) * 1000;
+			const cooldownMs = 5000 - coolddownReduction;
 			const isReady = now - s.lastWaterThrownAt >= cooldownMs;
 
 			// Only fire if ready AND there are Ukkos to enjoy it
