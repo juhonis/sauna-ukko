@@ -53,7 +53,7 @@ export const runGameTick = (state: GameState) => {
 				extraLoyly += burst;
 				s.lifetimeLoyly += burst;
 				s.lastWaterThrownAt = now;
-				s.loylyTicksLeft = 3; // Start the +1, +1, +1 sequence
+				s.loylyTicksLeft = 3 + (s.upgrades.insulationLevel * 6); // Base 3 ticks + 6 per insulation level
 
 				// Store per-ukko löyly for tracking in ukko updates
 				perUkkoLoylyAccumulator.push(

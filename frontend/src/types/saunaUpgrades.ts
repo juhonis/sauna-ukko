@@ -48,7 +48,7 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
 	{
 		id: "stone",
 		name: "Premium Stones",
-		description: "Higher quality stones keep steam longer.",
+		description: "Higher quality stones increase löyly per tick.",
 		icon: "🪨",
 		baseCost: 300,
 		costMultiplier: 1.8,
@@ -56,7 +56,7 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
 	{
 		id: "insulation",
 		name: "Log Insulation",
-		description: "Better heat retention and safety.",
+		description: "Extends löyly duration by ~0.5s per level. Max ~5.25s at level 10.",
 		icon: "🧱",
 		baseCost: 1000,
 		costMultiplier: 4,

@@ -508,7 +508,7 @@ export const useGameStore = create<GameState>()(
 								? {
 										...sauna,
 										lastWaterThrownAt: now,
-										loylyTicksLeft: 3,
+										loylyTicksLeft: 3 + (s.upgrades.insulationLevel * 6),
 										lifetimeLoyly:
 											sauna.lifetimeLoyly + burstAmount,
 									}

@@ -102,8 +102,8 @@ export interface Ukko {
 export interface SaunaUpgrades {
 	benchLevel: number; // +1 Worker Slot
 	porchLevel: number; // +1 Cooling Slot
-	insulationLevel: number; // -10% damage per level
-	stoneQuality: number; // +1 Loyly Decay per level
+	insulationLevel: number; // +6 steam ticks per level (max 60 at level 10)
+	stoneQuality: number; // +Loyly generation per level
 	hasAutoBucket: boolean; // Toggleable
 	autoBucketOn: boolean; // The actual toggle state
 	hasAutoRest: boolean; // Auto-rest upgrade purchased
