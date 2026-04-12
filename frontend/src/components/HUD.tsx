@@ -36,7 +36,7 @@ export function HUD() {
 								{Math.floor(loyly)}
 							</p>
 							<p className="text-xs font-bold text-stone-500 leading-tight">
-								+{loylyPerSecond}/s
+								+{loylyPerSecond.toFixed(1)}/s
 							</p>
 							{/* Maine multiplier - show if any Maine exists */}
 							{maine > 0 && (
