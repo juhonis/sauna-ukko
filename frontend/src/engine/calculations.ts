@@ -36,7 +36,8 @@ export const calculateLoylyDistribution = (
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
-		const ukkoShare = sauna.baseLoylyBurst * combinedMult * ukkoPower;
+		const traitBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
+		const ukkoShare = sauna.baseLoylyBurst * combinedMult * ukkoPower * traitBonus;
 		perUkko.set(u.id, ukkoShare);
 	});
 

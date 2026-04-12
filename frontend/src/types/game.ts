@@ -38,7 +38,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	HeavyDrinker: "Drink every 12 ticks or -50% Stamina (not yet implemented)",
 	Stubborn: "Cannot be moved from hot seat unless fainted",
 	// Female traits
-	SteamWhisperer: "+10% Löyly generation in sauna (not yet implemented)",
+	SteamWhisperer: "+10% Löyly generation in sauna",
 	StoneTender: "+15% Löyly decay value (steam ticks) (not yet implemented)",
 	HeatKeeper: "+20% heat retention (not yet implemented)",
 	WaterBender: "Auto-throw cooldown -1 second (not yet implemented)",
