@@ -520,8 +520,14 @@ export const runGameTick = (state: GameState) => {
 					u.currentHealth + sauna.healthRegen,
 				);
 			} else {
+				// HeatKeeper trait reduces stamina drain by 20%
 				if (sauna.currentTemp >= 50) {
-					u.currentStamina = Math.max(0, u.currentStamina - 1);
+					const heatKeepersInSauna = state.ukkos.filter(
+						(u) => u.locationId === sauna.id && u.status === "in_sauna" && u.traits.includes("HeatKeeper")
+					).length;
+					const reduction = Math.min(heatKeepersInSauna * 0.2, 0.8);
+					const staminaDrain = 1 - reduction;
+					u.currentStamina = Math.max(0, u.currentStamina - staminaDrain);
 				}
 				// Calculate damage threshold based on heat resistance
 				// Every 10% heatResist = +10°C to damage threshold (base 70°C)
