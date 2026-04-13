@@ -46,7 +46,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	SocialMist: "All ukkos in sauna get +1 effective Social. Stacks.",
 	FaintGuardian:
 		"All ukkos in sauna recover stamina 50% faster while cooling. Does not stack.",
-	RestlessSpirit: "Randomly switches saunas every 60s (not yet implemented)",
+	RestlessSpirit: "Switches to a random sauna every 60s. Enters cooling slot.",
 	JealousGhost: "-10% Löyly if another female present (not yet implemented)",
 	Melancholy: "-20% Social, +10% Wisdom (not yet implemented)",
 };

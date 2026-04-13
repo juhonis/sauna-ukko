@@ -618,6 +618,42 @@ export const runGameTick = (state: GameState) => {
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
 		}
 
+		// D. RestlessSpirit: Switch saunas every 60s (720 ticks)
+		if (
+			u.traits.includes("RestlessSpirit") &&
+			u.locationId &&
+			u.status !== "dead" &&
+			state.totalTicks % 720 === 0
+		) {
+			const otherSaunas = state.saunas.filter(
+				(s) => s.id !== u.locationId,
+			);
+			if (otherSaunas.length > 0) {
+				// Shuffle for randomness
+				const shuffledSaunas = otherSaunas.sort(() => Math.random() - 0.5);
+				for (const sauna of shuffledSaunas) {
+					const ukkosInSauna = state.ukkos.filter(
+						(ukko) => ukko.locationId === sauna.id,
+					);
+					const occupiedCoolSlots = new Set(
+						ukkosInSauna
+							.filter((ukko) => ukko.coolSlotIndex !== null)
+							.map((ukko) => ukko.coolSlotIndex),
+					);
+					const availableCoolSlot = Array.from({
+						length: sauna.coolingSlots,
+					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
+					if (availableCoolSlot !== -1) {
+						u.locationId = sauna.id;
+						u.hotSlotIndex = null;
+						u.coolSlotIndex = availableCoolSlot;
+						u.status = "cooling_off";
+						break;
+					}
+				}
+			}
+		}
+
 		return u;
 	});
 
