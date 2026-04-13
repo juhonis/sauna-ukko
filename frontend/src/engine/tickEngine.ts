@@ -508,16 +508,26 @@ export const runGameTick = (state: GameState) => {
 		// A. Logic if associated with a Sauna (Heat or Cooling)
 		if (sauna) {
 			if (u.status === "cooling_off") {
+				// Check for FaintGuardian in sauna (sauna-wide bonus)
+				const hasFaintGuardian = state.ukkos.some(
+					(ukko) =>
+						ukko.locationId === sauna.id &&
+						ukko.status === "in_sauna" &&
+						ukko.traits.includes("FaintGuardian"),
+				);
+				const faintGuardianBonus = hasFaintGuardian ? 1.5 : 1.0;
 				// FastRecover trait adds 50% stamina regen
 				if (u.traits.includes("FastRecover")) {
 					u.currentStamina = Math.min(
 						u.maxStamina,
-						u.currentStamina + sauna.staminaRegen * 1.5,
+						u.currentStamina +
+							sauna.staminaRegen * 1.5 * faintGuardianBonus,
 					);
 				} else {
 					u.currentStamina = Math.min(
 						u.maxStamina,
-						u.currentStamina + sauna.staminaRegen,
+						u.currentStamina +
+							sauna.staminaRegen * faintGuardianBonus,
 					);
 				}
 				u.currentHealth = Math.min(
