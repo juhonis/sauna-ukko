@@ -56,7 +56,8 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
 	{
 		id: "insulation",
 		name: "Log Insulation",
-		description: "Extends löyly duration by ~0.5s per level. Max ~5.25s at level 10.",
+		description:
+			"Extends löyly duration by ~0.5s per level. Max ~5.25s at level 10.",
 		icon: "🧱",
 		baseCost: 1000,
 		costMultiplier: 4,

@@ -485,9 +485,13 @@ export const useGameStore = create<GameState>()(
 
 					const now = Date.now();
 					const waterBenderCount = state.ukkos.filter(
-						(u) => u.locationId === saunaId && u.status === "in_sauna" && u.traits.includes("WaterBender")
+						(u) =>
+							u.locationId === saunaId &&
+							u.status === "in_sauna" &&
+							u.traits.includes("WaterBender"),
 					).length;
-					const cooldownReduction = Math.min(waterBenderCount, 4) * 1000;
+					const cooldownReduction =
+						Math.min(waterBenderCount, 4) * 1000;
 					const cooldownMs = 5000 - cooldownReduction;
 					const isReady = now - s.lastWaterThrownAt >= cooldownMs;
 					if (!isReady) return state;
@@ -508,7 +512,8 @@ export const useGameStore = create<GameState>()(
 								? {
 										...sauna,
 										lastWaterThrownAt: now,
-										loylyTicksLeft: 3 + (s.upgrades.insulationLevel * 6),
+										loylyTicksLeft:
+											3 + s.upgrades.insulationLevel * 6,
 										lifetimeLoyly:
 											sauna.lifetimeLoyly + burstAmount,
 									}
@@ -747,8 +752,7 @@ export const useGameStore = create<GameState>()(
 			upgradeDraftPrestige: () =>
 				set((state) => {
 					const cost =
-						DRAFT_PRESTIGE_COST +
-						state.draftPrestigeLevel * 100000;
+						DRAFT_PRESTIGE_COST + state.draftPrestigeLevel * 100000;
 					if (state.sisu < cost) return state;
 
 					return {

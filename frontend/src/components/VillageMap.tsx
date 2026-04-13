@@ -389,8 +389,8 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 								<div className="absolute -bottom-4 right-0 flex flex-col-reverse items-end p-1.5">
 									<span className="text-[10px] font-black bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-200">
-										{sauna.currentTemp.toFixed(1)}° {takenHotSlots}/
-										{sauna.slots}
+										{sauna.currentTemp.toFixed(1)}°{" "}
+										{takenHotSlots}/{sauna.slots}
 									</span>
 									{hasFainted && (
 										<span className="text-[12px] font-bold text-red-500 animate-pulse">

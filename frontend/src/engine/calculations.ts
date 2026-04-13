@@ -15,8 +15,12 @@ export const calculateLoylyDistribution = (
 
 	// Calculate social multiplier
 	let socialMult = 1.0;
+	const socialMistCount = activeUkkos.filter((u) =>
+		u.traits.includes("SocialMist"),
+	).length;
 	const avgSocial =
-		activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length;
+		activeUkkos.reduce((acc, u) => acc + u.social, 0) / activeUkkos.length +
+		socialMistCount;
 	if (avgSocial > 7) socialMult = 1.2;
 	else if (avgSocial < 3) socialMult = 0.8;
 
@@ -37,7 +41,8 @@ export const calculateLoylyDistribution = (
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
 		const traitBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
-		const ukkoShare = sauna.baseLoylyBurst * combinedMult * ukkoPower * traitBonus;
+		const ukkoShare =
+			sauna.baseLoylyBurst * combinedMult * ukkoPower * traitBonus;
 		perUkko.set(u.id, ukkoShare);
 	});
 

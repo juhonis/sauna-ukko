@@ -40,9 +40,10 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Female traits
 	SteamWhisperer: "+10% Löyly generation in sauna",
 	StoneTender: "+15% steam tick löyly",
-	HeatKeeper: "Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
+	HeatKeeper:
+		"Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
 	WaterBender: "Auto-throw cooldown -1 second",
-	SocialMist: "+1 Social to all Ukkos in sauna (not yet implemented)",
+	SocialMist: "All ukkos in sauna get +1 effective Social. Stacks.",
 	FaintGuardian: "50% faster auto-rest for fainted (not yet implemented)",
 	RestlessSpirit: "Randomly switches saunas every 60s (not yet implemented)",
 	JealousGhost: "-10% Löyly if another female present (not yet implemented)",
