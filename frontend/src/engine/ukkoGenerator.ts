@@ -168,9 +168,18 @@ export const generateRandomUkko = (
 	);
 
 	// Generate Stats with prestige bonus
-	const socialBase =
+	let socialBase =
 		Math.floor(Math.random() * (arch.social[1] - arch.social[0] + 1)) +
 		arch.social[0];
+
+	let baseWisdom = arch.baseWisdom;
+
+	// Apply Melancholy trait modifiers
+	if (traits.includes("Melancholy")) {
+		socialBase *= 0.5;
+		baseWisdom *= 1.5;
+	}
+
 	let baseHealth = 100 * arch.health * rarityMult * prestigeMult;
 	if (traits.includes("Fragile")) baseHealth *= 0.5;
 
@@ -201,8 +210,8 @@ export const generateRandomUkko = (
 		alcoholTolerance: 50 * rarityMult,
 		drunkenness: 0,
 		social: socialBase,
-		baseWisdom: arch.baseWisdom,
-		wisdom: arch.baseWisdom,
+		baseWisdom: baseWisdom,
+		wisdom: baseWisdom,
 
 		status: "idle",
 		causeOfDeath: null,

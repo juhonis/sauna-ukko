@@ -25,7 +25,7 @@ export type UkkoTrait =
 	| "FaintGuardian" // 50% faster auto-rest
 	| "RestlessSpirit" // Randomly switches saunas
 	| "JealousGhost" // -10% Löyly if another female present
-	| "Melancholy"; // -20% Social, +10% Wisdom
+	| "Melancholy"; // -50% Social, +50% Wisdom
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Male traits
@@ -49,7 +49,7 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	RestlessSpirit:
 		"Switches to a random sauna every 60s. Enters cooling slot.",
 	JealousGhost: "-50% löyly for all ukkos if another female in same sauna.",
-	Melancholy: "-20% Social, +10% Wisdom (not yet implemented)",
+	Melancholy: "-50% Social, +50% Wisdom",
 };
 
 export interface UkkoAppearance {
