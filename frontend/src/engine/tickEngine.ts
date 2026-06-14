@@ -630,7 +630,9 @@ export const runGameTick = (state: GameState) => {
 			);
 			if (otherSaunas.length > 0) {
 				// Shuffle for randomness
-				const shuffledSaunas = otherSaunas.sort(() => Math.random() - 0.5);
+				const shuffledSaunas = otherSaunas.sort(
+					() => Math.random() - 0.5,
+				);
 				for (const sauna of shuffledSaunas) {
 					const ukkosInSauna = state.ukkos.filter(
 						(ukko) => ukko.locationId === sauna.id,

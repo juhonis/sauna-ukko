@@ -24,14 +24,28 @@ export const calculateLoylyDistribution = (
 	if (avgSocial > 7) socialMult = 1.2;
 	else if (avgSocial < 3) socialMult = 0.8;
 
+	// JealousGhost: -50% löyly if JealousGhost present AND another female present
+	const hasJealousGhost = activeUkkos.some((u) =>
+		u.traits.includes("JealousGhost"),
+	);
+	const hasFemale = activeUkkos.some((u) => u.gender === "female");
+	const hasOtherFemale =
+		activeUkkos.filter((u) => u.gender === "female").length >= 2 ||
+		(hasFemale &&
+			activeUkkos
+				.filter((u) => u.gender === "female")
+				.some((u) => !u.traits.includes("JealousGhost")));
+	const jealousGhostPenalty = hasJealousGhost && hasOtherFemale ? 0.5 : 1.0;
+
 	// Calculate total ukko power
 	const totalPower = activeUkkos.reduce(
 		(acc, u) => acc + (1 + u.wisdom * 0.03),
 		0,
 	);
 
-	// Combined multiplier: heat * social
-	const combinedMult = (sauna.currentTemp / 50) * socialMult;
+	// Combined multiplier: heat * social * JealousGhost
+	const combinedMult =
+		(sauna.currentTemp / 50) * socialMult * jealousGhostPenalty;
 
 	// Total löyly for this burst/tick
 	const totalLoyly = sauna.baseLoylyBurst * combinedMult * totalPower;
