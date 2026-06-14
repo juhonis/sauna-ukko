@@ -35,7 +35,12 @@ export const runGameTick = (state: GameState) => {
 
 		// --- 3. AUTO-LÖYLY ---
 		if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
-			const cooldownMs = 5000;
+			// waterBenderTrait
+			const waterBenderTrait = state.ukkos.filter((u) =>
+				u.traits.includes("WaterBender"),
+			).length;
+			const coolddownReduction = Math.min(waterBenderTrait, 4) * 1000;
+			const cooldownMs = 5000 - coolddownReduction;
 			const isReady = now - s.lastWaterThrownAt >= cooldownMs;
 
 			// Only fire if ready AND there are Ukkos to enjoy it
@@ -46,7 +51,7 @@ export const runGameTick = (state: GameState) => {
 				extraLoyly += burst;
 				s.lifetimeLoyly += burst;
 				s.lastWaterThrownAt = now;
-				s.loylyTicksLeft = 3; // Start the +1, +1, +1 sequence
+				s.loylyTicksLeft = 3 + s.upgrades.insulationLevel * 6; // Base 3 ticks + 6 per insulation level
 
 				// Store per-ukko löyly for tracking in ukko updates
 				perUkkoLoylyAccumulator.push(
@@ -71,9 +76,15 @@ export const runGameTick = (state: GameState) => {
 			// Store per-ukko löyly for tracking
 			const adjustedPerUkko = new Map<string, number>();
 			perUkko.forEach((amount, id) => {
+				const ukko = state.ukkos.find((u) => u.id === id);
+				const stoneTenderBonus = ukko?.traits.includes("StoneTender")
+					? 1.15
+					: 1.0;
 				adjustedPerUkko.set(
 					id,
-					(s.loylyDecay / s.baseLoylyBurst) * amount,
+					(s.loylyDecay / s.baseLoylyBurst) *
+						amount *
+						stoneTenderBonus,
 				);
 			});
 			perUkkoLoylyAccumulator.push(
@@ -197,10 +208,13 @@ export const runGameTick = (state: GameState) => {
 			);
 
 			// 1. Generate Maine from hot seat Ukkos (Social / 10 per tick)
-			const totalMaine = hotUkkos.reduce(
-				(sum, u) => sum + u.social / 10,
-				0,
-			);
+			const socialMistCount = hotUkkos.filter((u) =>
+				u.traits.includes("SocialMist"),
+			).length;
+			const socialMistBonus = socialMistCount * hotUkkos.length * 0.1;
+			const totalMaine =
+				hotUkkos.reduce((sum, u) => sum + u.social / 10, 0) +
+				socialMistBonus;
 			if (totalMaine > 0) {
 				state.maine += totalMaine;
 			}
@@ -494,16 +508,26 @@ export const runGameTick = (state: GameState) => {
 		// A. Logic if associated with a Sauna (Heat or Cooling)
 		if (sauna) {
 			if (u.status === "cooling_off") {
+				// Check for FaintGuardian in sauna (sauna-wide bonus)
+				const hasFaintGuardian = state.ukkos.some(
+					(ukko) =>
+						ukko.locationId === sauna.id &&
+						ukko.status === "in_sauna" &&
+						ukko.traits.includes("FaintGuardian"),
+				);
+				const faintGuardianBonus = hasFaintGuardian ? 1.5 : 1.0;
 				// FastRecover trait adds 50% stamina regen
 				if (u.traits.includes("FastRecover")) {
 					u.currentStamina = Math.min(
 						u.maxStamina,
-						u.currentStamina + sauna.staminaRegen * 1.5,
+						u.currentStamina +
+							sauna.staminaRegen * 1.5 * faintGuardianBonus,
 					);
 				} else {
 					u.currentStamina = Math.min(
 						u.maxStamina,
-						u.currentStamina + sauna.staminaRegen,
+						u.currentStamina +
+							sauna.staminaRegen * faintGuardianBonus,
 					);
 				}
 				u.currentHealth = Math.min(
@@ -511,8 +535,20 @@ export const runGameTick = (state: GameState) => {
 					u.currentHealth + sauna.healthRegen,
 				);
 			} else {
+				// HeatKeeper trait reduces stamina drain by 20%
 				if (sauna.currentTemp >= 50) {
-					u.currentStamina = Math.max(0, u.currentStamina - 1);
+					const heatKeepersInSauna = state.ukkos.filter(
+						(u) =>
+							u.locationId === sauna.id &&
+							u.status === "in_sauna" &&
+							u.traits.includes("HeatKeeper"),
+					).length;
+					const reduction = Math.min(heatKeepersInSauna * 0.2, 0.8);
+					const staminaDrain = 1 - reduction;
+					u.currentStamina = Math.max(
+						0,
+						u.currentStamina - staminaDrain,
+					);
 				}
 				// Calculate damage threshold based on heat resistance
 				// Every 10% heatResist = +10°C to damage threshold (base 70°C)
@@ -521,7 +557,14 @@ export const runGameTick = (state: GameState) => {
 					u.heatResist + (u.traits.includes("HeatLover") ? 0.2 : 0);
 				const damageThreshold = 70 + heatResistTotal * 100;
 
-				if (sauna.currentTemp > damageThreshold) {
+				// IronLungs trait: immune to Smoke Sauna damage
+				const hasIronLungsImmunity =
+					u.traits.includes("IronLungs") && sauna.type === "Smoke";
+
+				if (
+					sauna.currentTemp > damageThreshold &&
+					!hasIronLungsImmunity
+				) {
 					// Damage calculation uses total heat resistance (base + trait)
 					let damage =
 						sauna.currentTemp * 0.02 * (1 - heatResistTotal);
@@ -573,6 +616,44 @@ export const runGameTick = (state: GameState) => {
 			u.causeOfDeath = causeOfDeath;
 			u.yardPosition = null;
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
+		}
+
+		// D. RestlessSpirit: Switch saunas every 60s (720 ticks)
+		if (
+			u.traits.includes("RestlessSpirit") &&
+			u.locationId &&
+			u.status !== "dead" &&
+			state.totalTicks % 720 === 0
+		) {
+			const otherSaunas = state.saunas.filter(
+				(s) => s.id !== u.locationId,
+			);
+			if (otherSaunas.length > 0) {
+				// Shuffle for randomness
+				const shuffledSaunas = otherSaunas.sort(
+					() => Math.random() - 0.5,
+				);
+				for (const sauna of shuffledSaunas) {
+					const ukkosInSauna = state.ukkos.filter(
+						(ukko) => ukko.locationId === sauna.id,
+					);
+					const occupiedCoolSlots = new Set(
+						ukkosInSauna
+							.filter((ukko) => ukko.coolSlotIndex !== null)
+							.map((ukko) => ukko.coolSlotIndex),
+					);
+					const availableCoolSlot = Array.from({
+						length: sauna.coolingSlots,
+					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
+					if (availableCoolSlot !== -1) {
+						u.locationId = sauna.id;
+						u.hotSlotIndex = null;
+						u.coolSlotIndex = availableCoolSlot;
+						u.status = "cooling_off";
+						break;
+					}
+				}
+			}
 		}
 
 		return u;

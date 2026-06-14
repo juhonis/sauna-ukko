@@ -25,28 +25,31 @@ export type UkkoTrait =
 	| "FaintGuardian" // 50% faster auto-rest
 	| "RestlessSpirit" // Randomly switches saunas
 	| "JealousGhost" // -10% Löyly if another female present
-	| "Melancholy"; // -20% Social, +10% Wisdom
+	| "Melancholy"; // -50% Social, +50% Wisdom
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Male traits
 	HeatLover: "+20% Heat Resistance - withstand +20°C higher temps",
 	SisuSpirit: "+50% Sisu value upon death",
-	IronLungs: "Immune to smoke sauna damage (not yet implemented)",
+	IronLungs: "Immune to smoke sauna damage",
 	FastRecover: "+50% Stamina regen while cooling off",
 	Masochist: "20% more Löyly when Health < 50%",
 	Fragile: "-50% Max Health",
 	HeavyDrinker: "Drink every 12 ticks or -50% Stamina (not yet implemented)",
 	Stubborn: "Cannot be moved from hot seat unless fainted",
 	// Female traits
-	SteamWhisperer: "+10% Löyly generation in sauna (not yet implemented)",
-	StoneTender: "+15% Löyly decay value (steam ticks) (not yet implemented)",
-	HeatKeeper: "+20% heat retention (not yet implemented)",
-	WaterBender: "Auto-throw cooldown -1 second (not yet implemented)",
-	SocialMist: "+1 Social to all Ukkos in sauna (not yet implemented)",
-	FaintGuardian: "50% faster auto-rest for fainted (not yet implemented)",
-	RestlessSpirit: "Randomly switches saunas every 60s (not yet implemented)",
-	JealousGhost: "-10% Löyly if another female present (not yet implemented)",
-	Melancholy: "-20% Social, +10% Wisdom (not yet implemented)",
+	SteamWhisperer: "+10% Löyly generation in sauna",
+	StoneTender: "+15% steam tick löyly",
+	HeatKeeper:
+		"Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
+	WaterBender: "Auto-throw cooldown -1 second",
+	SocialMist: "All ukkos in sauna get +1 effective Social. Stacks.",
+	FaintGuardian:
+		"All ukkos in sauna recover stamina 50% faster while cooling. Does not stack.",
+	RestlessSpirit:
+		"Switches to a random sauna every 60s. Enters cooling slot.",
+	JealousGhost: "-50% löyly for all ukkos if another female in same sauna.",
+	Melancholy: "-50% Social, +50% Wisdom",
 };
 
 export interface UkkoAppearance {
@@ -102,8 +105,8 @@ export interface Ukko {
 export interface SaunaUpgrades {
 	benchLevel: number; // +1 Worker Slot
 	porchLevel: number; // +1 Cooling Slot
-	insulationLevel: number; // -10% damage per level
-	stoneQuality: number; // +1 Loyly Decay per level
+	insulationLevel: number; // +6 steam ticks per level (max 60 at level 10)
+	stoneQuality: number; // +Loyly generation per level
 	hasAutoBucket: boolean; // Toggleable
 	autoBucketOn: boolean; // The actual toggle state
 	hasAutoRest: boolean; // Auto-rest upgrade purchased

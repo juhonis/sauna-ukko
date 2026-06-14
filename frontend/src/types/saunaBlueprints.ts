@@ -264,7 +264,7 @@ export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 		tempPerLevel: 10,
 		baseBurst: 12,
 		burstPerLevel: 8,
-		heatingSpeed: 0.2,
+		heatingSpeed: 0.4,
 		staminaRegen: 1,
 		healthRegen: 1.5,
 
