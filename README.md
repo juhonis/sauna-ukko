@@ -1,6 +1,5 @@
 # Sauna-Ukko
 
-Your browser does not support the video tag.
 
 **Sauna-Ukko** is an idle sauna management simulator set in the Finnish countryside. Recruit unique sauna workers (Ukkos & Akkas), manage your saunas, and balance heat against health to generate massive amounts of **Löyly** (steam). Prestige your fallen Ukkos into **Sisu** to unlock permanent upgrades, better drafts, and legendary special buildings.
 
