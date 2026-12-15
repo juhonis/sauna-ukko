@@ -19,6 +19,8 @@ import { runGameTick } from "../engine/tickEngine";
 import { generateHeir } from "../engine/heirGenerator";
 import { generateRandomUkko } from "../engine/ukkoGenerator";
 import {
+	clampTargetTemp,
+	refreshSaunaTemperatures,
 	createSaunaFromBlueprint,
 	SAUNA_BLUEPRINTS,
 	SPECIAL_BUILDING_BLUEPRINTS,
@@ -196,9 +198,13 @@ export const useGameStore = create<GameState>()(
 				set((state) => {
 					const UPGRADE_COST = 500;
 					if (state.henkiTier < 3 && state.henki >= UPGRADE_COST) {
+						const henkiTier = state.henkiTier + 1;
 						return {
 							henki: state.henki - UPGRADE_COST,
-							henkiTier: state.henkiTier + 1,
+							henkiTier,
+							saunas: state.saunas.map((sauna) =>
+								refreshSaunaTemperatures(sauna, henkiTier),
+							),
 						};
 					}
 					return {};
@@ -501,7 +507,9 @@ export const useGameStore = create<GameState>()(
 			setSaunaHeat: (id, heat) =>
 				set((state) => ({
 					saunas: state.saunas.map((s) =>
-						s.id === id ? { ...s, targetTemp: heat } : s,
+						s.id === id
+							? { ...s, targetTemp: clampTargetTemp(s, heat) }
+							: s,
 					),
 				})),
 
@@ -877,6 +885,9 @@ export const useGameStore = create<GameState>()(
 				};
 				return {
 					...state,
+					saunas: state.saunas.map((sauna) =>
+						refreshSaunaTemperatures(sauna, state.henkiTier),
+					),
 					specialBuildings: syncBuildingAssignments(
 						state.specialBuildings,
 						state.ukkos,

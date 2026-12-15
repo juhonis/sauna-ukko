@@ -14,8 +14,8 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | **coolingSlots** | Integer | Current max Ukkos on the Porch (cooling area). |
 | **maxSlots** | Integer | Absolute max hot slots (upgrade limit). |
 | **maxCoolingSlots** | Integer | Absolute max cooling slots (upgrade limit). |
-| **minTemp** | Integer | Minimum achievable temperature. |
-| **maxTemp** | Integer | Maximum temperature (increases with Level). |
+| **minTemp** | Integer | Minimum selectable target temperature. |
+| **maxTemp** | Integer | Maximum selectable target temperature. |
 | **targetTemp** | Integer | The slider's current setting. |
 | **currentTemp** | Float | The actual temp (moves toward Target Temp via Heating Speed). |
 | **heatingSpeed** | Float | Degrees per second the sauna warms up/cools down. |
@@ -249,6 +249,8 @@ At level 10, each throw starts 6.5 seconds of steam. After five seconds at 20 L�
 | 3 | 2,500 |
 | 4 | 10,000 |
 | 5 | 50,000 |
+
+Both temperature limits equal the corresponding blueprint value plus `(level − 1) × tempPerLevel + 50°C × Henki tier`. Leveling up and ascending preserve a target within the new range and move an out-of-range target to the nearest limit. Actual temperature moves toward the target at the normal heating speed. Loading a save also recalculates the limits and corrects outdated targets.
 
 ---
 

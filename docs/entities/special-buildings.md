@@ -43,7 +43,7 @@ The Henki Altar uses the souls processed in the Uuni to permanently empower your
 
 ### A. Ascension Tiers
 **Cost:** 500 Henki per Tier.
-**Effect:** Applies to **all** standard sauna blueprints simultaneously.
+**Effect:** Each tier immediately raises both temperature limits by **50°C** for all existing and future standard saunas, including level 5 saunas. Special buildings are unaffected. Ascension preserves sauna levels and upgrades. If the target falls below the new minimum, it rises to that minimum. Actual heat changes at the sauna’s normal heating speed.
 
 | Ascension Tier | Temp Bonus (Min/Max) | costs |
 | :--- | :--- | :--- |
