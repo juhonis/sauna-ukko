@@ -12,7 +12,7 @@
 ## Core Gameplay Loop
 
 1.  **Draft:** Recruit new Ukkos from the **Public Sauna**.
-2.  **Heat:** Assign them to a Sauna and throw water (Löyly) to crank up the temperature.
+2.  **Heat:** Assign workers to a sauna and use the slider to set the target temperature. Throw water on the stones to generate Löyly.
 3.  **Manage:** Balance heat vs. health. Ukkos will faint if their stamina hits zero. Move them to cooling slots to recover.
 4.  **Produce:** Higher heat + more Ukkos = massive Löyly generation.
 5.  **Prestige:** When an Ukko dies, gain **Sisu** based on their lifetime Löyly and age.

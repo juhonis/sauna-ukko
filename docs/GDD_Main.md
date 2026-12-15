@@ -2,7 +2,7 @@
 
 ## 1. The Core Game Loop
 1.  **Draft:** Get a Sauna-Ukko from the Public Sauna.
-2.  **Heat:** Assign Ukko to a Sauna. Throw water (Löyly) to increase temperature.
+2.  **Heat:** Assign an Ukko to a sauna and set the target temperature with the slider. The sauna heats or cools toward that target at its own rate. Throwing water generates Löyly without changing the temperature.
 3.  **Manage:** Balance Heat vs. Health. Use Items (Beer/Sausage) or Cool-off (Ice bath) to keep them alive.
 4.  **Produce:** Higher heat + More Ukkos = Massive Löyly generation.
 5.  **Prestige:** When an Ukko dies or is "Retired," gain **Sisu**.
