@@ -149,7 +149,7 @@ A traditional Finnish smoke sauna with high capacity but slow heating.
 * **Purchase Cost:** 50,000 Löyly
 * **Type:** Smoke
 * **Tier:** 2
-* **Heating Speed:** 0.2°C / second (very slow!)
+* **Heating Speed:** 0.4°C / second
 * **Base Worker Slots:** 6
 * **Base Cooling Slots:** 3
 * **Size:** 3x2
