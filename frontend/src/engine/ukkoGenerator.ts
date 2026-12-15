@@ -129,9 +129,11 @@ export const generateRandomUkko = (
 	if (tier === "Grandmaster") {
 		if (roll > 70) rarity = "Legendary";
 		else if (roll > 10) rarity = "Epic";
+		else rarity = "Rare";
 	} else if (tier === "Legend") {
 		if (roll > 85) rarity = "Legendary";
 		else if (roll > 40) rarity = "Epic";
+		else rarity = "Rare";
 	} else if (tier === "Hero") {
 		if (roll > 95) rarity = "Legendary";
 		else if (roll > 80) rarity = "Epic";
