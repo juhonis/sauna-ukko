@@ -7,6 +7,7 @@ import {
 	type CoolingZone,
 	type SpecialBuilding,
 } from "../types/game";
+import { canPlaceBuilding } from "../engine/villagePlacement";
 import { runGameTick } from "../engine/tickEngine";
 import { generateHeir } from "../engine/heirGenerator";
 import { generateRandomUkko } from "../engine/ukkoGenerator";
@@ -23,6 +24,7 @@ import {
 } from "../engine/calculations";
 import {
 	YARD_CONFIG,
+	VILLAGE_MAP_CONFIG,
 	getDraftCosts,
 	DRAFT_PRESTIGE_COST,
 } from "../constants/game";
@@ -153,7 +155,7 @@ export const useGameStore = create<GameState>()(
 			henkiTier: 0,
 
 			// Village Grid
-			villageGridCols: 12, // Starting columns, can expand via Maine
+			villageGridCols: VILLAGE_MAP_CONFIG.COLS,
 
 			draftBoard: [
 				generateRandomUkko("Volunteer"),
@@ -309,31 +311,16 @@ export const useGameStore = create<GameState>()(
 						return state;
 					}
 
-					// Boundary check: inside the 15x15 grid
-					if (x + bp.visual.width > 15 || y + bp.visual.height > 15) {
-						console.error("Out of bounds!");
+					if (
+						!canPlaceBuilding(
+							x,
+							y,
+							bp.visual,
+							state.villageGridCols,
+							[...state.saunas, ...state.specialBuildings],
+						)
+					)
 						return state;
-					}
-
-					//Collision check
-					const isAreaBlocked = [
-						...state.saunas,
-						...state.specialBuildings,
-					].some((existing) => {
-						const eWidth = existing.visual?.width || 1;
-						const eHeight = existing.visual?.height || 1;
-						return (
-							x < existing.gridX + eWidth &&
-							x + bp.visual.width > existing.gridX &&
-							y < existing.gridY + eHeight &&
-							y + bp.visual.height > existing.gridY
-						);
-					});
-
-					if (isAreaBlocked) {
-						console.error("Area is blocked by another building!");
-						return state;
-					}
 
 					const id = uuidv4();
 					const newSauna = {
@@ -375,21 +362,16 @@ export const useGameStore = create<GameState>()(
 						return state;
 					}
 
-					const isAreaBlocked = [
-						...state.saunas,
-						...state.specialBuildings,
-					].some((existing) => {
-						const eWidth = existing.visual?.width || 1;
-						const eHeight = existing.visual?.height || 1;
-						return (
-							x < existing.gridX + eWidth &&
-							x + bp.visual.width > existing.gridX &&
-							y < existing.gridY + eHeight &&
-							y + bp.visual.height > existing.gridY
-						);
-					});
-
-					if (isAreaBlocked) return state;
+					if (
+						!canPlaceBuilding(
+							x,
+							y,
+							bp.visual,
+							state.villageGridCols,
+							[...state.saunas, ...state.specialBuildings],
+						)
+					)
+						return state;
 
 					const id = uuidv4();
 					const newBuilding: Sauna = {

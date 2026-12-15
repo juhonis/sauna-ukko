@@ -117,5 +117,5 @@ The Bearer adds their own wisdom to the ritual, squeezing more spirit out of eve
 ### Technical Implementation Note:
 
 *   **Village map dimensions:** The store saves the width in `villageGridCols`. The height stays fixed at `VILLAGE_MAP_CONFIG.ROWS` (6).
-*   **Known placement limitation:** The placement preview uses the expanded map dimensions, but `purchaseSauna` still checks a fixed 15×15 boundary. It rejects standard saunas that extend beyond column 15 even when the preview shows a valid position.
+*   **Building placement:** The preview and both purchase actions check the full building footprint against the current map size and occupied cells. Standard saunas and special buildings can use all unlocked columns, including column 30 at maximum expansion.
 *   **The 1,000°C Check:** The Spirit Uuni doesn't need a slider. Its temperature is hardcoded. When an Ukko is dropped there, if `ukko.status === 'dead'`, it triggers the `removeUkko` logic but adds the `Henki` bonus.
