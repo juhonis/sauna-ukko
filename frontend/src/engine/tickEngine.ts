@@ -503,7 +503,7 @@ export const runGameTick = (state: GameState) => {
 		const sauna = [...updatedSaunas, ...state.specialBuildings].find(
 			(s) => s.id === u.locationId,
 		);
-		const agingFactor = u.ageInTicks / u.lifeExpectancy;
+		const agingFactor = u.ageInTicks / (u.lifeExpectancy * 12);
 
 		// A. Logic if associated with a Sauna (Heat or Cooling)
 		if (sauna) {
