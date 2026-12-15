@@ -81,7 +81,7 @@ Maine represents your village's reach. Spending it expands your physical and eco
 
 ## 5. Sielunkantajan Maja (The Soul-Bearer's Cabin)
 **Type:** Automation & Sisu Optimization
-**Cost:** 1000000 Löyly | **Size:** 1x2 Grid
+**Cost:** 750,000 Löyly | **Size:** 1x2 Grid
 
 The Soul-Bearer automates delivery of dead Ukkos to the **Spirit Uuni**.
 
