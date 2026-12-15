@@ -1,4 +1,8 @@
-import { isLockedParent, syncHutParents } from "./heritageHut";
+import {
+	getCabinOccupant,
+	syncBuildingAssignments,
+} from "./buildingAssignments";
+import { isLockedParent } from "./heritageHut";
 import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
@@ -331,12 +335,12 @@ export const runGameTick = (state: GameState) => {
 				processedCount: 0,
 			};
 
-			// Check if bearer exists and is alive
-			const bearer = state.ukkos.find(
-				(u) => u.id === cabinState.bearerId && u.status !== "dead",
-			);
-
-			if (bearer) {
+			const bearer = getCabinOccupant(cabin, state.ukkos);
+			if (
+				bearer &&
+				bearer.status !== "dead" &&
+				bearer.id === cabinState.bearerId
+			) {
 				const now = Date.now();
 				const lastProcess = cabinState.lastProcessTime || 0;
 				const cooldownMs = 5000;
@@ -589,8 +593,8 @@ export const runGameTick = (state: GameState) => {
 		return u;
 	});
 
-	// --- HERITAGE HUT CLEANUP ---
-	const updatedSpecialBuildings = syncHutParents(
+	// Clear assignments after death or automatic movement.
+	const updatedSpecialBuildings = syncBuildingAssignments(
 		state.specialBuildings,
 		updatedUkkos,
 	);

@@ -1,9 +1,9 @@
+import { syncBuildingAssignments } from "../engine/buildingAssignments";
 import {
 	getHeirSlotOccupant,
 	getHutParents,
 	isLockedParent,
 	parentSlot,
-	syncHutParents,
 } from "../engine/heritageHut";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
@@ -318,7 +318,7 @@ export const useGameStore = create<GameState>()(
 						return { ukkos };
 					return {
 						ukkos,
-						specialBuildings: syncHutParents(
+						specialBuildings: syncBuildingAssignments(
 							state.specialBuildings,
 							ukkos,
 						),
@@ -877,7 +877,7 @@ export const useGameStore = create<GameState>()(
 				};
 				return {
 					...state,
-					specialBuildings: syncHutParents(
+					specialBuildings: syncBuildingAssignments(
 						state.specialBuildings,
 						state.ukkos,
 					),

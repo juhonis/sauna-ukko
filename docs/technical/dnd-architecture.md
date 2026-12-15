@@ -67,7 +67,7 @@ The system enforces several gameplay rules during the `onDragEnd` phase:
 
 1. **The Stubborn Trait**: Ukkos with this trait cannot be dragged out of a "hot" seat unless they have fainted.
 2. **Heritage Hut**: Parent slot 0 accepts a male Ukko and parent slot 1 accepts a female Akka. See [Heritage Hut drop rules](#heritage-hut-drop-rules).
-3. **Soul-Bearer Cabin**: Only accepts living Ukkos.
+3. **Soul-Bearer Cabin**: Only a living Ukko in the cabin’s hot slot can make deliveries. Leaving the slot or dying clears the assignment. A rejected drop leaves the assignment intact. Changing Bearers preserves the delivery count and cooldown.
 4. **Yard Fallback**: If a user drops an Ukko onto a full building (via the Village Map), the system automatically finds the first empty cell in the Yard instead of canceling the drag.
 
 ### Heritage Hut drop rules

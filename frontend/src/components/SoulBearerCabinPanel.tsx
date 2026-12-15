@@ -1,3 +1,4 @@
+import { getCabinOccupant } from "../engine/buildingAssignments";
 import { useState } from "react";
 import { type Sauna } from "../types/game";
 import { useGameStore } from "../store/useGameStore";
@@ -17,7 +18,7 @@ export function SoulBearerCabinPanel({ sauna }: SoulBearerCabinPanelProps) {
 		processedCount: 0,
 	};
 
-	const bearer = ukkos.find((u) => u.id === cabinState.bearerId);
+	const bearer = getCabinOccupant(sauna, ukkos);
 	const isBearerAlive = bearer && bearer.status !== "dead";
 
 	// Calculate time since last process

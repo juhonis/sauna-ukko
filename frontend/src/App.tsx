@@ -47,7 +47,6 @@ function App() {
 		selectedSaunaId,
 		ukkos,
 		updateUkko,
-		updateSpecialBuilding,
 		versionMismatch,
 		setVersionMismatch,
 	} = useGameStore();
@@ -227,17 +226,6 @@ function App() {
 					hotSlotIndex: 0,
 					coolSlotIndex: null,
 				});
-
-				// Update cabin state
-				const { updateSpecialBuilding } = useGameStore.getState();
-				const cabinState = targetBuilding.soulBearerCabinState || {
-					bearerId: null,
-					lastProcessTime: null,
-					processedCount: 0,
-				};
-				updateSpecialBuilding(buildingId, {
-					soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
-				});
 				return;
 			}
 
@@ -285,26 +273,6 @@ function App() {
 
 			if (!isValidCell) return;
 
-			// Check if ukko is being moved out of Soul-Bearer Cabin
-			if (ukko.locationId) {
-				const originBuilding = [...saunas, ...specialBuildings].find(
-					(s) => s.id === ukko.locationId,
-				);
-				if (
-					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-					originBuilding.soulBearerCabinState?.bearerId === ukkoId
-				) {
-					const cabinState = originBuilding.soulBearerCabinState || {
-						bearerId: null,
-						lastProcessTime: null,
-						processedCount: 0,
-					};
-					updateSpecialBuilding(originBuilding.id, {
-						soulBearerCabinState: { ...cabinState, bearerId: null },
-					});
-				}
-			}
-
 			const isOccupied = ukkos.some(
 				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
 			);
@@ -338,26 +306,6 @@ function App() {
 					`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`,
 				);
 				return;
-			}
-
-			// Check if ukko is being moved out of Soul-Bearer Cabin
-			if (ukko.locationId) {
-				const originBuilding = [...saunas, ...specialBuildings].find(
-					(s) => s.id === ukko.locationId,
-				);
-				if (
-					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-					originBuilding.soulBearerCabinState?.bearerId === ukkoId
-				) {
-					const cabinState = originBuilding.soulBearerCabinState || {
-						bearerId: null,
-						lastProcessTime: null,
-						processedCount: 0,
-					};
-					updateSpecialBuilding(originBuilding.id, {
-						soulBearerCabinState: { ...cabinState, bearerId: null },
-					});
-				}
 			}
 
 			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
@@ -483,7 +431,7 @@ function App() {
 				const isHot = type === "hot";
 
 				// Only allow hot slot drops (the bearer slot)
-				if (!isHot) {
+				if (!isHot || slotIndex !== 0) {
 					console.log(
 						`[DND] Prevented drop: Soul-Bearer Cabin only accepts hot slots.`,
 					);
@@ -526,27 +474,13 @@ function App() {
 					return;
 				}
 
-				// Place ukko as bearer and update cabin state
+				// Place ukko as bearer
 				updateUkko(ukkoId, {
 					status: "in_sauna",
 					locationId: saunaId,
 					yardPosition: null,
 					hotSlotIndex: slotIndex,
 					coolSlotIndex: null,
-				});
-
-				// Initialize or update cabin state with bearer ID
-				const { updateSpecialBuilding } = useGameStore.getState();
-				const cabinState = targetBuilding.soulBearerCabinState || {
-					bearerId: null,
-					lastProcessTime: null,
-					processedCount: 0,
-				};
-				updateSpecialBuilding(saunaId, {
-					soulBearerCabinState: {
-						...cabinState,
-						bearerId: ukkoId,
-					},
 				});
 				return;
 			}

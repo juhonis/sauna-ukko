@@ -30,25 +30,20 @@ export function getHutParents(hut: Sauna, ukkos: Ukko[]) {
 	};
 }
 
-// Reconcile assignments after moves, deaths and loading older saves.
-export function syncHutParents(buildings: Sauna[], ukkos: Ukko[]) {
-	return buildings.map((hut) => {
-		if (hut.blueprintKey !== "THE_HERITAGE_HUT") return hut;
-		const { parentMale, parentFemale } = getHutParents(hut, ukkos);
-		const parentMaleId = parentMale?.id ?? null;
-		const parentFemaleId = parentFemale?.id ?? null;
-		const cycle = hut.heritageHutState;
-		const heirCreated =
-			!!cycle?.heirCreated && !!(parentMale || parentFemale);
-		if (
-			cycle?.parentMaleId === parentMaleId &&
-			cycle.parentFemaleId === parentFemaleId &&
-			cycle.heirCreated === heirCreated
-		)
-			return hut;
-		return {
-			...hut,
-			heritageHutState: { parentMaleId, parentFemaleId, heirCreated },
-		};
-	});
+export function syncHutParents(hut: Sauna, ukkos: Ukko[]) {
+	const { parentMale, parentFemale } = getHutParents(hut, ukkos);
+	const parentMaleId = parentMale?.id ?? null;
+	const parentFemaleId = parentFemale?.id ?? null;
+	const cycle = hut.heritageHutState;
+	const heirCreated = !!cycle?.heirCreated && !!(parentMale || parentFemale);
+	if (
+		cycle?.parentMaleId === parentMaleId &&
+		cycle.parentFemaleId === parentFemaleId &&
+		cycle.heirCreated === heirCreated
+	)
+		return hut;
+	return {
+		...hut,
+		heritageHutState: { parentMaleId, parentFemaleId, heirCreated },
+	};
 }
