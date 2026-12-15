@@ -350,7 +350,7 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<
 		name: "The Spa",
 		icon: "🧖‍♀️",
 		description:
-			"A luxurious wellness center. Ukkos generate Maine through social interaction while recovering health.",
+			"Ukkos earn Maine in hot seats. On the cooling bench, they regain stamina each tick and recover full HP when the shared timer ends.",
 		cost: 50000,
 		type: "Special",
 		tier: 5,

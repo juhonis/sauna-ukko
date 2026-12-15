@@ -68,7 +68,9 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 							<span className="text-cyan-400 font-bold">
 								5s shared recovery
 							</span>{" "}
-							restores full HP. Recovered workers swap with
+							restores full HP. Workers regain{" "}
+							{sauna.staminaRegen} stamina per tick on the bench
+							before trait bonuses. Recovered workers swap with
 							waiting workers.
 						</p>
 					</div>

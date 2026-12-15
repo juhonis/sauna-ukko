@@ -8,6 +8,8 @@ The Spa does not generate Löyly. Instead, it generates **Maine (Reputation)**.
 *   **Hot seats (4):** Each active worker generates `Social / 10` Maine per tick. Each active SocialMist worker adds 0.1 Maine per active worker, including themselves. Workers then lose 2 HP, or 1 HP with Massage Therapy, regardless of heat resistance.
 *   **Waiting at 10 HP:** Workers move to a free cooling seat. If the bench is full, they wait in their hot seats and retry every tick. Waiting workers take no Spa damage and contribute no Maine or SocialMist bonus. Normal aging continues.
 *   **Cooling bench (4):** The first arrival starts a shared **5-second timer** immediately. Workers joining before the deadline share the remaining time. When the timer ends, everyone cooling recovers full health.
+*   **Stamina:** Workers regain **5 stamina per tick** on the cooling bench, up to their maximum. The shared timer restores HP only. A worker who cools for two ticks gains 10 stamina before bonuses, even if the timer ends and they return to work. Workers who stay on the bench after recovering full HP continue to regain stamina.
+*   **Recovery bonuses:** FastRecover increases the worker’s own recovery by 50%. Having at least one FaintGuardian in a Spa hot seat increases recovery for everyone on the bench by 50%. Either bonus gives **7.5 stamina per tick**. Together they multiply to give **11.25 stamina per tick**.
 *   **Rotation:** Recovered workers swap with waiting workers or return to open hot seats. If neither is available, they stay ready on the bench. Workers who enter cooling during a swap start a fresh cycle.
 
 ### B. The Maine Shop (Village Office)
