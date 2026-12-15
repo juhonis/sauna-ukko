@@ -1,7 +1,9 @@
 import {
 	calculateLoylyDistribution,
+	getMaineMultiplier,
 	getRemainingSteam,
 } from "../engine/calculations";
+import { useGameStore } from "../store/useGameStore";
 import { type Sauna, type Ukko } from "../types/game";
 
 interface SaunaStatsPanelProps {
@@ -10,6 +12,7 @@ interface SaunaStatsPanelProps {
 }
 
 export function SaunaStatsPanel({ sauna, ukkos }: SaunaStatsPanelProps) {
+	const multiplier = useGameStore((state) => getMaineMultiplier(state.maine));
 	const activeUkkos = ukkos.filter(
 		(u) => u.locationId === sauna.id && u.status === "in_sauna",
 	);
@@ -42,13 +45,13 @@ export function SaunaStatsPanel({ sauna, ukkos }: SaunaStatsPanelProps) {
 	const stats = [
 		{
 			label: "Throw now",
-			value: burstLoyly.toFixed(1),
+			value: (burstLoyly * multiplier).toFixed(1),
 			unit: "Löyly",
 			color: "text-amber-400",
 		},
 		{
 			label: "Next steam tick",
-			value: tickLoyly.toFixed(1),
+			value: (tickLoyly * multiplier).toFixed(1),
 			unit: "Löyly",
 			color: "text-amber-300",
 		},

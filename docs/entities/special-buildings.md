@@ -16,7 +16,7 @@ The Spa does not generate Löyly. Instead, it generates **Maine (Reputation)**.
 
 ### B. The Maine Shop (Village Office)
 Maine is spent on global infrastructure:
-1.  **Market Reach (Passive):** Every 1 point of Maine currently held increases **Total Löyly Generation** by **+0.1%** (Global Multiplier).
+1.  **Market Reach (Passive):** Each Maine held adds **0.01%** to village Löyly payouts. Holding 10,000 Maine doubles the payout.
 2.  **Building Permits:** Each [land expansion](#a-spendable-upgrades) adds two columns to the village map.
 3.  BIG maybe (**Sauna Advertising:** Permanently reduces the Sisu cost of all Public Sauna drafts by 10%.)
 
@@ -73,7 +73,7 @@ Maine represents your village's reach. Spending it expands your physical and eco
 ### A. Spendable Upgrades
 1.  **Land Expansion:** The village starts at 12 columns × 6 rows. Each expansion adds 2 columns. After 9 expansions the map reaches its maximum size of 30 × 6.
     *   The Maine Shop currently calculates the price from the map width using `1,000 × 10^floor((columns − 12) / 5)`. The first three expansions cost 1,000 Maine each.
-2.  **Market Reach (Passive):** Every 1 point of Maine currently in your bank provides a **+0.1% Global Löyly Multiplier**.
+2.  **Market Reach (Passive):** The [Market Reach bonus](../systems/economy.md#4-maine-reputation--expansion) adds **0.01%** per Maine held to manual and automatic throws and steam production.
     *   *Note:* Spending Maine reduces your multiplier, creating a choice between expansion and current production speed.
 3.  **Massage Therapy:** Reduces the Spa's Health Drain from 2 HP/tick to 1 HP/tick.
     *   *Cost:* 5,000 Maine.

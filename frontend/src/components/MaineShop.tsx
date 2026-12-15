@@ -1,3 +1,4 @@
+import { getMaineBonusPercent } from "../engine/calculations";
 import { useGameStore } from "../store/useGameStore";
 
 export function MaineShop() {
@@ -20,8 +21,7 @@ export function MaineShop() {
 	const hasMassageTherapy = spa?.spaState?.hasMassageTherapy || false;
 	const massageTherapyCost = 5000;
 
-	// Calculate global löyly multiplier from Maine
-	const loylyMultiplier = (maine * 0.1).toFixed(1);
+	const maineBonus = Number(getMaineBonusPercent(maine).toFixed(4));
 
 	const handleLandExpansion = () => {
 		if (maine >= landExpansionCost) {
@@ -67,16 +67,14 @@ export function MaineShop() {
 							Market Reach
 						</h3>
 						<p className="text-[10px] text-stone-500">
-							+0.1% Löyly generation per Maine held
+							+{getMaineBonusPercent(1)}% Löyly per Maine held
 						</p>
 					</div>
 					<div className="text-right">
 						<p className="text-lg font-black text-cyan-400">
-							+{loylyMultiplier}%
+							+{maineBonus}%
 						</p>
-						<p className="text-[9px] text-stone-600">
-							Global Multiplier
-						</p>
+						<p className="text-[9px] text-stone-600">Löyly bonus</p>
 					</div>
 				</div>
 			</div>

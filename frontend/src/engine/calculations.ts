@@ -1,5 +1,11 @@
 import { type Ukko, type Sauna } from "../types/game";
 
+// Market Reach affects the village payout only, after XP and worker shares.
+export const getMaineBonusPercent = (maine: number) => maine * 0.01;
+
+export const getMaineMultiplier = (maine: number) =>
+	1 + getMaineBonusPercent(maine) / 100;
+
 export function getWaterThrowState(sauna: Sauna, ukkos: Ukko[], now: number) {
 	const activeUkkos = ukkos.filter(
 		(u) =>

@@ -2,6 +2,7 @@ import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getMaineMultiplier,
 	getWaterThrowState,
 } from "./calculations";
 import {
@@ -610,11 +611,8 @@ export const runGameTick = (state: GameState) => {
 		};
 	});
 
-	// Apply Maine multiplier to löyly generation (every 1 Maine = +0.01%)
-	const maineMultiplier = 1 + state.maine * 0.0001;
-	const loylyAfterMultiplier = extraLoyly * maineMultiplier;
+	const loylyAfterMultiplier = extraLoyly * getMaineMultiplier(state.maine);
 
-	//console.log(state.totalTicks);
 	return {
 		...state,
 		totalTicks: state.totalTicks + 1,

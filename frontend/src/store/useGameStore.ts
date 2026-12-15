@@ -20,6 +20,7 @@ import {
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getMaineMultiplier,
 	getWaterThrowState,
 } from "../engine/calculations";
 import {
@@ -110,10 +111,6 @@ export interface GameState {
 	loylyPerSecond: number;
 	pendingManualLoyly: number;
 
-	// Maine multiplier tracking (for HUD display - rolling average)
-	maineMultiplierHistory: number[]; // Last second (12 ticks) of multipliers
-	maineMultiplierAverage: number; // Average multiplier over last second
-
 	// Draft prestige
 	draftPrestigeLevel: number;
 	hasDiscoveredPrestige: boolean;
@@ -172,10 +169,6 @@ export const useGameStore = create<GameState>()(
 			loylyHistory: [],
 			loylyPerSecond: 0,
 			pendingManualLoyly: 0,
-
-			// Maine multiplier tracking (1 second rolling window = 12 ticks)
-			maineMultiplierHistory: [],
-			maineMultiplierAverage: 1,
 
 			// Draft prestige
 			draftPrestigeLevel: 0,
@@ -476,11 +469,12 @@ export const useGameStore = create<GameState>()(
 						perUkko,
 						steamLeft,
 					} = calculateLoylyDistribution(s, activeUkkos, "throw");
+					const payout =
+						burstAmount * getMaineMultiplier(state.maine);
 
 					return {
-						loyly: state.loyly + burstAmount,
-						pendingManualLoyly:
-							state.pendingManualLoyly + burstAmount,
+						loyly: state.loyly + payout,
+						pendingManualLoyly: state.pendingManualLoyly + payout,
 						saunas: state.saunas.map((sauna) =>
 							sauna.id === saunaId
 								? {
@@ -763,24 +757,11 @@ export const useGameStore = create<GameState>()(
 					newHistory.reduce((sum, val) => sum + val, 0) /
 					newHistory.length;
 
-				// Track Maine multiplier (rolling average over last second = 12 ticks)
-				const maineMultiplier = 1 + currentState.maine * 0.0001;
-				const newMultiplierHistory = [
-					...currentState.maineMultiplierHistory,
-					maineMultiplier,
-				].slice(-12); // Keep last 12 ticks (1 sec)
-				const newMultiplierAverage =
-					newMultiplierHistory.reduce((sum, val) => sum + val, 0) /
-					newMultiplierHistory.length;
-
 				set({
 					...nextState,
 					pendingManualLoyly: 0,
 					loylyHistory: newHistory,
 					loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10, // Round to 1 decimal
-					maineMultiplierHistory: newMultiplierHistory,
-					maineMultiplierAverage:
-						Math.round(newMultiplierAverage * 1000) / 1000, // Round to 3 decimals
 				});
 			},
 
