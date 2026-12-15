@@ -58,7 +58,7 @@ The Henki Altar uses the souls processed in the Uuni to permanently empower your
 
 ## 3. The Heritage Hut (Perintöpirtit)
 **Type:** Lineage / Breeding Building
-**Cost:** high TBD, Sisu | **Size:** 2x2 Grid
+**Cost:** 200,000 Löyly | **Size:** 2x2 Grid
 
 *   **Slots:** 1 Male + 1 Female.
 *   **Mechanic:** Parents are locked until death; they produce 1 Heir with inherited/boosted stats and mixed trait pools.

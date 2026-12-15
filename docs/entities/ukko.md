@@ -159,7 +159,7 @@ u.drunkenness = Math.max(0, u.drunkenness - 1);
 ---
 
 ### The Heritage Hut (Legacy Building)
-**Cost:** 200,000 Sisu | **Size:** 2x2 Grid
+**Cost:** 200,000 Löyly | **Size:** 2x2 Grid
 
 The Heritage Hut allows the player to combine the traits and stats of an Ukko and an Akka.
 

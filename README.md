@@ -1,7 +1,7 @@
 # Sauna-Ukko
 
 
-**Sauna-Ukko** is an idle sauna management simulator set in the Finnish countryside. Recruit unique sauna workers (Ukkos & Akkas), manage your saunas, and balance heat against health to generate massive amounts of **Löyly** (steam). Prestige your fallen Ukkos into **Sisu** to unlock permanent upgrades, better drafts, and legendary special buildings.
+**Sauna-Ukko** is an idle sauna management simulator set in the Finnish countryside. Recruit unique sauna workers (Ukkos & Akkas), manage your saunas, and balance heat against health to generate massive amounts of **Löyly** (steam). Earn **Sisu** when Ukkos die and spend it on better drafts. Use **Löyly** to build special structures.
 
 ## [Play Now](https://sauna-ukko.pages.dev)
 
@@ -16,7 +16,7 @@
 3.  **Manage:** Balance heat vs. health. Ukkos will faint if their stamina hits zero. Move them to cooling slots to recover.
 4.  **Produce:** Higher heat + more Ukkos = massive Löyly generation.
 5.  **Prestige:** When an Ukko dies, gain **Sisu** based on their lifetime Löyly and age.
-6.  **Empower:** Spend Sisu to upgrade your Public Sauna drafts or build special structures like the Spirit Uuni.
+6.  **Empower:** Spend Sisu to upgrade your Public Sauna drafts. Build the Heritage Hut for 200,000 Löyly.
 
 ## Key Features
 
@@ -24,7 +24,7 @@
 - **Male & Female Traits:** 8 Ukko traits and 9 Akka traits (e.g., **HeatLover**, **IronLungs**, **SocialMist**, **Melancholy**).
 - **Sauna Management:** Buy, upgrade, and burn saunas. Manage heat, auto-rest, and auto-bucket toggles.
 - **Prestige Systems:**
-  - **Sisu:** Earned from dead Ukkos. Used for better drafts and special buildings.
+  - **Sisu:** Earned from dead Ukkos. Used for draft refreshes and Public Sauna prestige.
   - **Maine:** Reputation from the Spa. Provides a global Löyly multiplier.
   - **Henki:** Spirit points from the Spirit Uuni. Used for permanent blueprint ascension.
 - **Special Buildings:** Unlock powerful structures like **The Spa**, **Spirit Uuni**, **Heritage Hut** (for breeding), and the **Soul-Bearer's Cabin**.
