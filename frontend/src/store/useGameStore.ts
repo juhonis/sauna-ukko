@@ -103,8 +103,9 @@ export interface GameState {
 	setVersionMismatch: (value: boolean) => void;
 
 	// Löyly tracking
-	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
+	loylyHistory: number[]; // Last 10 seconds (10 ticks)
 	loylyPerSecond: number;
+	pendingManualLoyly: number;
 
 	// Maine multiplier tracking (for HUD display - rolling average)
 	maineMultiplierHistory: number[]; // Last second (12 ticks) of multipliers
@@ -164,9 +165,10 @@ export const useGameStore = create<GameState>()(
 			selectedUkkoId: null,
 			buildingBlueprint: null,
 
-			// Löyly tracking (5 second rolling window = 60 ticks)
+			// Löyly tracking (10-second rolling window)
 			loylyHistory: [],
 			loylyPerSecond: 0,
+			pendingManualLoyly: 0,
 
 			// Maine multiplier tracking (1 second rolling window = 12 ticks)
 			maineMultiplierHistory: [],
@@ -502,6 +504,8 @@ export const useGameStore = create<GameState>()(
 
 					return {
 						loyly: state.loyly + burstAmount,
+						pendingManualLoyly:
+							state.pendingManualLoyly + burstAmount,
 						saunas: state.saunas.map((sauna) =>
 							sauna.id === saunaId
 								? {
@@ -792,14 +796,18 @@ export const useGameStore = create<GameState>()(
 				const currentState = get();
 				const nextState = runGameTick(currentState);
 
-				// Track löyly for per-second calculation
-				const loylyGained = nextState.loyly - currentState.loyly;
+				// Manual throws already changed the balance between ticks.
+				const loylyGained =
+					nextState.loyly -
+					currentState.loyly +
+					currentState.pendingManualLoyly;
 				const newHistory = [
 					...currentState.loylyHistory,
 					loylyGained,
-				].slice(-60); // Keep last 60 ticks (5 sec)
+				].slice(-10);
 				const newLoylyPerSecond =
-					newHistory.reduce((sum, val) => sum + val, 0) / 5;
+					newHistory.reduce((sum, val) => sum + val, 0) /
+					newHistory.length;
 
 				// Track Maine multiplier (rolling average over last second = 12 ticks)
 				const maineMultiplier = 1 + currentState.maine * 0.0001;
@@ -813,6 +821,7 @@ export const useGameStore = create<GameState>()(
 
 				set({
 					...nextState,
+					pendingManualLoyly: 0,
 					loylyHistory: newHistory,
 					loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10, // Round to 1 decimal
 					maineMultiplierHistory: newMultiplierHistory,
