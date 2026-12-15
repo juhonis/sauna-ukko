@@ -197,19 +197,21 @@ export const runGameTick = (state: GameState) => {
 				status: UkkoStatus;
 			}[] = [];
 
+			// Reserve seats as we go, before the batched health updates take effect.
+			const occupiedCoolSlots = new Set(
+				ukkosInSpa.map((u) => u.coolSlotIndex),
+			);
 			hotUkkos.forEach((ukko) => {
 				const newHealth = Math.max(0, ukko.currentHealth - healthDrain);
 
 				// Auto-eject at 10 HP to cooling bench
 				if (newHealth <= 10 && ukko.currentHealth > 10) {
-					const occupiedCoolSlots = new Set(
-						coolingUkkos.map((u) => u.coolSlotIndex),
-					);
 					const availableSlot = Array.from({
 						length: spa.coolingSlots,
 					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
 
 					if (availableSlot !== -1) {
+						occupiedCoolSlots.add(availableSlot);
 						healthUpdates.push({
 							id: ukko.id,
 							currentHealth: 10,
