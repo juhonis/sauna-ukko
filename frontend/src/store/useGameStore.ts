@@ -22,7 +22,7 @@ import {
 } from "../engine/calculations";
 import {
 	YARD_CONFIG,
-	DRAFT_COSTS,
+	getDraftCosts,
 	DRAFT_PRESTIGE_COST,
 } from "../constants/game";
 
@@ -705,38 +705,18 @@ export const useGameStore = create<GameState>()(
 			// --- DRAFTING ACTIONS ---
 			refreshDraft: (tier) =>
 				set((state) => {
-					// Calculate base cost
-					let baseCost = 0;
-					if (
-						tier === "Volunteer" &&
-						state.freeVolunteerRolls === 0
-					) {
-						baseCost = DRAFT_COSTS.Volunteer;
-					} else if (tier === "Hero") {
-						baseCost = DRAFT_COSTS.Hero;
-					} else if (tier === "Legend") {
-						baseCost = DRAFT_COSTS.Legend;
-					} else if (tier === "Grandmaster") {
-						baseCost = DRAFT_COSTS.Grandmaster;
-					}
-
-					// Apply prestige multiplier: cost × (3 ^ prestigeLevel)
-					const cost = Math.floor(
-						baseCost * Math.pow(3, state.draftPrestigeLevel),
-					);
-
-					// Check if player can afford it
+					const useFreeRoll =
+						tier === "Volunteer" && state.freeVolunteerRolls > 0;
+					const cost = useFreeRoll
+						? 0
+						: getDraftCosts(state.draftPrestigeLevel)[tier];
 					if (state.sisu < cost) return state;
-
-					// Calculate remaining free rolls
-					const remainingFreeRolls =
-						tier === "Volunteer" && state.freeVolunteerRolls > 0
-							? state.freeVolunteerRolls - 1
-							: state.freeVolunteerRolls;
 
 					return {
 						sisu: state.sisu - cost,
-						freeVolunteerRolls: remainingFreeRolls,
+						freeVolunteerRolls: useFreeRoll
+							? state.freeVolunteerRolls - 1
+							: state.freeVolunteerRolls,
 						draftBoard: [
 							generateRandomUkko(tier, state.draftPrestigeLevel),
 							generateRandomUkko(tier, state.draftPrestigeLevel),

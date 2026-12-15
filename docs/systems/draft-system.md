@@ -62,13 +62,16 @@ For a recruit with 100 base HP and 10% base heat resistance, Prestige I raises h
 
 ### Cost Scaling
 
-| Prestige Level | Prestige Upgrade Cost | Refresh Cost Scaling |
-|----------------|-----------------------|----------------------|
-| **I** | 50,000 Sisu | ×1 (Base) |
-| **II** | 150,000 Sisu | ×3 |
-| **III** | 250,000 Sisu | ×9 |
-| **IV** | 350,000 Sisu | ×27 |
-| **V** | 450,000 Sisu | ×81 |
+Paid refresh costs double at each prestige level. The first three Volunteer rolls remain free. Buying a prestige level does not replenish them.
+
+| Current prestige | Cost to reach next level | Paid refresh multiplier | Grandmaster refresh |
+|------------------|-------------------------:|------------------------:|--------------------:|
+| 0 | 50,000 Sisu | ×1 | 1,000 Sisu |
+| I | 150,000 Sisu | ×2 | 2,000 Sisu |
+| II | 250,000 Sisu | ×4 | 4,000 Sisu |
+| III | 350,000 Sisu | ×8 | 8,000 Sisu |
+| IV | 450,000 Sisu | ×16 | 16,000 Sisu |
+| V | 550,000 Sisu | ×32 | 32,000 Sisu |
 
 ---
 
@@ -160,7 +163,7 @@ gender: 'male' | 'female' // Added to Ukko interface
 
 **Prestiged Cost Formula:**
 ```
-cost = baseCost × (3 ^ prestigeLevel)
+paidRefreshCost = baseCost × (2 ^ prestigeLevel)
 ```
 
 ### Files to Modify
@@ -218,7 +221,7 @@ cost = baseCost × (3 ^ prestigeLevel)
 
 ## Notes
 
-- Prestige has **no hard cap** - costs scale infinitely with ×5 multiplier
+- Prestige has **no hard cap**.
 - Roman numerals: I, II, III, IV, V, VI, VII, VIII, IX, X, etc.
 - Gender roll is independent of rarity
 - Female Ukkos (Akkas) are statistically identical except for trait pools

@@ -15,6 +15,18 @@ export const DRAFT_COSTS = {
 	Grandmaster: 1000,
 } as const;
 
+export const DRAFT_REFRESH_MULTIPLIER = 2;
+
+export function getDraftCosts(prestigeLevel: number) {
+	const multiplier = DRAFT_REFRESH_MULTIPLIER ** prestigeLevel;
+	return {
+		Volunteer: DRAFT_COSTS.Volunteer * multiplier,
+		Hero: DRAFT_COSTS.Hero * multiplier,
+		Legend: DRAFT_COSTS.Legend * multiplier,
+		Grandmaster: DRAFT_COSTS.Grandmaster * multiplier,
+	};
+}
+
 export const DRAFT_PRESTIGE_COST = 50000;
 
 // Roman numerals for prestige levels (0-20)
