@@ -38,6 +38,7 @@ function App() {
 	const hasHydrated = useGameStore((state) => state.hasHydrated);
 	const {
 		tick,
+		villageGridCols,
 		isPaused,
 		setPaused,
 		saunas,
@@ -895,8 +896,7 @@ function App() {
 									Village Map
 								</h2>
 								<span className="text-[9px] text-stone-500 uppercase font-bold">
-									{VILLAGE_MAP_CONFIG.COLS}x
-									{VILLAGE_MAP_CONFIG.ROWS} GRID
+									{villageGridCols}×{VILLAGE_MAP_CONFIG.ROWS} GRID
 								</span>
 							</div>
 							<div className="flex-1 min-h-0">

@@ -1,3 +1,4 @@
+import { getLandExpansion, VILLAGE_MAP_CONFIG } from "../constants/game";
 import { getMaineBonusPercent } from "../engine/calculations";
 import { useGameStore } from "../store/useGameStore";
 
@@ -11,24 +12,15 @@ export function MaineShop() {
 		updateSpecialBuilding,
 	} = useGameStore();
 
-	// Calculate current land expansion cost (starts at 1,000, scales 10x)
+	const { purchased, total, cost } = getLandExpansion(villageGridCols);
+	const canExpand = cost !== null && maine >= cost;
 	const spa = specialBuildings.find((sb) => sb.blueprintKey === "THE_SPA");
-	// Calculate expansion count based on current grid size (starts at 12, +5 per expansion)
-	const landExpansionCount = Math.floor((villageGridCols - 12) / 5);
-	const landExpansionCost = 1000 * Math.pow(10, landExpansionCount);
 
 	// Check if massage therapy is purchased (stored in spaState, not upgrades)
 	const hasMassageTherapy = spa?.spaState?.hasMassageTherapy || false;
 	const massageTherapyCost = 5000;
 
 	const maineBonus = Number(getMaineBonusPercent(maine).toFixed(4));
-
-	const handleLandExpansion = () => {
-		if (maine >= landExpansionCost) {
-			addMaine(-landExpansionCost);
-			expandVillageGrid();
-		}
-	};
 
 	const handleMassageTherapy = () => {
 		if (maine >= massageTherapyCost && spa && !hasMassageTherapy) {
@@ -83,10 +75,10 @@ export function MaineShop() {
 			<div className="w-full grid grid-cols-1 gap-3">
 				{/* Land Expansion */}
 				<button
-					onClick={handleLandExpansion}
-					disabled={maine < landExpansionCost}
+					onClick={expandVillageGrid}
+					disabled={!canExpand}
 					className={`p-4 rounded border text-left transition-all ${
-						maine >= landExpansionCost
+						canExpand
 							? "bg-stone-900 border-stone-700 hover:border-cyan-600"
 							: "bg-stone-950/50 border-stone-800 opacity-50 cursor-not-allowed"
 					}`}
@@ -97,28 +89,31 @@ export function MaineShop() {
 								Land Expansion
 							</h3>
 							<p className="text-[10px] text-stone-500">
-								Expand village grid by +2 columns
+								{purchased} / {total} expansions
 							</p>
 						</div>
 						<span className="text-2xl">🏗️</span>
 					</div>
 					<div className="flex justify-between items-center">
 						<span className="text-[10px] text-stone-600">
-							Current: {villageGridCols} cols × 6 rows
+							{villageGridCols} × {VILLAGE_MAP_CONFIG.ROWS} grid
 						</span>
-						<span
-							className={`text-sm font-black ${
-								maine >= landExpansionCost
-									? "text-cyan-400"
-									: "text-red-500"
-							}`}
-						>
-							{landExpansionCost.toLocaleString()} Maine
-						</span>
+						{cost === null ? (
+							<span className="text-sm font-black text-cyan-400">
+								Fully Expanded
+							</span>
+						) : (
+							<span
+								className={`text-sm font-black ${canExpand ? "text-cyan-400" : "text-red-500"}`}
+							>
+								{cost.toLocaleString()} Maine
+							</span>
+						)}
 					</div>
-					{landExpansionCount > 0 && (
-						<p className="text-[9px] text-stone-600 mt-1">
-							Expansions purchased: {landExpansionCount}
+					{cost !== null && (
+						<p className="text-[10px] text-stone-500 mt-1">
+							Add {VILLAGE_MAP_CONFIG.EXPANSION_COLS} columns.
+							Each expansion doubles the next price.
 						</p>
 					)}
 				</button>

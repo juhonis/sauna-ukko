@@ -27,6 +27,7 @@ import {
 	YARD_CONFIG,
 	VILLAGE_MAP_CONFIG,
 	getDraftCosts,
+	getLandExpansion,
 	DRAFT_PRESTIGE_COST,
 } from "../constants/game";
 
@@ -198,16 +199,15 @@ export const useGameStore = create<GameState>()(
 
 			expandVillageGrid: () =>
 				set((state) => {
-					const MAX_COLS = 30;
-					if (state.villageGridCols < MAX_COLS) {
-						return {
-							villageGridCols: Math.min(
-								state.villageGridCols + 2,
-								MAX_COLS,
-							),
-						};
-					}
-					return {};
+					const { cost, nextColumns } = getLandExpansion(
+						state.villageGridCols,
+					);
+					if (cost === null || state.maine < cost) return state;
+
+					return {
+						maine: state.maine - cost,
+						villageGridCols: nextColumns,
+					};
 				}),
 
 			// Heritage Hut Breeding

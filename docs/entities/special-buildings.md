@@ -72,7 +72,8 @@ Maine represents your village's reach. Spending it expands your physical and eco
 
 ### A. Spendable Upgrades
 1.  **Land Expansion:** The village starts at 12 columns × 6 rows. Each expansion adds 2 columns. After 9 expansions the map reaches its maximum size of 30 × 6.
-    *   The Maine Shop currently calculates the price from the map width using `1,000 × 10^floor((columns − 12) / 5)`. The first three expansions cost 1,000 Maine each.
+    *   The first expansion costs 1,000 Maine. Each subsequent expansion costs twice as much, up to 256,000 Maine for the ninth purchase (511,000 Maine total).
+    *   The shop calculates purchases from the saved width using `(columns − 12) / 2`. At 30 columns, the shop displays **Fully Expanded** and disables purchases.
 2.  **Market Reach (Passive):** The [Market Reach bonus](../systems/economy.md#4-maine-reputation--expansion) adds **0.01%** per Maine held to manual and automatic throws and steam production.
     *   *Note:* Spending Maine reduces your multiplier, creating a choice between expansion and current production speed.
 3.  **Massage Therapy:** Reduces the Spa's Health Drain from 2 HP/tick to 1 HP/tick.

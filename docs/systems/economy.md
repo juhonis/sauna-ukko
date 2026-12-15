@@ -43,7 +43,7 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
     - **Market Reach (Passive):** Multiply village Löyly payouts by `1 + Maine held / 10,000`. Each Maine adds 0.01% with no cap. Spending Maine immediately reduces the bonus on future payouts.
         - Manual and automatic throws, residual steam and regular steam ticks all receive the bonus once.
         - Sauna XP and each worker's lifetime Löyly use the amounts before Market Reach, so the bonus does not increase Sisu rewards.
-    - **Building Permits:** Each [land expansion](../entities/special-buildings.md#a-spendable-upgrades) adds two columns to the 12×6 village map, up to 30×6.
+    - **Building Permits:** Each [land expansion](../entities/special-buildings.md#a-spendable-upgrades) adds two columns to the 12×6 village map, up to 30×6. The price starts at 1,000 Maine and doubles after each purchase.
     - **Upgrades:** Future planned upgrades like *Massage Therapy* to reduce health drain in The Spa.
 
 ---
