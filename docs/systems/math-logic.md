@@ -12,7 +12,7 @@ Manual and automatic water throws generate an instant burst and start steam prod
 *Note: If no active Ukkos are in the sauna, water produces 0 Löyly.*
 
 ## 2. Ukko Vitality (Stamina & Aging)
-*   **Stamina Drain:** -1 per tick while in a Sauna (regardless of temperature).
+*   **Stamina Drain:** Hot seats drain no stamina below **50°C**. At **50°C or above**, the base drain is **1 stamina per tick**. The game uses the sauna’s current temperature. Each active HeatKeeper in the same sauna reduces the base drain by 20%, up to 80% (0.2 stamina per tick).
 *   **Stamina Recovery:** Each sauna’s cooling slots use its blueprint’s stamina recovery rate. See [Cooling and fainting](cool-off.md) for current options and tentative ideas.
 *   **Fainted State:** Triggered when `Stamina <= 0`. 
     *   Fainted Ukkos are **Ineffective** (don't contribute to Löyly).
