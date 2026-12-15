@@ -9,6 +9,7 @@ import {
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
 import { type UkkoStatus } from "../types/game";
+import { SpecialStructures } from "../components/SpecialStructures";
 
 export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
@@ -188,7 +189,7 @@ export const runGameTick = (state: GameState) => {
 
 				s.baseLoylyBurst =
 					bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
-					
+				
 				s.minTemp = getAdjustedSaunaTemp(
 					bp.baseMinTemp + levelTempBonus,
 					state.henkiTier,
@@ -353,63 +354,6 @@ export const runGameTick = (state: GameState) => {
 		}
 	});
 
-	// --- HERITAGE HUT LOGIC FOR SPECIAL BUILDINGS ---
-	// The Heritage Hut is stored in specialBuildings, so process it separately
-	state.specialBuildings.forEach((hut) => {
-		if (hut.blueprintKey === "THE_HERITAGE_HUT") {
-			const hutState = hut.heritageHutState || {
-				parentMaleId: null,
-				parentFemaleId: null,
-				heirCreated: false,
-			};
-
-			// Find parents in the hut
-			const parentMale = state.ukkos.find(
-				(u) => u.id === hutState.parentMaleId && u.status !== "dead",
-			);
-			const parentFemale = state.ukkos.find(
-				(u) => u.id === hutState.parentFemaleId && u.status !== "dead",
-			);
-
-			// Age the parents (they still age even while locked)
-			if (parentMale) {
-				parentMale.ageInTicks += 1;
-			}
-			if (parentFemale) {
-				parentFemale.ageInTicks += 1;
-			}
-
-			// Check for natural death on parents (locked until death)
-			[parentMale, parentFemale].forEach((parent) => {
-				if (!parent) return;
-				const ageFactor =
-					parent.ageInTicks / (parent.lifeExpectancy * 12);
-				if (ageFactor > 0.8) {
-					const deathChance = (ageFactor - 0.8) * 0.05;
-					if (Math.random() < deathChance || ageFactor >= 1.1) {
-						parent.status = "dead";
-						parent.causeOfDeath = "age";
-						sisuGainedThisTick += calculateSisuReward(parent, "age");
-					}
-				}
-			});
-
-			// Update hut state if parents died
-			if (parentMale?.status === "dead") {
-				hutState.parentMaleId = null;
-			}
-			if (parentFemale?.status === "dead") {
-				hutState.parentFemaleId = null;
-			}
-
-			// Reset heirCreated flag if both parents are gone (ready for next breeding)
-			if (!hutState.parentMaleId && !hutState.parentFemaleId) {
-				hutState.heirCreated = false;
-			}
-
-			hut.heritageHutState = hutState;
-		}
-	});
 
 	// --- SOUL-BEARER'S CABIN LOGIC FOR SPECIAL BUILDINGS ---
 	// The Soul-Bearer's Cabin automatically transports dead Ukkos to Spirit Uuni
@@ -671,6 +615,45 @@ export const runGameTick = (state: GameState) => {
 		return u;
 	});
 
+	// --- HERITAGE HUT CLEANUP ---
+	const updatedSpecialBuildings = state.specialBuildings.map((hut) => {
+		if (
+			hut.blueprintKey !== "THE_HERITAGE_HUT" ||
+			!hut.heritageHutState
+		) {
+			return hut;
+		}
+
+		const hutState = { ...hut.heritageHutState };
+
+		const parentMale = updatedUkkos.find(
+			(u) => u.id === hutState.parentMaleId,
+		);
+
+		const parentFemale = updatedUkkos.find(
+			(u) => u.id === hutState.parentFemaleId,
+		);
+
+		// Clear dead or missing parents
+		if (!parentMale || parentMale.status === "dead") {
+			hutState.parentMaleId = null;
+		}
+
+		if (!parentFemale || parentFemale.status === "dead") {
+			hutState.parentFemaleId = null;
+		}
+
+		// Allow breeding again once both parents are gone
+		if (!hutState.parentMaleId && !hutState.parentFemaleId) {
+			hutState.heirCreated = false;
+		}
+
+		return {
+			...hut,
+			heritageHutState: hutState,
+		};
+	});
+
 	// Apply Maine multiplier to löyly generation (every 1 Maine = +0.01%)
 	const maineMultiplier = 1 + state.maine * 0.0001;
 	const loylyAfterMultiplier = extraLoyly * maineMultiplier;
@@ -682,6 +665,7 @@ export const runGameTick = (state: GameState) => {
 		loyly: state.loyly + loylyAfterMultiplier,
 		sisu: state.sisu + sisuGainedThisTick,
 		saunas: updatedSaunas,
+		specialBuildings: updatedSpecialBuildings,
 		ukkos: updatedUkkos,
 	};
 };
