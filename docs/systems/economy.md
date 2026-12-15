@@ -22,7 +22,7 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
     - **Calculation:** Based on rarity, age, and cause of death (Heat death provides a bonus reward).
 - **Usage:**
     - **Drafting:** Refreshing the Public Sauna draft board (tiered rolls: Volunteer, Hero, Legend, Grandmaster).
-    - **Draft Prestige:** Permanently upgrading the **Draft Prestige level** to attract higher-tier Ukkos (Cost scales exponentially by 5x per level).
+    - **Draft Prestige:** Each [Public Sauna prestige level](draft-system.md#prestige-system) adds 25% of base maximum HP and base heat resistance to newly generated recruits across all four draft tiers. Rarity odds stay the same.
 
 ## 3. Henki (Spirit / Ascension)
 *The "Soul" Currency of the Dead.*

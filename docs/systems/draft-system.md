@@ -18,7 +18,7 @@ The Public Sauna is where you recruit new Ukkos using **Sisu**. There are 4 draf
 
 ## Prestige System
 
-Upgrade the entire Public Sauna to unlock higher-tier drafts with better stats. Each prestige level affects all 4 draft tiers simultaneously.
+Public Sauna prestige increases maximum HP and heat resistance for new recruits across all four draft tiers. It leaves existing workers and candidates already on the draft board unchanged.
 
 ### Prestige Mechanics
 
@@ -26,7 +26,7 @@ Upgrade the entire Public Sauna to unlock higher-tier drafts with better stats. 
 |----------|-------|
 | **Cost** | 50,000 Sisu + 100,000 per level |
 | **Cost Scaling** | Linear (50K → 150K → 250K → 350K → ...) |
-| **Stat Bonus** | +25% base stats per prestige level |
+| **Stat Bonus** | +25% of base maximum HP and base heat resistance per prestige level |
 | **Tier Names** | Roman numerals (I, II, III, IV, etc.) |
 | **Rarity Chances** | Unchanged |
 | **Traits** | Same pool, same count per rarity |
@@ -41,17 +41,24 @@ Upgrade the entire Public Sauna to unlock higher-tier drafts with better stats. 
 | **III** | Volunteer III | Hero III | Legend III | Grandmaster III |
 | ... | ... | ... | ... | ... |
 
-### Stat Scaling Formula
+### HP and Heat Resistance Scaling
+
+Each level adds 25% of the recruit's Prestige 0 values. The bonus does not compound or scale any other stats.
 
 ```
-finalStat = baseStat × (1 + (prestigeLevel × 0.25))
+prestigeMultiplier = 1 + prestigeLevel × 0.25
+maxHP = baseMaxHP × prestigeMultiplier
+heatResistance = baseHeatResistance × prestigeMultiplier
 ```
 
-**Example with +25% per prestige:**
-- Prestige 0: 100 HP (base)
-- Prestige I: 125 HP (+25%)
-- Prestige II: 150 HP (+50%)
-- Prestige III: 175 HP (+75%)
+For a recruit with 100 base HP and 10% base heat resistance, Prestige I raises heat resistance by 2.5 percentage points.
+
+| Prestige | Maximum HP | Heat resistance |
+|----------|-----------:|----------------:|
+| 0 | 100 | 10% |
+| I | 125 | 12.5% |
+| II | 150 | 15% |
+| III | 175 | 17.5% |
 
 ### Cost Scaling
 
@@ -169,12 +176,12 @@ cost = baseCost × (3 ^ prestigeLevel)
 3. **store/useGameStore.ts**
    - Add `draftPrestigeLevel: number`
    - Add `upgradeDraftPrestige()` action
-   - Modify `refreshDraft()` to apply prestige stat bonus
+   - Pass the current prestige level to the recruit generator in `refreshDraft()`
 
 4. **engine/ukkoGenerator.ts**
    - Add gender roll (90% male, 10% female)
    - Select trait pool based on gender
-   - Apply prestige stat multiplier
+   - Apply the prestige multiplier only to maximum HP and heat resistance
 
 5. **components/PublicSauna.tsx**
    - Add prestige button (50K Sisu)
