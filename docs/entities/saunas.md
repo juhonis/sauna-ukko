@@ -25,7 +25,7 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | **lastWaterThrownAt** | Integer | Timestamp of last water throw (for cooldown). |
 | **staminaRegen** | Float | Stamina recovery per tick while cooling. |
 | **healthRegen** | Float | Health recovery per tick while cooling. |
-| **gridX, gridY** | Integer | Position on the 15x15 village map. |
+| **gridX, gridY** | Integer | Zero-based column and row of the top-left cell on the village map (12×6 initially, up to 30×6). |
 | **width, height** | Integer | Grid footprint of the sauna. |
 | **upgrades** | Object | Contains upgrade levels and toggle states. |
 

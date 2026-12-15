@@ -42,7 +42,7 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
 - **Usage:**
     - **Market Reach (Passive):** Every point of Maine currently held provides a **Global Löyly Multiplier**. 
         - *Current Scaling:* +100% production per 10,000 Maine (0.01% per point).
-    - **Building Permits:** Expanding the Village Map grid (adding +2 columns, up to 30 max).
+    - **Building Permits:** Each [land expansion](../entities/special-buildings.md#a-spendable-upgrades) adds two columns to the 12×6 village map, up to 30×6.
     - **Upgrades:** Future planned upgrades like *Massage Therapy* to reduce health drain in The Spa.
 
 ---
