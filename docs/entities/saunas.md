@@ -185,13 +185,13 @@ Compact 1-person sauna with massive buffs.
 ---
 
 ## 3. Upgrade Shop (Structural Upgrades)
-Purchased using **Löyly**. Costs scale with current level.
+Base costs are in **Löyly** before Henki tier multipliers. Auto-Rest requires at least one cooling slot.
 
 | Upgrade | ID | Max Rank | Base Cost | Multiplier | Req. Level | Effect |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Auto-Löyly** | autoBucket | 1 | 50 | 1.0 | 1 | Auto-throws water when ready |
-| **Auto-Rest** | autoRest | 1 | 75 | 1.0 | 1 | Auto-moves ukkos between hot/cooling |
-| **Cooling Porch** | porch | Varies | 800 | 3.0 | 2 | +1 Cooling Slot per level |
+| **Auto-Löyly** | autoBucket | 1 | 100 | 1.0 | 1 | Auto-throws water when ready |
+| **Auto-Rest** | autoRest | 1 | 200 | 1.0 | 1 | Auto-moves ukkos between hot/cooling |
+| **Cooling Porch** | porch | Varies | 300 | 3.0 | 2 | +1 Cooling Slot per level |
 | **Extra Bench** | bench | Varies | 500 | 2.5 | 1 | +1 Worker Slot per level |
 | **Premium Stones** | stone | Varies | 300 | 1.8 | 1 | +1 Löyly Decay per level |
 | **Log Insulation** | insulation | Varies | 1,000 | 4.0 | 3 | +10°C damage threshold per level |
@@ -200,9 +200,9 @@ Purchased using **Löyly**. Costs scale with current level.
 
 ### Cost Calculation Formula
 ```
-cost = floor(baseCost * (multiplier ^ currentLevel))
+cost = floor(baseCost * multiplier ^ purchasedLevels) * henkiMultiplier
 ```
-Except for autoBucket and autoRest which are always flat costs.
+Count only levels already purchased for that upgrade. Auto-Löyly and Auto-Rest are one-time purchases per sauna. The Henki multiplier applies to all upgrades (Tier 0 ×1, I ×5, II ×10, III ×20).
 
 ---
 

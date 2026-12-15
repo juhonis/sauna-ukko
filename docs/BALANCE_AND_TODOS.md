@@ -22,7 +22,7 @@ The table below tracks the eight male traits.
 | **Stubborn** | Negative | Cannot be moved unless fainted | ✅ Done |
 
 ### 1.2 Auto-Rest Upgrade (Implemented)
-- **Cost:** 75 Löyly (flat)
+- **Base cost:** 200 Löyly per sauna. Requires at least one cooling slot.
 - **Effect:** Automatically moves ukkos between hot/cooling slots
 - **Logic:** In tickEngine.ts, respects Stubborn trait
 
@@ -37,12 +37,14 @@ The table below tracks the eight male traits.
 
 ### 2.1 Sauna Upgrades
 
+Base costs are in Löyly before [Henki tier multipliers](entities/saunas.md#cost-calculation-formula).
+
 | Upgrade | Base Cost | Cost Multiplier | Max Level | Level Req | Notes |
 |---------|-----------|-----------------|-----------|-----------|-------|
-| Auto-Bucket | 50 Löyly | 1.0 (fixed) | 1 | Level 1 | Auto-throws water when ready |
-| **Auto-Rest** | **75 Löyly** | **1.0 (fixed)** | **1** | **Level 1** | **Auto-moves ukkos between hot/cooling** |
+| Auto-Löyly | 100 Löyly | 1.0 (fixed) | 1 | Level 1 | Auto-throws water when ready |
+| **Auto-Rest** | **200 Löyly** | **1.0 (fixed)** | **1** | **Level 1** | **Auto-moves ukkos between hot/cooling** |
 | Bench Expansion | 500 Löyly | 2.5 | Blueprint defined | - | +1 Hot slot |
-| Porch (Cooling Slot) | 800 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot |
+| Cooling Porch | 300 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot |
 | Stone Quality | 300 Löyly | 1.8 | Blueprint defined | - | +Löyly decay per tick |
 | Insulation | 1,000 Löyly | 4.0 | Blueprint defined | Level 3 | +10°C damage threshold per level |
 
