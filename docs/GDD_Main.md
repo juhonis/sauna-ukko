@@ -42,7 +42,7 @@ The game world is divided into "Lots." You buy a Lot and build a Sauna on it.
 | :--- | :--- | :--- |
 | **Electric** | Low | Very stable, low death risk. |
 | **Wood-Burn** | Medium | Higher Löyly, requires "Firewood" management. |
-| **Smoke (Savusauna)** | Extreme | Highest Löyly, but causes "Choke" damage to Ukkos. |
+| **Smoke (Savusauna)** | 120°C | Up to 12 workers, slow heating and slow stamina recovery. IronLungs prevents heat damage here. |
 | **Barrel** | Small | Fits 1 Ukko, but massive buffs for that one Ukko. |
 
 **Zones (The Map):**

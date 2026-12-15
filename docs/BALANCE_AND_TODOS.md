@@ -14,7 +14,7 @@ The table below tracks the eight male traits.
 |-------|------|--------|--------|
 | **HeatLover** | Positive | +20% Heat Resistance (+20°C threshold) | ✅ Done |
 | **SisuSpirit** | Positive | +50% Sisu value upon death | ✅ Done |
-| **IronLungs** | Positive | Immune to smoke sauna damage | ⏸️ Not yet (Smoke sauna not implemented) |
+| **IronLungs** | Positive | Immune to heat damage in Smoke Saunas | ✅ Done |
 | **FastRecover** | Positive | +50% Stamina regen while cooling off | ✅ Done |
 | **Masochist** | Neutral | +20% Löyly when Health < 50% | ✅ Done |
 | **Fragile** | Negative | -50% Max Health | ✅ Done |
@@ -88,7 +88,7 @@ The table below covers male recruits. See [Akka trait weights](systems/draft-sys
 | **Positive** |||
 | HeatLover | 15 | +20% Heat Resistance |
 | SisuSpirit | 10 | +50% Sisu value upon death |
-| IronLungs | 12 | Immune to smoke sauna damage |
+| IronLungs | 12 | Immune to heat damage in Smoke Saunas |
 | FastRecover | 15 | +50% Stamina regen while cooling off |
 | **Neutral** |||
 | Masochist | 10 | +20% Löyly when Health < 50% |
@@ -164,9 +164,6 @@ Social Multiplier:
   - Beer: +3 Social, +15 Drunkenness
   - Vodka: +20% Heat Resistance, +40 Drunkenness
   - Crash handling when drunkenness > alcoholTolerance
-  
-- [ ] **Smoke Sauna Logic** - Implement "Choke" damage for Smoke Sauna type
-  - IronLungs trait should prevent this damage
   
 - [ ] **Cooling Zones** - Implement Lake and Avanto (Ice Hole)
   - Current: Only basic shower exists

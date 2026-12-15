@@ -95,7 +95,7 @@ Entities are born with traits selected from their respective gender pools.
 | :--- | :--- | :--- | :--- |
 | **HeatLover** | Pos | 15 | +20% Heat Resistance. |
 | **SisuSpirit** | Pos | 10 | +50% Sisu value upon death. |
-| **IronLungs** | Pos | 12 | Immune to Smoke Sauna damage. |
+| **IronLungs** | Pos | 12 | Immune to heat damage in Smoke Saunas. |
 | **FastRecover** | Pos | 15 | +50% Stamina regeneration while cooling off. |
 | **Masochist** | Neu | 10 | 20% More Löyly generated when Health < 50%. |
 | **Fragile** | Neg | 20 | -50% Max Health. |

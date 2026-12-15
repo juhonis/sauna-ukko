@@ -138,7 +138,7 @@ Ukkos are generated with traits based on their rarity:
 |-------|------|--------|--------|
 | **HeatLover** | Positive | 15 | +20% Heat Resistance |
 | **SisuSpirit** | Positive | 10 | +50% Sisu value upon death |
-| **IronLungs** | Positive | 12 | Immune to smoke sauna damage |
+| **IronLungs** | Positive | 12 | Immune to heat damage in Smoke Saunas |
 | **FastRecover** | Positive | 15 | +50% Stamina regeneration while cooling off |
 | **Masochist** | Neutral | 10 | +20% more Löyly when Health < 50% |
 | **Fragile** | Negative | 20 | -50% Max Health |

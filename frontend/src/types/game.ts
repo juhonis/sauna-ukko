@@ -10,7 +10,7 @@ export type UkkoTrait =
 	// Male Ukko traits
 	| "HeatLover" // +20% Heat Resistance
 	| "SisuSpirit" // +50% Sisu value upon death
-	| "IronLungs" // Immune to smoke sauna damage
+	| "IronLungs" // Immune to heat damage in Smoke Saunas
 	| "FastRecover" // +50% Stamina regeneration while cooling off
 	| "Masochist" // 20% more Löyly generated when Health < 50%
 	| "Fragile" // -50% Max Health
@@ -31,7 +31,8 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Male traits
 	HeatLover: "+20% Heat Resistance - withstand +20°C higher temps",
 	SisuSpirit: "+50% Sisu value upon death",
-	IronLungs: "Immune to smoke sauna damage",
+	IronLungs:
+		"Immune to heat damage in Smoke Saunas. Stamina drain, fainting and aging still apply.",
 	FastRecover: "+50% Stamina regen while cooling off",
 	Masochist: "20% more Löyly when Health < 50%",
 	Fragile: "-50% Max Health",
