@@ -24,9 +24,7 @@ Sisu is awarded only when an Ukko dies.
 Sisu is used for permanent meta-progression that persists even if you lose all your Ukkos.
 
 ### A. The Public Sauna (Recruitment)
-*   **Standard Draft (Free):** Refreshes every 10 mins. Mostly Common/Rare.
-*   **Premium Draft (5 Sisu):** Instant refresh. Higher chance for Epic.
-*   **Legendary Draft (50 Sisu):** Guaranteed Epic or Legendary Ukko.
+Spend Sisu to manually refresh the Public Sauna board. The first three Volunteer refreshes are free. Each prestige level doubles the [base refresh cost](draft-system.md#draft-tiers) for all four tiers. Recruiting candidates from the board costs no additional Sisu.
 
 ### B. Permanent Upgrades (Sisu Tree)
 1.  **Thicker Ladles:** Increase the base burst of water from 3 to 4, 5, 6...

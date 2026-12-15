@@ -1,13 +1,15 @@
 # Draft System Documentation
 
 ## Overview
-The Public Sauna is where you recruit new Ukkos using **Sisu**. There are 4 draft tiers with different costs and rarity probabilities.
+The Public Sauna starts with three Volunteer candidates and three free Volunteer refreshes. Recruiting a candidate costs no Sisu and removes only that candidate from the board.
+
+**Refreshes are manual.** Select a draft tier to replace all remaining candidates with three new ones. The board stays empty after you recruit the last candidate until you choose a tier. Waiting never refreshes the board or restores free rolls.
 
 ---
 
 ## Draft Tiers
 
-| Tier | Cost | Common | Rare | Epic | Legendary | Notes |
+| Tier | Base refresh cost | Common | Rare | Epic | Legendary | Notes |
 |------|------|--------|------|------|-----------|-------|
 | **Volunteer** | Free (3 rolls) then **20 Sisu** | 85% | 14% | 1% | 0% | Basic starter tier |
 | **Hero** | **100 Sisu** | 20% | 60% | 15% | 5% | Mid-tier recruitment |

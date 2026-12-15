@@ -29,13 +29,9 @@ Each Ukko is a unique object with generated stats.
 ---
 
 ## 3. Entity: The Public Sauna (Draft System)
-This is where you "recruit" your workers.
-*   **The Board:** 3 slots. Each slot shows a random Ukko.
-*   **The Refresh:** Automatically refreshes every 10 minutes (real-time) OR instant refresh using **Sisu**.
-*   **Tiers:** 
-    *   *Tier 1 (Free):* Basic stats, high chance of "Weak" traits.
-    *   *Tier 2 (Sisu cost):* Guaranteed one "Veteran" trait.
-    *   *Tier 3 (High Sisu cost):* "Legendary" Ukkos (High Sisu Multiplier).
+The Public Sauna starts with three Volunteer candidates. Recruiting one leaves the others available. The board only refreshes when you select a [draft tier](systems/draft-system.md#draft-tiers).
+
+Choose Volunteer, Hero, Legend, or Grandmaster to replace the entire board with three new candidates. Your first three Volunteer refreshes are free. All other refreshes cost **Sisu**.
 
 ---
 
