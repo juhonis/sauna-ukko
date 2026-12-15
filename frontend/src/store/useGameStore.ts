@@ -878,6 +878,7 @@ export const useGameStore = create<GameState>()(
 					loyly: state.loyly,
 					sisu: state.sisu,
 					henki: state.henki,
+					henkiTier: state.henkiTier,
 					maine: state.maine,
 					ukkos: state.ukkos,
 					saunas: state.saunas,
