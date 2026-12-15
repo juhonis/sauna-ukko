@@ -178,7 +178,9 @@ The Heir is a "Super-Unit" that combines the best of its parents.
 | **Heat Resistance**| `Average(Parent_A, Parent_B) + 0.10` (Flat bonus) |
 | **Core Stats** | 50% chance to take either Parent A or Parent B's value (per stat). |
 | **Traits** | 50% chance to inherit **each** unique trait from Parent A and Parent B. |
-| **Visuals** | A mix of parent palettes/styles. |
+| **Visuals** | Skin tone, body type, hairstyle and hair color each have an independent 50/50 chance of coming from either parent, followed by a 5% chance to mutate to a different value. Towel color and accessories are random. |
+
+Baldness counts as a hairstyle. Bald heirs have no hair color. If only one parent has hair, a non-bald heir inherits that parent’s color with the usual 5% mutation chance. If two bald parents produce an heir with hair through a hairstyle mutation, the game picks a random hair color.
 
 *Note: Traits that were previously gender-locked (like IronLungs or WaterWitch) can now be "crossed over" via the Heir.*
 

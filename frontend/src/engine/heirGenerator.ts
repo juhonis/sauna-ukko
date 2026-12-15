@@ -47,7 +47,10 @@ const FEMALE_NAMES = [
 export const generateHeir = (parent1: Ukko, parent2: Ukko): Ukko => {
 	// Random seed for appearance
 	const seed = Math.floor(Math.random() * 1000000);
-	const appearance = generateAppearance(seed);
+	const appearance = generateAppearance(seed, [
+		parent1.appearance,
+		parent2.appearance,
+	]);
 
 	// 1. RARITY: Max of parents
 	const rarityOrder: Rarity[] = ["Common", "Rare", "Epic", "Legendary"];
