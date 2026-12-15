@@ -27,6 +27,9 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 	const canBreed = hasBothParents && !hutState.heirCreated;
 
 	const getBreedButtonTooltip = () => {
+		if (hutState.heirCreated) {
+			return "Heir already created. Wait for parents to die naturally before breeding again.";
+		}
 		if (!parentMale && !parentFemale) {
 			return "Place Male Ukko and Female Akka in slots to breed";
 		}
@@ -35,9 +38,6 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 		}
 		if (!parentFemale) {
 			return "Place Female Akka in slot 1";
-		}
-		if (hutState.heirCreated) {
-			return "Heir already created. Wait for parents to die naturally before breeding again.";
 		}
 		return "Create a powerful Heir with inherited traits from both parents";
 	};
@@ -146,7 +146,7 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 				{(parentMale || parentFemale) && (
 					<div className="mb-3 p-2 bg-amber-900/20 border border-amber-800/30 rounded">
 						<p className="text-[8px] text-amber-400/80 text-center">
-							⚠️ Parents cannot leave until death
+							⚠️ After breeding, parents cannot leave until death
 						</p>
 					</div>
 				)}

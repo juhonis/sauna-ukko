@@ -1,3 +1,9 @@
+import {
+	getHutParents,
+	isLockedParent,
+	parentSlot,
+	syncHutParents,
+} from "../engine/heritageHut";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { v4 as uuidv4 } from "uuid";
@@ -224,14 +230,17 @@ export const useGameStore = create<GameState>()(
 						hut.heritageHutState;
 					if (heirCreated) return {}; // Already bred from these parents
 
-					const parentMale = state.ukkos.find(
-						(u) => u.id === parentMaleId,
+					const { parentMale, parentFemale } = getHutParents(
+						hut,
+						state.ukkos,
 					);
-					const parentFemale = state.ukkos.find(
-						(u) => u.id === parentFemaleId,
-					);
-
-					if (!parentMale || !parentFemale) return {}; // Need both parents
+					if (
+						!parentMale ||
+						!parentFemale ||
+						parentMale.id !== parentMaleId ||
+						parentFemale.id !== parentFemaleId
+					)
+						return state;
 
 					// Generate the heir
 					const heir = generateHeir(parentMale, parentFemale);
@@ -248,7 +257,8 @@ export const useGameStore = create<GameState>()(
 								? {
 										...sb,
 										heritageHutState: {
-											...sb.heritageHutState,
+											parentMaleId,
+											parentFemaleId,
 											heirCreated: true,
 										},
 									}
@@ -263,11 +273,57 @@ export const useGameStore = create<GameState>()(
 			setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
 
 			updateUkko: (id, updates) =>
-				set((state) => ({
-					ukkos: state.ukkos.map((u) =>
-						u.id === id ? { ...u, ...updates } : u,
-					),
-				})),
+				set((state) => {
+					const current = state.ukkos.find((u) => u.id === id);
+					if (!current) return state;
+					const next = { ...current, ...updates };
+					const moved =
+						next.locationId !== current.locationId ||
+						next.hotSlotIndex !== current.hotSlotIndex ||
+						next.coolSlotIndex !== current.coolSlotIndex ||
+						next.yardPosition !== current.yardPosition;
+
+					if (moved) {
+						const origin = state.specialBuildings.find(
+							(b) => b.id === current.locationId,
+						);
+						if (isLockedParent(current, origin)) return state;
+						const target = state.specialBuildings.find(
+							(b) => b.id === next.locationId,
+						);
+						if (
+							target?.blueprintKey === "THE_HERITAGE_HUT" &&
+							next.hotSlotIndex !== null
+						) {
+							if (
+								target.heritageHutState?.heirCreated ||
+								current.status === "dead" ||
+								next.hotSlotIndex !== parentSlot(next) ||
+								state.ukkos.some(
+									(u) =>
+										u.id !== id &&
+										u.locationId === target.id &&
+										u.hotSlotIndex === next.hotSlotIndex &&
+										u.status !== "dead",
+								)
+							)
+								return state;
+						}
+					}
+
+					const ukkos = state.ukkos.map((u) =>
+						u === current ? next : u,
+					);
+					if (!moved && current.status === next.status)
+						return { ukkos };
+					return {
+						ukkos,
+						specialBuildings: syncHutParents(
+							state.specialBuildings,
+							ukkos,
+						),
+					};
+				}),
 
 			removeUkko: (id: string) =>
 				set((state) => {
@@ -813,6 +869,19 @@ export const useGameStore = create<GameState>()(
 					return undefined; // Returning undefined forces a reset to initial state
 				}
 				return persistedState;
+			},
+			merge: (persisted, current) => {
+				const state = {
+					...current,
+					...(persisted as Partial<GameState>),
+				};
+				return {
+					...state,
+					specialBuildings: syncHutParents(
+						state.specialBuildings,
+						state.ukkos,
+					),
+				};
 			},
 			partialize: (state) => {
 				// If we are resetting, don't save anything to storage

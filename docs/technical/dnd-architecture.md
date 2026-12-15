@@ -72,9 +72,11 @@ The system enforces several gameplay rules during the `onDragEnd` phase:
 
 ### Heritage Hut drop rules
 
-Assigning parents does not create an heir or activate the parent lock. After **Breed Heir**, the `yard` and `yard-cell:` handlers reject a living parent whose ID matches a parent record in the source hut while `heirCreated` is true.
+Before breeding, moving a parent out of their slot clears the assignment immediately. The store checks that both living parents occupy their assigned slots before creating an heir.
 
-The `villagemap-sauna:` and `sauna:` handlers do not apply this lock. Moving a parent to another location can leave their ID registered in the hut because cleanup checks whether the worker still exists and is alive, without checking their location.
+After **Breed Heir**, `handleDragEnd` checks the parent lock before processing any destination, including Village Map drops, Yard fallback and the hut’s own cooling slot. The store also rejects movement of locked parents, and Restless Spirit skips them. The heir can move freely.
+
+The store reconciles parent IDs with living slot occupants after moves, game ticks and save loading. When one parent dies, the survivor stays locked and the vacant slot remains closed. Both slots reopen once both parents are gone.
 
 ---
 

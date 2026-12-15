@@ -422,21 +422,11 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 						let hasAvailableSlot = false;
 						if (building.blueprintKey === "THE_HERITAGE_HUT") {
-							const hutState = building.heritageHutState || {
-								parentMaleId: null,
-								parentFemaleId: null,
-							};
-							const maleOccupied = ukkosInBuilding.some(
-								(u) =>
-									u.id === hutState.parentMaleId &&
-									u.status !== "dead",
-							);
-							const femaleOccupied = ukkosInBuilding.some(
-								(u) =>
-									u.id === hutState.parentFemaleId &&
-									u.status !== "dead",
-							);
-							hasAvailableSlot = !maleOccupied || !femaleOccupied;
+							const cycle = building.heritageHutState;
+							hasAvailableSlot =
+								!cycle?.heirCreated &&
+								(!cycle?.parentMaleId ||
+									!cycle?.parentFemaleId);
 						} else {
 							const occupiedHotSlots = new Set(
 								ukkosInBuilding

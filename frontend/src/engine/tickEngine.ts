@@ -1,3 +1,4 @@
+import { isLockedParent, syncHutParents } from "./heritageHut";
 import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
@@ -537,6 +538,7 @@ export const runGameTick = (state: GameState) => {
 		// D. RestlessSpirit: Switch saunas every 60s (720 ticks)
 		if (
 			u.traits.includes("RestlessSpirit") &&
+			!isLockedParent(u, sauna) &&
 			u.locationId &&
 			u.status !== "dead" &&
 			state.totalTicks % 720 === 0
@@ -576,40 +578,10 @@ export const runGameTick = (state: GameState) => {
 	});
 
 	// --- HERITAGE HUT CLEANUP ---
-	const updatedSpecialBuildings = state.specialBuildings.map((hut) => {
-		if (hut.blueprintKey !== "THE_HERITAGE_HUT" || !hut.heritageHutState) {
-			return hut;
-		}
-
-		const hutState = { ...hut.heritageHutState };
-
-		const parentMale = updatedUkkos.find(
-			(u) => u.id === hutState.parentMaleId,
-		);
-
-		const parentFemale = updatedUkkos.find(
-			(u) => u.id === hutState.parentFemaleId,
-		);
-
-		// Clear dead or missing parents
-		if (!parentMale || parentMale.status === "dead") {
-			hutState.parentMaleId = null;
-		}
-
-		if (!parentFemale || parentFemale.status === "dead") {
-			hutState.parentFemaleId = null;
-		}
-
-		// Allow breeding again once both parents are gone
-		if (!hutState.parentMaleId && !hutState.parentFemaleId) {
-			hutState.heirCreated = false;
-		}
-
-		return {
-			...hut,
-			heritageHutState: hutState,
-		};
-	});
+	const updatedSpecialBuildings = syncHutParents(
+		state.specialBuildings,
+		updatedUkkos,
+	);
 
 	const loylyAfterMultiplier = extraLoyly * getMaineMultiplier(state.maine);
 

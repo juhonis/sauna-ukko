@@ -164,9 +164,9 @@ u.drunkenness = Math.max(0, u.drunkenness - 1);
 The Heritage Hut allows the player to combine the traits and stats of an Ukko and an Akka.
 
 ### A. The Process
-1. **Choose parents.** Assign a male Ukko to slot 0 and a female Akka to slot 1. Assignment alone leaves the parent lock inactive.
+1. **Choose parents.** Assign a male Ukko to slot 0 and a female Akka to slot 1. Before breeding, moving either parent out of their slot immediately clears that assignment.
 2. **Select Breed Heir.** Once both parents are assigned, press **Breed Heir** to create one heir in the hut’s cooling slot. The button then reads **Heir Created**.
-3. **Wait for the next cycle.** After breeding, the game blocks direct moves of living parents to the Yard. Moving the heir out does not reset the hut. Both parent records must clear before a new pair can breed.
+3. **Wait for the next cycle.** After breeding, each parent stays in their slot until death, even with Restless Spirit. You can move the heir freely. Both parents must die before you can assign a new pair.
 
 ### B. Heir Inheritance Math
 The Heir is a "Super-Unit" that combines the best of its parents.
@@ -197,4 +197,4 @@ The Heir is a "Super-Unit" that combines the best of its parents.
 - The hut stores the assigned workers’ IDs in `heritageHutState.parentMaleId` and `parentFemaleId`. The panel enables **Breed Heir** when both IDs resolve to workers and `heirCreated` is false.
 - `breedHeritageHutParents()` calls `generateHeir()`, places the heir in cooling slot 0 and sets `heirCreated` to true. Further requests during that cycle do not create another heir.
 - The regular game tick handles aging and natural death. The hut produces no Löyly. After each tick, the hut clears dead or missing parents’ IDs and resets `heirCreated` when both IDs are empty.
-- See [Heritage Hut drop rules](../technical/dnd-architecture.md#heritage-hut-drop-rules) for the current limits of the parent lock.
+- See [Heritage Hut drop rules](../technical/dnd-architecture.md#heritage-hut-drop-rules) for how the game enforces the parent lock.
