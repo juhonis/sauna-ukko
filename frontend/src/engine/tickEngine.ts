@@ -5,6 +5,7 @@ import {
 } from "./calculations";
 import {
 	calculateSaunaLevel,
+	getAdjustedSaunaTemp,
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
 import { type UkkoStatus } from "../types/game";
@@ -183,10 +184,20 @@ export const runGameTick = (state: GameState) => {
 					s.blueprintKey as keyof typeof SAUNA_BLUEPRINTS
 				];
 			if (bp) {
+				const levelTempBonus = (newLevel - 1) * bp.tempPerLevel;
+
 				s.baseLoylyBurst =
 					bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
-				s.minTemp = bp.baseMinTemp + (newLevel - 1) * bp.tempPerLevel;
-				s.maxTemp = bp.baseMaxTemp + (newLevel - 1) * bp.tempPerLevel;
+					
+				s.minTemp = getAdjustedSaunaTemp(
+					bp.baseMinTemp + levelTempBonus,
+					state.henkiTier,
+				);
+
+				s.maxTemp = getAdjustedSaunaTemp(
+					bp.baseMaxTemp + levelTempBonus,
+					state.henkiTier,
+				);
 			}
 		}
 
