@@ -165,8 +165,8 @@ The Heritage Hut allows the player to combine the traits and stats of an Ukko an
 
 ### A. The Process
 1. **Choose parents.** Assign a male Ukko to slot 0 and a female Akka to slot 1. Before breeding, moving either parent out of their slot immediately clears that assignment.
-2. **Select Breed Heir.** Once both parents are assigned, press **Breed Heir** to create one heir in the hut’s cooling slot. The button then reads **Heir Created**.
-3. **Wait for the next cycle.** After breeding, each parent stays in their slot until death, even with Restless Spirit. You can move the heir freely. Both parents must die before you can assign a new pair.
+2. **Select Breed Heir.** With both parents assigned and the **Heir Slot** empty, press **Breed Heir** to create one newborn. The button then reads **Heir Created** and the **Locked** badge appears.
+3. **Wait for the next cycle.** After breeding, each parent stays in their slot until death, even with Restless Spirit. You can drag the heir out at any time. Only breeding can fill the slot. Both parents must die before you can assign a new pair.
 
 ### B. Heir Inheritance Math
 The Heir is a "Super-Unit" that combines the best of its parents.
@@ -196,7 +196,7 @@ Baldness counts as a hairstyle. Bald heirs have no hair color. If only one paren
 
 ## Heritage Hut implementation
 
-- The hut stores the assigned workers’ IDs in `heritageHutState.parentMaleId` and `parentFemaleId`. The panel enables **Breed Heir** when both IDs resolve to workers and `heirCreated` is false.
+- The hut stores the assigned workers’ IDs in `heritageHutState.parentMaleId` and `parentFemaleId`. The panel enables **Breed Heir** when both IDs resolve to workers, the heir slot is empty and `heirCreated` is false.
 - `breedHeritageHutParents()` calls `generateHeir()`, places the heir in cooling slot 0 and sets `heirCreated` to true. Further requests during that cycle do not create another heir.
 - The regular game tick handles aging and natural death. The hut produces no Löyly. After each tick, the hut clears dead or missing parents’ IDs and resets `heirCreated` when both IDs are empty.
 - See [Heritage Hut drop rules](../technical/dnd-architecture.md#heritage-hut-drop-rules) for how the game enforces the parent lock.

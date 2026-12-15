@@ -1,4 +1,5 @@
 import {
+	getHeirSlotOccupant,
 	getHutParents,
 	isLockedParent,
 	parentSlot,
@@ -228,7 +229,8 @@ export const useGameStore = create<GameState>()(
 
 					const { parentMaleId, parentFemaleId, heirCreated } =
 						hut.heritageHutState;
-					if (heirCreated) return {}; // Already bred from these parents
+					if (heirCreated || getHeirSlotOccupant(hut, state.ukkos))
+						return state;
 
 					const { parentMale, parentFemale } = getHutParents(
 						hut,
@@ -291,11 +293,9 @@ export const useGameStore = create<GameState>()(
 						const target = state.specialBuildings.find(
 							(b) => b.id === next.locationId,
 						);
-						if (
-							target?.blueprintKey === "THE_HERITAGE_HUT" &&
-							next.hotSlotIndex !== null
-						) {
+						if (target?.blueprintKey === "THE_HERITAGE_HUT") {
 							if (
+								next.coolSlotIndex !== null ||
 								target.heritageHutState?.heirCreated ||
 								current.status === "dead" ||
 								next.hotSlotIndex !== parentSlot(next) ||

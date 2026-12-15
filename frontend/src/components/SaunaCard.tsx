@@ -30,6 +30,7 @@ function SaunaSlot({
 	id,
 	ukko,
 	type = "hot",
+	dropDisabled = false,
 	showBorder = false,
 	onClick,
 	isometricTransform,
@@ -38,12 +39,13 @@ function SaunaSlot({
 	id: string;
 	ukko: Ukko | undefined;
 	type?: "hot" | "cool";
+	dropDisabled?: boolean;
 	showBorder?: boolean;
 	onClick?: () => void;
 	isometricTransform?: string;
 	scale?: number;
 }) {
-	const { setNodeRef, isOver } = useDroppable({ id });
+	const { setNodeRef, isOver } = useDroppable({ id, disabled: dropDisabled });
 	const isHot = type === "hot";
 	const overClass = isHot
 		? "bg-orange-500/15 border-orange-500/50"
@@ -452,6 +454,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 													id={`sauna:${sauna.id}:cool:${i}`}
 													ukko={ukko}
 													type="cool"
+													dropDisabled={
+														sauna.blueprintKey ===
+														"THE_HERITAGE_HUT"
+													}
 													isometricTransform={
 														ukkoTransform
 													}
@@ -468,7 +474,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 												color: "rgba(40,120,140,0.5)",
 											}}
 										>
-											Lower Bench
+											{sauna.blueprintKey ===
+											"THE_HERITAGE_HUT"
+												? "Heir Slot"
+												: "Lower Bench"}
 										</div>
 									</div>
 								)}

@@ -74,7 +74,7 @@ The system enforces several gameplay rules during the `onDragEnd` phase:
 
 Before breeding, moving a parent out of their slot clears the assignment immediately. The store checks that both living parents occupy their assigned slots before creating an heir.
 
-After **Breed Heir**, `handleDragEnd` checks the parent lock before processing any destination, including Village Map drops, Yard fallback and the hut’s own cooling slot. The store also rejects movement of locked parents, and Restless Spirit skips them. The heir can move freely.
+After **Breed Heir**, `handleDragEnd` checks the parent lock before processing any destination, including Village Map drops, Yard fallback and the hut’s own cooling slot. The store also rejects movement of locked parents, and Restless Spirit skips them. The heir can be dragged out. The cooling slot rejects all manual drops. Both the panel and the store require the slot to be empty before breeding, including when a previous heir or a dead worker still occupies it.
 
 The store reconciles parent IDs with living slot occupants after moves, game ticks and save loading. When one parent dies, the survivor stays locked and the vacant slot remains closed. Both slots reopen once both parents are gone.
 

@@ -13,6 +13,10 @@ export function parentSlot(ukko: Ukko) {
 	return ukko.gender === "male" ? 0 : 1;
 }
 
+export function getHeirSlotOccupant(hut: Sauna, ukkos: Ukko[]) {
+	return ukkos.find((u) => u.locationId === hut.id && u.coolSlotIndex === 0);
+}
+
 export function getHutParents(hut: Sauna, ukkos: Ukko[]) {
 	const parents = ukkos.filter(
 		(u) =>

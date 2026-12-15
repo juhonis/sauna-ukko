@@ -466,45 +466,15 @@ function App() {
 
 			// Heritage Hut handling
 			if (targetBuilding.blueprintKey === "THE_HERITAGE_HUT") {
-				if (type === "hot") {
-					if (slotIndex !== parentSlot(ukko)) return;
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "in_sauna",
-						locationId: saunaId,
-						yardPosition: null,
-						hotSlotIndex: slotIndex,
-						coolSlotIndex: null,
-					});
-					return;
-				}
-
-				// Cooling slot: Only for the heir (if one exists)
-				if (type === "cool") {
-					// Check if there's an heir in the hut
-					const heirInHut = ukkos.some(
-						(u) =>
-							u.locationId === saunaId && u.coolSlotIndex === 0,
-					);
-
-					if (heirInHut) {
-						console.log(
-							`[DND] Prevented drop: Heir slot in Heritage Hut is occupied.`,
-						);
-						return;
-					}
-
-					// Allow placing ukko in cooling slot (for the heir)
-					// Preserve dead status - don't revive dead ukkos
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "cooling_off",
-						locationId: saunaId,
-						yardPosition: null,
-						hotSlotIndex: null,
-						coolSlotIndex: 0,
-					});
-					return;
-				}
-
+				// Only breeding can place a newborn in the cooling slot.
+				if (type !== "hot" || slotIndex !== parentSlot(ukko)) return;
+				updateUkko(ukkoId, {
+					status: ukko.status === "dead" ? "dead" : "in_sauna",
+					locationId: saunaId,
+					yardPosition: null,
+					hotSlotIndex: slotIndex,
+					coolSlotIndex: null,
+				});
 				return;
 			}
 
