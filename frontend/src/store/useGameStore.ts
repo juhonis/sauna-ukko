@@ -19,6 +19,7 @@ import {
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getWaterThrowState,
 } from "../engine/calculations";
 import {
 	YARD_CONFIG,
@@ -481,23 +482,12 @@ export const useGameStore = create<GameState>()(
 					if (!s) return state;
 
 					const now = Date.now();
-					const waterBenderCount = state.ukkos.filter(
-						(u) =>
-							u.locationId === saunaId &&
-							u.status === "in_sauna" &&
-							u.traits.includes("WaterBender"),
-					).length;
-					const cooldownReduction =
-						Math.min(waterBenderCount, 4) * 1000;
-					const cooldownMs = 5000 - cooldownReduction;
-					const isReady = now - s.lastWaterThrownAt >= cooldownMs;
-					if (!isReady) return state;
-
-					const activeUkkos = state.ukkos.filter(
-						(u) =>
-							u.locationId === saunaId && u.status === "in_sauna",
+					const { activeUkkos, isReady } = getWaterThrowState(
+						s,
+						state.ukkos,
+						now,
 					);
-					if (activeUkkos.length === 0) return state;
+					if (!isReady || activeUkkos.length === 0) return state;
 
 					const {
 						totalLoyly: burstAmount,

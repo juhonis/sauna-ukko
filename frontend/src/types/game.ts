@@ -20,7 +20,7 @@ export type UkkoTrait =
 	| "SteamWhisperer" // +10% Löyly generation
 	| "StoneTender" // +15% Löyly decay value
 	| "HeatKeeper" // +20% heat retention
-	| "WaterBender" // Auto-throw cooldown -1s
+	| "WaterBender" // Local water cooldown -1s, up to 2 active WaterBenders
 	| "SocialMist" // +1 Social to all Ukkos
 	| "FaintGuardian" // 50% faster auto-rest
 	| "RestlessSpirit" // Randomly switches saunas
@@ -42,7 +42,8 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	StoneTender: "+15% steam tick löyly",
 	HeatKeeper:
 		"Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
-	WaterBender: "Auto-throw cooldown -1 second",
+	WaterBender:
+		"Each active WaterBender cuts manual and automatic water cooldowns by 1s. Only 2 count per sauna (3s minimum).",
 	SocialMist: "All ukkos in sauna get +1 effective Social. Stacks.",
 	FaintGuardian:
 		"All ukkos in sauna recover stamina 50% faster while cooling. Does not stack.",

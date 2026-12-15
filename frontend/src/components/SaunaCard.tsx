@@ -3,6 +3,7 @@ import { type Sauna, type Ukko } from "../types/game";
 import { useGameStore } from "../store/useGameStore";
 import { DraggableUkko } from "./DraggableUkko";
 import { useDroppable } from "@dnd-kit/core";
+import { getWaterThrowState } from "../engine/calculations";
 import { Kiuas } from "./Kiuas";
 import { SaunaThermometer } from "./SaunaInterior/SaunaThermometer";
 import { SaunaThermometer2 } from "./SaunaInterior/SaunaThermometer2";
@@ -176,10 +177,11 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 	const row2Width = row2Slots * SLOT_WIDTH + (row2Slots - 1) * SLOT_GAP;
 	const row3Width = row3Slots * SLOT_WIDTH + (row3Slots - 1) * SLOT_GAP;
 
-	const now = Date.now();
-	const timeSinceLast = now - sauna.lastWaterThrownAt;
-	const cooldownLeft = Math.max(0, (5000 - timeSinceLast) / 1000);
-	const isReady = cooldownLeft === 0;
+	const { activeUkkos, isReady, cooldownPercent } = getWaterThrowState(
+		sauna,
+		ukkos,
+		Date.now(),
+	);
 
 	const currentLevelIndex = sauna.level - 1;
 	const nextThreshold =
@@ -508,11 +510,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 									/>
 									<Kiuas
 										isReady={isReady}
-										cooldownPercent={
-											(timeSinceLast / 5000) * 100
-										}
+										cooldownPercent={cooldownPercent}
 										onClick={() => throwWater(sauna.id)}
-										hasActiveUkkos={ukkosInHeat.length > 0}
+										hasActiveUkkos={activeUkkos.length > 0}
 									/>
 								</div>
 

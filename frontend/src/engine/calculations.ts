@@ -1,5 +1,25 @@
 import { type Ukko, type Sauna } from "../types/game";
 
+export function getWaterThrowState(sauna: Sauna, ukkos: Ukko[], now: number) {
+	const activeUkkos = ukkos.filter(
+		(u) =>
+			u.locationId === sauna.id &&
+			u.status === "in_sauna" &&
+			u.hotSlotIndex !== null,
+	);
+	const waterBenders = activeUkkos.filter((u) =>
+		u.traits.includes("WaterBender"),
+	).length;
+	const cooldownMs = (5 - Math.min(waterBenders, 2)) * 1000;
+	const elapsed = Math.max(0, now - sauna.lastWaterThrownAt);
+
+	return {
+		activeUkkos,
+		isReady: elapsed >= cooldownMs,
+		cooldownPercent: Math.min(100, (elapsed / cooldownMs) * 100),
+	};
+}
+
 export const getSteamDuration = (insulationLevel: number) =>
 	1.5 + insulationLevel * 0.5;
 

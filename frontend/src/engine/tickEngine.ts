@@ -2,6 +2,7 @@ import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getWaterThrowState,
 } from "./calculations";
 import {
 	calculateSaunaLevel,
@@ -29,14 +30,15 @@ export const runGameTick = (state: GameState) => {
 			s.currentTemp += diff > 0 ? move : -move;
 		}
 
-		// --- 2. PRE-CALCULATE ACTIVE UKKOS ---
-		const activeUkkosInSauna = state.ukkos.filter(
-			(u) => u.locationId === s.id && u.status === "in_sauna",
+		const { activeUkkos, isReady } = getWaterThrowState(
+			s,
+			state.ukkos,
+			now,
 		);
 
 		const applyLoyly = (event: "throw" | "tick") => {
 			const { totalLoyly, perUkko, steamLeft } =
-				calculateLoylyDistribution(s, activeUkkosInSauna, event);
+				calculateLoylyDistribution(s, activeUkkos, event);
 			s.loylyTicksLeft = steamLeft;
 			extraLoyly += totalLoyly;
 			s.lifetimeLoyly += totalLoyly;
@@ -46,20 +48,14 @@ export const runGameTick = (state: GameState) => {
 		};
 
 		// --- 3. AUTO-LÖYLY ---
-		if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
-			// waterBenderTrait
-			const waterBenderTrait = state.ukkos.filter((u) =>
-				u.traits.includes("WaterBender"),
-			).length;
-			const coolddownReduction = Math.min(waterBenderTrait, 4) * 1000;
-			const cooldownMs = 5000 - coolddownReduction;
-			const isReady = now - s.lastWaterThrownAt >= cooldownMs;
-
-			// Only fire if ready AND there are Ukkos to enjoy it
-			if (isReady && activeUkkosInSauna.length > 0) {
-				applyLoyly("throw");
-				s.lastWaterThrownAt = now;
-			}
+		if (
+			s.upgrades.hasAutoBucket &&
+			s.upgrades.autoBucketOn &&
+			isReady &&
+			activeUkkos.length > 0
+		) {
+			applyLoyly("throw");
+			s.lastWaterThrownAt = now;
 		}
 
 		// --- 4. STEAM TICKS ---

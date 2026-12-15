@@ -210,8 +210,8 @@ Count only levels already purchased for that upgrade. Auto-Löyly and Auto-Rest 
 * **Heating:** If `Target_Temp > Current_Temp`, `Current_Temp` increases by `Heating_Speed` per second.
 * **Ambient Cooling:** If the sauna is turned down, it cools at the same `Heating_Speed`.
 * **Steam Generation:** Steam produces Löyly only while at least one active worker occupies a hot slot. The timer continues to run even when the sauna is empty.
-* **Auto-Bucket Logic:** If Auto-Bucket is ON and Cooldown (5 seconds) is ready, the sauna automatically triggers `throwWater()` IF an active Ukko is present.
-* **Cooldown:** Fixed at 5 seconds (5000ms) for all saunas.
+* **Auto-Löyly:** When enabled, the sauna throws water on the first game tick when the cooldown has elapsed and at least one worker is active in a hot slot.
+* **WaterBender:** Manual and automatic throws share a 5-second cooldown. Each active WaterBender in this sauna reduces it by 1 second, up to two WaterBenders (3 seconds minimum). The Kiuas meter updates with the current hot-slot occupants. Cooling, fainted, dead, idle and off-site workers give no bonus.
 * **Auto-Rest:** Moves Ukkos from hot to cooling when stamina drops below threshold, and back when fully recovered. Stubborn trait blocks manual movement but fainted Ukkos can still be moved by Auto-Rest.
 
 ### Löyly Generation Formula
