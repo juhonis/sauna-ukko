@@ -29,11 +29,9 @@ Maine is spent on global infrastructure:
 The Spirit Uuni replaces the "Bury" button. It is a mystical furnace burning at a constant **1,000°C**.
 
 ### A. The Forging Ritual
-*   **Action:** Dead Ukkos must be dragged and dropped onto the Spirit Uuni.
-*   **Rewards:**
-    *   **Sisu:** Standard Sisu reward is granted upon dropping.
-    *   **Henki:** Grants **+1 Henki (Spirit)** point per Ukko processed.
-*   **Cleanup:** The Ukko is removed from the game and added to the `buriedUkkos` history.
+1. **At death**, the game awards the Ukko’s standard Sisu reward immediately.
+2. **To start forging**, drag the body to the Spirit Uuni or let the Soul-Bearer deliver it. The Uuni takes **5 seconds** to process a body.
+3. **On completion**, the Uuni grants **+1 Henki** and moves the Ukko to the `buriedUkkos` history. Neither delivery nor forging awards the standard Sisu reward again.
 
 ---
 
@@ -85,32 +83,28 @@ Maine represents your village's reach. Spending it expands your physical and eco
 **Type:** Automation & Sisu Optimization
 **Cost:** 1000000 Löyly | **Size:** 1x2 Grid
 
-This building automates the transition of souls from the village to the **Spirit Forge**. It is the ultimate late-game convenience building.
+The Soul-Bearer automates delivery of dead Ukkos to the **Spirit Uuni**.
 
 ### A. The Automation Mechanic
 *   **The Pilot Seat (1 Slot):** 
     *   Requires one living Ukko (The "Bearer") to be assigned.
     *   **Safe Work:** The Bearer takes **0 Damage** and loses **0 Stamina** while working. It is a peaceful, meditative role.
-    *   **The Action:** Every **5 seconds**, the Bearer automatically "processes" one dead Ukko from anywhere in the village.
-    *   **Processing Effect:** This counts as if the player manually dragged the body to the **Spirit Forge** (Grants normal Sisu reward + 1 Henki).
+    *   **Transport:** When the Uuni has a free hot slot, the Bearer can deliver one body every **5 seconds**. The Bearer earns a separate Sisu bonus immediately on delivery.
+    *   **Forging:** The Uuni then runs its own **5-second** processing timer and grants **+1 Henki**, just as it does for a manual delivery.
 
 ### B. The Bearer's Honor (Bonus Sisu)
-The Bearer adds their own wisdom to the ritual, squeezing more spirit out of every soul processed.
+The transport bonus starts at **5 Sisu**, scales with the Bearer's Wisdom and rounds down to a whole number.
 
-*   **Bearer Bonus:** Every time a soul is automated, the player receives a flat **+5 Sisu** bonus.
-*   **Wisdom Multiplier:** The Pilot's **Wisdom stat** multiplies this specific +5 bonus.
-    *   *Formula:* `Extra_Sisu = 5 * (1 + (Bearer_Wisdom * 0.1))`
-*   **Example:**
-    *   If the Bearer has **Wisdom 0**: +5 Sisu per soul.
-    *   If the Bearer has **Wisdom 10** (Elder): +10 Sisu per soul.
-    *   If the Bearer has **Wisdom 20** (Legendary Heir): +15 Sisu per soul.
+`Extra_Sisu = floor(5 * (1 + Bearer_Wisdom * 0.1))`
+
+For example, a Bearer with 0, 10 or 20 Wisdom earns 5, 10 or 15 Sisu per delivery, respectively.
 
 ---
 
 # Why these systems work together:
 
 1.  **The Social Stat finally matters:** Previously, Social was just a small bonus. Now, it is the engine for **Maine**, which is the only way to get a bigger grid and a global Löyly multiplier.
-2.  **The "Drag to Claim" Mechanic:** By making the Spirit Uuni mandatory, you add a "Physical Task" to the graveyard management. It feels more intentional to "uuni" a spirit than to just click a "Bury" button.
+2.  **Soul processing:** Sisu is available for recruitment as soon as an Ukko dies. Earning Henki for ascension requires processing the body in the Spirit Uuni.
 3.  **Grid Strategy:** The village map starts small (12x6). You will quickly run out of room. This makes the **Maine** expansion feel like a huge relief and a powerful reward.
 4.  **Long-Term Goals:** Ascension (Henki) and Expansion (Maine) provide goals that will take days or weeks to achieve, keeping the "Number Get Higher" loop fresh.
 
@@ -120,4 +114,4 @@ The Bearer adds their own wisdom to the ritual, squeezing more spirit out of eve
 
 *   **Village map dimensions:** The store saves the width in `villageGridCols`. The height stays fixed at `VILLAGE_MAP_CONFIG.ROWS` (6).
 *   **Building placement:** The preview and both purchase actions check the full building footprint against the current map size and occupied cells. Standard saunas and special buildings can use all unlocked columns, including column 30 at maximum expansion.
-*   **The 1,000°C Check:** The Spirit Uuni doesn't need a slider. Its temperature is hardcoded. When an Ukko is dropped there, if `ukko.status === 'dead'`, it triggers the `removeUkko` logic but adds the `Henki` bonus.
+*   **Spirit Uuni:** The temperature is fixed at 1,000°C. The game tick awards standard Sisu on death. After 5 seconds of processing, `SpiritUuniProcessor` calls `addHenki(1)` and `removeUkko` for each completed body that is still marked dead.

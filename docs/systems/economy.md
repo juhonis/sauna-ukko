@@ -18,8 +18,9 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
 ## 2. Sisu (Sacrifice / Recruitment)
 *The "Soul" Currency of the Living.*
 
-- **Source:** Granted upon an Ukko's death.
+- **Source:** The game awards standard Sisu once, immediately upon an Ukko’s death.
     - **Calculation:** Based on rarity, age, and cause of death (Heat death provides a bonus reward).
+    - **Transport bonus:** The Soul-Bearer earns a separate Wisdom-based Sisu bonus when delivering a body to the Spirit Uuni.
 - **Usage:**
     - **Drafting:** Refreshing the Public Sauna draft board (tiered rolls: Volunteer, Hero, Legend, Grandmaster).
     - **Draft Prestige:** Each [Public Sauna prestige level](draft-system.md#prestige-system) adds 25% of base maximum HP and base heat resistance to newly generated recruits across all four draft tiers. Rarity odds stay the same.
@@ -28,8 +29,8 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
 *The "Soul" Currency of the Dead.*
 
 - **Source:** Processed through **The Spirit Uuni**.
-    - Dead Ukkos must be dragged to the Uuni to be "forged."
-    - **Reward:** Grants **+1 Henki** per processed soul (plus the standard Sisu reward).
+    - Drag a dead Ukko to the [Spirit Uuni](../entities/special-buildings.md#2-the-spirit-uuni-henkipaja) or let the Soul-Bearer deliver the body.
+    - **Reward:** Each soul grants **+1 Henki** after **5 seconds** of processing. Forging grants no additional Sisu.
 - **Usage:**
     - **Henki Altar:** Spending 500 Henki to ascend the village's technology tier.
     - **Ascension Tiers:** Each tier provides a flat **+50°C** bonus to all sauna blueprints but increases construction and upgrade costs exponentially (Tier I: 5x, Tier II: 10x, Tier III: 20x).
@@ -51,5 +52,5 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
 ### The Core Progression Loop
 1. Generate **Löyly** to expand your village and build better saunas.
 2. Manage Ukkos until their inevitable end to gain **Sisu** for elite recruitment.
-3. Forage the souls of the departed in the **Spirit Uuni** to gain **Henki**, allowing you to break through heat limits via **Ascension**.
+3. Forge the souls of the departed in the **Spirit Uuni** to gain **Henki**, allowing you to break through heat limits via **Ascension**.
 4. Use **Maine** to scale your village footprint and multiply your global production speed.
