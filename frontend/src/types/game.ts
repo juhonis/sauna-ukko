@@ -93,6 +93,7 @@ export interface Ukko {
 	// State
 	status: UkkoStatus;
 	causeOfDeath?: "heat" | "age" | null;
+	deathTick?: number; // Absent for living Ukkos and deaths in older saves
 	locationId: string | null;
 	yardPosition: number | null;
 	hotSlotIndex: number | null;

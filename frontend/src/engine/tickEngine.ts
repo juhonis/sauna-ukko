@@ -11,7 +11,7 @@ import {
 	getAdjustedSaunaTemp,
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
-import { type UkkoStatus } from "../types/game";
+import { type Ukko, type UkkoStatus } from "../types/game";
 
 export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
@@ -368,14 +368,25 @@ export const runGameTick = (state: GameState) => {
 					// If Spirit Uuni is full, do nothing
 					if (availableSlot === -1) return;
 
-					// Find dead ukkos anywhere in the village (oldest first)
-					const deadUkkos = state.ukkos
-						.filter((u) => u.status === "dead" && u.causeOfDeath)
-						.sort((a, b) => a.ageInTicks - b.ageInTicks);
+					// Legacy deaths come first. Keep roster order for ties.
+					let ukkoToMove: Ukko | undefined;
+					for (const u of state.ukkos) {
+						if (
+							u.status !== "dead" ||
+							!u.causeOfDeath ||
+							u.locationId === spiritUuni.id
+						)
+							continue;
 
-					if (deadUkkos.length > 0) {
-						const ukkoToMove = deadUkkos[0];
+						if (
+							!ukkoToMove ||
+							(u.deathTick ?? 0) < (ukkoToMove.deathTick ?? 0)
+						) {
+							ukkoToMove = u;
+						}
+					}
 
+					if (ukkoToMove) {
 						// Calculate transport bonus (wisdom-based)
 						const transportBonus = Math.floor(
 							5 * (1 + bearer.wisdom * 0.1),
@@ -531,6 +542,7 @@ export const runGameTick = (state: GameState) => {
 		if (causeOfDeath) {
 			u.status = "dead";
 			u.causeOfDeath = causeOfDeath;
+			u.deathTick = state.totalTicks + 1;
 			u.yardPosition = null;
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
 		}

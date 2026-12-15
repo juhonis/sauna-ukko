@@ -90,6 +90,7 @@ The Soul-Bearer automates delivery of dead Ukkos to the **Spirit Uuni**.
     *   Requires one living Ukko (The "Bearer") to be assigned.
     *   **Safe Work:** The Bearer takes **0 Damage** and loses **0 Stamina** while working. It is a peaceful, meditative role.
     *   **Transport:** When the Uuni has a free hot slot, the Bearer can deliver one body every **5 seconds**. The Bearer earns a separate Sisu bonus immediately on delivery.
+    *   **Delivery order:** The Bearer collects the first Ukko to die among those still waiting outside the Uuni. Bodies already inside the Uuni are skipped, including manual deliveries. Deaths on the same game tick follow roster order. Bodies from older saves without a recorded death tick go first, also in roster order.
     *   **Forging:** The Uuni then runs its own **5-second** processing timer and grants **+1 Henki**, just as it does for a manual delivery.
 
 ### B. The Bearer's Honor (Bonus Sisu)
