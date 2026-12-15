@@ -23,7 +23,7 @@ Each Ukko is a unique object with generated stats.
 
 **Automation Toggles (Unlockable):**
 *   *Auto-Drink:* Consumes alcohol when Heat Resistance drops below X%.
-*   *Auto-Chill:* Moves Ukko to the cooling zone when Stamina is 0.
+*   *Auto-Rest:* Moves eligible Ukkos to a free cooling slot at or below the sauna’s stamina threshold (1–100 points, default 10).
 *   *Force-Stay:* Keeps them in the heat even if they are dying (High risk/High reward).
 
 ---

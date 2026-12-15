@@ -23,7 +23,8 @@ The table below tracks the eight male traits.
 
 ### 1.2 Auto-Rest Upgrade (Implemented)
 - **Base cost:** 200 Löyly per sauna. Requires at least one cooling slot.
-- **Effect:** Automatically moves ukkos between hot/cooling slots
+- **Threshold:** 1–100 stamina points, default 10. The sauna card displays the threshold.
+- **Effect:** Moves eligible Ukkos to cooling at or below the threshold and back to heat at full stamina when slots are available.
 - **Logic:** In tickEngine.ts, respects Stubborn trait
 
 ### 1.3 Löyly Per Second Counter (Implemented)
