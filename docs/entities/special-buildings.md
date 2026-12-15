@@ -61,7 +61,8 @@ The Henki Altar uses the souls processed in the Uuni to permanently empower your
 **Cost:** 200,000 Löyly | **Size:** 3×2 Grid
 
 *   **Slots:** 1 Male + 1 Female.
-*   **Mechanic:** Parents are locked until death; they produce 1 Heir with inherited/boosted stats and mixed trait pools.
+*   **Breeding:** Assign both parents, then select **Breed Heir** to create one heir in the cooling slot. The parent lock starts when the heir is created. Direct moves to the Yard are blocked for living parents.
+*   **Next cycle:** Both parent records must clear before breeding can resume. See the [Heritage Hut process](ukko.md#the-heritage-hut-legacy-building).
 
 ---
 

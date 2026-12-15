@@ -66,9 +66,15 @@ The `handleDragEnd` function in `App.tsx` parses these strings to update the `us
 The system enforces several gameplay rules during the `onDragEnd` phase:
 
 1. **The Stubborn Trait**: Ukkos with this trait cannot be dragged out of a "hot" seat unless they have fainted.
-2. **Heritage Hut**: Only accepts drops if the Ukko's gender matches the specific slot (Male for Slot 0, Female for Slot 1).
+2. **Heritage Hut**: Parent slot 0 accepts a male Ukko and parent slot 1 accepts a female Akka. See [Heritage Hut drop rules](#heritage-hut-drop-rules).
 3. **Soul-Bearer Cabin**: Only accepts living Ukkos.
 4. **Yard Fallback**: If a user drops an Ukko onto a full building (via the Village Map), the system automatically finds the first empty cell in the Yard instead of canceling the drag.
+
+### Heritage Hut drop rules
+
+Assigning parents does not create an heir or activate the parent lock. After **Breed Heir**, the `yard` and `yard-cell:` handlers reject a living parent whose ID matches a parent record in the source hut while `heirCreated` is true.
+
+The `villagemap-sauna:` and `sauna:` handlers do not apply this lock. Moving a parent to another location can leave their ID registered in the hut because cleanup checks whether the worker still exists and is alive, without checking their location.
 
 ---
 

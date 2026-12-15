@@ -188,9 +188,7 @@ Social Multiplier:
 - [ ] **Achievements/Stats** - Track total Ukkos, total Sisu earned
 
 - [x] **Sauna-akka** - Draft Prestige I unlocks Akkas with nine distinct traits.
-  - Breeding: maybe option in public sauna or something
-  - New Ukkos/Akkas
-    - Higher life-expectancy, possibility to mix traits
+- [x] **Heritage Hut** - Assign both parents and select **Breed Heir** to create one heir per breeding cycle.
 
 - [ ] **Sauna hattu** - Some kind of item, once added, cannot be removed
   - Some buffs idk
