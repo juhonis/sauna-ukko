@@ -263,8 +263,10 @@ Both temperature limits equal the corresponding blueprint value plus `(level −
 
 ### Damage Formula
 ```
-damage = (currentTemp * 0.02) * (1 - totalHeatResist)
+damage = (currentTemp * 0.02) * max(0, 1 - totalHeatResist)
 ```
+
+At 100% total heat resistance or higher, heat deals zero damage. Excess resistance cannot restore HP. The stored resistance remains unchanged for inheritance.
 
 **Multipliers:**
 - Fainted: 2x damage

@@ -349,9 +349,11 @@ export const runGameTick = (state: GameState) => {
 					sauna.currentTemp > damageThreshold &&
 					!hasIronLungsImmunity
 				) {
-					// Damage calculation uses total heat resistance (base + trait)
+					// Resistance above 100% prevents damage without healing.
 					let damage =
-						sauna.currentTemp * 0.02 * (1 - heatResistTotal);
+						sauna.currentTemp *
+						0.02 *
+						Math.max(0, 1 - heatResistTotal);
 					if (u.status === "fainted") damage *= 2;
 					if (agingFactor > 1.0) damage *= 2;
 					u.currentHealth -= damage;

@@ -125,7 +125,7 @@ Sisu = Floor(Total_Loyly_Generated / 100) × Rarity_Multiplier × Age_Multiplier
 
 **Damage Formula:**
 ```
-damage = (CurrentHeat × 0.02) × (1 - Total_HeatResist)
+damage = (CurrentHeat × 0.02) × max(0, 1 - Total_HeatResist)
 ```
 
 **Multipliers:**

@@ -23,7 +23,7 @@ Manual and automatic water throws generate an instant burst and start steam prod
 
 ## 3. Damage & Death Logic
 *   **Heat Threshold:** Damage starts at > 70°C.
-*   **Base Tick Damage:** `(CurrentHeat * 0.02) * (1 - Ukko_HeatResist)`
+*   **Base Tick Damage:** `(CurrentHeat * 0.02) * max(0, 1 - totalHeatResist)`, including the HeatLover bonus in `totalHeatResist`
 *   **Damage Multipliers:**
     *   $A_f > 1.0$: Damage x2.
     *   Status = Fainted: Damage x2.
