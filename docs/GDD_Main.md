@@ -45,9 +45,10 @@ The game world is divided into "Lots." You buy a Lot and build a Sauna on it.
 | **Smoke (Savusauna)** | 120°C | Up to 12 workers, slow heating and slow stamina recovery. IronLungs prevents heat damage here. |
 | **Barrel** | Small | Fits 1 Ukko, but massive buffs for that one Ukko. |
 
-**Zones (The Map):**
-*   **Lake-side:** Better "Cool-off" rate (faster Stamina recovery).
-*   **Snow-field:** Lower base heat (harder to keep sauna hot), but "Avanto" (Ice hole) provides massive Sisu boosts.
+**Tentative map ideas (unavailable in the game)**
+
+*   **Lake-side:** Could speed up stamina recovery.
+*   **Snow-field:** Could lower starting temperatures and make saunas harder to heat. A Sisu bonus from [Avanto](systems/cool-off.md#tentative-future-ideas) is another possibility.
 
 ---
 

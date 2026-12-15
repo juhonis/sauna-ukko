@@ -165,10 +165,7 @@ Social Multiplier:
   - Vodka: +20% Heat Resistance, +40 Drunkenness
   - Crash handling when drunkenness > alcoholTolerance
   
-- [ ] **Cooling Zones** - Implement Lake and Avanto (Ice Hole)
-  - Current: Only basic shower exists
-  - Lake: 3 slots, 25/s stamina, 2/s health
-  - Avanto: 2 slots, 60/s stamina, -1/s health (risk/reward)
+- **Standalone cooling locations (tentative)** — Porch Step, Cold Shower, The Lake and Avanto are [early ideas](systems/cool-off.md#tentative-future-ideas) with no commitment to implement them. The Cold Shower entry in the store is unused. Players can use sauna cooling slots and the Spa bench today.
 
 - [ ] **HeavyDrinker Trait** - Must drink every 12 ticks
   - Requires Items system to be implemented first

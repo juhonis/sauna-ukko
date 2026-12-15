@@ -13,7 +13,7 @@ Manual and automatic water throws generate an instant burst and start steam prod
 
 ## 2. Ukko Vitality (Stamina & Aging)
 *   **Stamina Drain:** -1 per tick while in a Sauna (regardless of temperature).
-*   **Stamina Recovery:** +5 per tick while in a Cooling Zone (e.g., Lake, Shower).
+*   **Stamina Recovery:** Each sauna’s cooling slots use its blueprint’s stamina recovery rate. See [Cooling and fainting](cool-off.md) for current options and tentative ideas.
 *   **Fainted State:** Triggered when `Stamina <= 0`. 
     *   Fainted Ukkos are **Ineffective** (don't contribute to Löyly).
     *   Fainted Ukkos are **Vulnerable** (take 2x Heat Damage).

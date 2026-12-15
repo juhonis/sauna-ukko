@@ -46,6 +46,7 @@ export interface Sauna {
   loylyMultiplier: number;
 }
 
+// Tentative design only. Standalone cooling locations are unavailable in gameplay.
 export interface CoolingZone {
   id: string;
   name: string;
