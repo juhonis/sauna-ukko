@@ -41,7 +41,8 @@ export interface Sauna {
   level: number;
   slots: number;          // How many Ukkos fit
   currentHeat: number;    // Temperature in Celsius
-  insulation: number;     // How fast heat drops per tick
+  upgrades: { insulationLevel: number }; // Adds 0.5 seconds of steam per level
+  loylyTicksLeft: number; // Remaining steam in seconds, including half seconds
   loylyMultiplier: number;
 }
 

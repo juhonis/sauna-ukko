@@ -57,10 +57,10 @@ export const UPGRADE_DEFS: UpgradeDef[] = [
 		id: "insulation",
 		name: "Log Insulation",
 		description:
-			"Extends löyly duration by ~0.5s per level. Max ~5.25s at level 10.",
+			"Adds 0.5s to the base 1.5s of steam per level. Throw again to collect remaining steam as bonus Löyly.",
 		icon: "🧱",
 		baseCost: 1000,
-		costMultiplier: 4,
+		costMultiplier: 2.2,
 		levelRequirement: 3,
 	},
 ];

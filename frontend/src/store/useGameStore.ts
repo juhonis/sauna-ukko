@@ -499,8 +499,11 @@ export const useGameStore = create<GameState>()(
 					);
 					if (activeUkkos.length === 0) return state;
 
-					const { totalLoyly: burstAmount, perUkko } =
-						calculateLoylyDistribution(s, activeUkkos);
+					const {
+						totalLoyly: burstAmount,
+						perUkko,
+						steamLeft,
+					} = calculateLoylyDistribution(s, activeUkkos, "throw");
 
 					return {
 						loyly: state.loyly + burstAmount,
@@ -511,8 +514,7 @@ export const useGameStore = create<GameState>()(
 								? {
 										...sauna,
 										lastWaterThrownAt: now,
-										loylyTicksLeft:
-											3 + s.upgrades.insulationLevel * 6,
+										loylyTicksLeft: steamLeft,
 										lifetimeLoyly:
 											sauna.lifetimeLoyly + burstAmount,
 									}

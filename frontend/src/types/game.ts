@@ -105,7 +105,7 @@ export interface Ukko {
 export interface SaunaUpgrades {
 	benchLevel: number; // +1 Worker Slot
 	porchLevel: number; // +1 Cooling Slot
-	insulationLevel: number; // +6 steam ticks per level (max 60 at level 10)
+	insulationLevel: number; // +0.5 seconds of steam per level
 	stoneQuality: number; // +Loyly generation per level
 	hasAutoBucket: boolean; // Toggleable
 	autoBucketOn: boolean; // The actual toggle state
@@ -146,7 +146,7 @@ export interface Sauna {
 	baseLoylyBurst: number; // The +3 value
 	loylyDecay: number; // The +1 value
 
-	loylyTicksLeft: number;
+	loylyTicksLeft: number; // Remaining steam in seconds, including fractional ticks
 	lastWaterThrownAt: number;
 
 	// Grid Position

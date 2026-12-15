@@ -21,7 +21,7 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | **heatingSpeed** | Float | Degrees per second the sauna warms up/cools down. |
 | **baseLoylyBurst** | Integer | The "Burst" value produced when water is thrown. |
 | **loylyDecay** | Integer | The "+1" value produced during the steam ticks. |
-| **loylyTicksLeft** | Integer | Remaining ticks of steam after water throw (0-3). |
+| **loylyTicksLeft** | Number | Seconds of steam remaining, including half seconds. |
 | **lastWaterThrownAt** | Integer | Timestamp of last water throw (for cooldown). |
 | **staminaRegen** | Float | Stamina recovery per tick while cooling. |
 | **healthRegen** | Float | Health recovery per tick while cooling. |
@@ -34,7 +34,7 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | :--- | :--- | :--- |
 | **benchLevel** | Integer | +1 Worker Slot per level |
 | **porchLevel** | Integer | +1 Cooling Slot per level |
-| **insulationLevel** | Integer | -10% heat damage per level (threshold system: +10°C per level) |
+| **insulationLevel** | Integer | Adds 0.5 seconds of steam per level. |
 | **stoneQuality** | Integer | +1 Löyly Decay per level |
 | **hasAutoBucket** | Boolean | Whether auto-bucket is owned |
 | **autoBucketOn** | Boolean | Whether auto-bucket is currently active |
@@ -194,7 +194,7 @@ Base costs are in **Löyly** before Henki tier multipliers. Auto-Rest requires a
 | **Cooling Porch** | porch | Varies | 300 | 3.0 | 2 | +1 Cooling Slot per level |
 | **Extra Bench** | bench | Varies | 500 | 2.5 | 1 | +1 Worker Slot per level |
 | **Premium Stones** | stone | Varies | 300 | 1.8 | 1 | +1 Löyly Decay per level |
-| **Log Insulation** | insulation | Varies | 1,000 | 4.0 | 3 | +10°C damage threshold per level |
+| **Log Insulation** | insulation | Varies | 1,000 | 2.2 | 3 | +0.5 seconds of steam per level |
 
 **Note:** Max upgrade levels vary by sauna blueprint (see blueprint `limitSlots`, `limitCoolingSlots`, etc.)
 
@@ -209,7 +209,7 @@ Count only levels already purchased for that upgrade. Auto-Löyly and Auto-Rest 
 ## 4. Heating & Cooling Logic
 * **Heating:** If `Target_Temp > Current_Temp`, `Current_Temp` increases by `Heating_Speed` per second.
 * **Ambient Cooling:** If the sauna is turned down, it cools at the same `Heating_Speed`.
-* **Steam Generation:** Steam (+1 ticks) only occurs if there is at least one non-fainted Ukko in a Worker Slot.
+* **Steam Generation:** Steam produces Löyly only while at least one active worker occupies a hot slot. The timer continues to run even when the sauna is empty.
 * **Auto-Bucket Logic:** If Auto-Bucket is ON and Cooldown (5 seconds) is ready, the sauna automatically triggers `throwWater()` IF an active Ukko is present.
 * **Cooldown:** Fixed at 5 seconds (5000ms) for all saunas.
 * **Auto-Rest:** Moves Ukkos from hot to cooling when stamina drops below threshold, and back when fully recovered. Stubborn trait blocks manual movement but fainted Ukkos can still be moved by Auto-Rest.
@@ -221,9 +221,17 @@ heatMult = currentTemp / 50
 combinedMult = heatMult * socialMult
 totalUkkoPower = sum of (1 + ukko.wisdom * 0.03) for all active Ukkos
 
-burstLoyly = baseLoylyBurst * combinedMult * totalUkkoPower
-tickLoyly = loylyDecay * combinedMult * totalUkkoPower
+steamDuration = 1.5 + 0.5 * insulationLevel
+steamPerSecond = loylyDecay * combinedMult * totalUkkoPower
+throwLoyly = baseLoylyBurst * combinedMult * totalUkkoPower + secondsLeft * steamPerSecond
+tickLoyly = min(1, secondsLeft) * steamPerSecond
 ```
+
+### Log Insulation and residual steam
+
+Manual and automatic throws pay out the remaining steam once at the current production rate, then reset the timer to the full duration. Each game tick consumes up to one second of steam. A final half second produces half the normal amount. Insulation leaves heat damage unchanged.
+
+At level 10, each throw starts 6.5 seconds of steam. After five seconds at 20 Löyly/s, the next throw pays an extra 30 Löyly for the remaining 1.5 seconds. Premium Stones still add 1 to the base steam rate per level.
 
 ### Wisdom & Trait Modifiers
 - **Wisdom:** `BaseWisdom + Floor(AgeInTicks / 120)` (+1 per 10 years)
@@ -248,7 +256,6 @@ tickLoyly = loylyDecay * combinedMult * totalUkkoPower
 - **Base Threshold:** 70°C
 - **Bonus per 10% heatResist:** +10°C
 - **HeatLover Trait:** Additional +20% (+20°C)
-- **Insulation Upgrade:** +10°C per level
 
 ### Damage Formula
 ```

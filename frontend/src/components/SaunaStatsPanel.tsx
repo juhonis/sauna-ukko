@@ -1,3 +1,7 @@
+import {
+	calculateLoylyDistribution,
+	getRemainingSteam,
+} from "../engine/calculations";
 import { type Sauna, type Ukko } from "../types/game";
 
 interface SaunaStatsPanelProps {
@@ -24,32 +28,34 @@ export function SaunaStatsPanel({ sauna, ukkos }: SaunaStatsPanelProps) {
 	else if (avgSocial < 3) socialMult = 0.8;
 
 	const heatMult = sauna.currentTemp / 50;
-	const combinedMult = heatMult * socialMult;
-
-	const tickLoyly =
-		sauna.loylyTicksLeft > 0
-			? sauna.loylyDecay * combinedMult * totalUkkoPower
-			: 0;
-
-	const burstLoyly = sauna.baseLoylyBurst * combinedMult * totalUkkoPower;
+	const tickLoyly = calculateLoylyDistribution(
+		sauna,
+		activeUkkos,
+		"tick",
+	).totalLoyly;
+	const burstLoyly = calculateLoylyDistribution(
+		sauna,
+		activeUkkos,
+		"throw",
+	).totalLoyly;
 
 	const stats = [
 		{
-			label: "Burst",
-			value: Math.floor(burstLoyly),
+			label: "Throw now",
+			value: burstLoyly.toFixed(1),
 			unit: "Löyly",
 			color: "text-amber-400",
 		},
 		{
-			label: "Per Tick",
+			label: "Next steam tick",
 			value: tickLoyly.toFixed(1),
 			unit: "Löyly",
 			color: "text-amber-300",
 		},
 		{
-			label: "Ticks Left",
-			value: sauna.loylyTicksLeft,
-			unit: "",
+			label: "Steam left",
+			value: getRemainingSteam(sauna),
+			unit: "s",
 			color: "text-cyan-400",
 		},
 		{

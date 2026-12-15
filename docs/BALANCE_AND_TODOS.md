@@ -46,7 +46,7 @@ Base costs are in Löyly before [Henki tier multipliers](entities/saunas.md#cost
 | Bench Expansion | 500 Löyly | 2.5 | Blueprint defined | - | +1 Hot slot |
 | Cooling Porch | 300 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot |
 | Stone Quality | 300 Löyly | 1.8 | Blueprint defined | - | +Löyly decay per tick |
-| Insulation | 1,000 Löyly | 4.0 | Blueprint defined | Level 3 | +10°C damage threshold per level |
+| Insulation | 1,000 Löyly | 2.2 | Blueprint defined | Level 3 | +0.5 seconds of steam per level |
 
 ### 2.2 Sauna XP Thresholds
 
@@ -121,7 +121,6 @@ Sisu = Floor(Total_Loyly_Generated / 100) × Rarity_Multiplier × Age_Multiplier
 - Base: 70°C
 - +10°C per 10% heatResist
 - HeatLover trait: +20°C
-- Insulation upgrade: +10°C per level
 
 **Damage Formula:**
 ```
@@ -146,8 +145,9 @@ Social Multiplier:
 ```
 
 **Steam Ticks:**
-- Duration: 3 ticks after water throw
-- Per Tick: `Loyly_Decay × Heat_Multiplier × Social_Multiplier × Total_Wisdom_Power`
+- Duration in seconds: `1.5 + 0.5 × insulationLevel` (6.5 seconds at level 10)
+- A new throw pays out [residual steam](entities/saunas.md#log-insulation-and-residual-steam) before resetting the timer.
+- Per second (prorated for a partial tick): `Loyly_Decay × Heat_Multiplier × Social_Multiplier × Total_Wisdom_Power`
 
 **Wisdom & Trait Modifiers:**
 - Base: `1 + (wisdom × 0.03)` per Ukko

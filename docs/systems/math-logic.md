@@ -3,14 +3,11 @@
 This document defines the formulas for heat management, Löyly generation, and Ukko health.
 
 ## 1. Heat & Löyly Generation
-Löyly is generated **only** when water is thrown onto the rocks.
+Manual and automatic water throws generate an instant burst and start steam production. The [sauna formulas](../entities/saunas.md#löyly-generation-formula) include temperature, active workers, upgrades and social modifiers.
 
-*   **Trigger:** Manual Click (5-second cooldown).
-*   **Heat Multiplier ($H_m$):** `Current_Temperature / 50`
-*   **Active Ukko Count ($U_a$):** Number of Ukkos in the sauna that are **NOT** fainted.
-*   **Generation Sequence:**
-    1.  **Instant Burst:** `3 * Hm * Ua`
-    2.  **Next 3 Seconds (Ticks):** `1 * Hm * Ua` per second.
+- Log Insulation gives `1.5 + 0.5 × insulationLevel` seconds of steam per throw.
+- Each tick pays for up to one second of steam, including fractional seconds.
+- Throwing again pays the remaining seconds at the current steam rate and resets the timer.
 
 *Note: If no active Ukkos are in the sauna, water produces 0 Löyly.*
 

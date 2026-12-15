@@ -9,7 +9,6 @@ import {
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
 import { type UkkoStatus } from "../types/game";
-import { SpecialStructures } from "../components/SpecialStructures";
 
 export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
@@ -17,7 +16,7 @@ export const runGameTick = (state: GameState) => {
 	const now = Date.now();
 
 	// Accumulator for per-ukko löyly generated this tick
-	const perUkkoLoylyAccumulator: { id: string; amount: number }[] = [];
+	const perUkkoLoyly = new Map<string, number>();
 
 	// 1. UPDATE SAUNAS (Heat, Auto-bucket, Steam)
 	const updatedSaunas = state.saunas.map((sauna) => {
@@ -35,6 +34,17 @@ export const runGameTick = (state: GameState) => {
 			(u) => u.locationId === s.id && u.status === "in_sauna",
 		);
 
+		const applyLoyly = (event: "throw" | "tick") => {
+			const { totalLoyly, perUkko, steamLeft } =
+				calculateLoylyDistribution(s, activeUkkosInSauna, event);
+			s.loylyTicksLeft = steamLeft;
+			extraLoyly += totalLoyly;
+			s.lifetimeLoyly += totalLoyly;
+			perUkko.forEach((amount, id) => {
+				perUkkoLoyly.set(id, (perUkkoLoyly.get(id) ?? 0) + amount);
+			});
+		};
+
 		// --- 3. AUTO-LÖYLY ---
 		if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
 			// waterBenderTrait
@@ -47,54 +57,13 @@ export const runGameTick = (state: GameState) => {
 
 			// Only fire if ready AND there are Ukkos to enjoy it
 			if (isReady && activeUkkosInSauna.length > 0) {
-				const { totalLoyly: burst, perUkko } =
-					calculateLoylyDistribution(s, activeUkkosInSauna);
-
-				extraLoyly += burst;
-				s.lifetimeLoyly += burst;
+				applyLoyly("throw");
 				s.lastWaterThrownAt = now;
-				s.loylyTicksLeft = 3 + s.upgrades.insulationLevel * 6; // Base 3 ticks + 6 per insulation level
-
-				// Store per-ukko löyly for tracking in ukko updates
-				perUkkoLoylyAccumulator.push(
-					...Array.from(perUkko.entries()).map(([id, amount]) => ({
-						id,
-						amount,
-					})),
-				);
 			}
 		}
 
-		// --- 4. STEAM TICKS (Continuous generation) ---
-		if (s.loylyTicksLeft > 0) {
-			const { totalLoyly: tickLoyly, perUkko } =
-				calculateLoylyDistribution(s, activeUkkosInSauna);
-			const adjustedTickLoyly =
-				(s.loylyDecay / s.baseLoylyBurst) * tickLoyly;
-			extraLoyly += adjustedTickLoyly;
-			s.lifetimeLoyly += adjustedTickLoyly;
-			s.loylyTicksLeft -= 1;
-
-			// Store per-ukko löyly for tracking
-			const adjustedPerUkko = new Map<string, number>();
-			perUkko.forEach((amount, id) => {
-				const ukko = state.ukkos.find((u) => u.id === id);
-				const stoneTenderBonus = ukko?.traits.includes("StoneTender")
-					? 1.15
-					: 1.0;
-				adjustedPerUkko.set(
-					id,
-					(s.loylyDecay / s.baseLoylyBurst) *
-						amount *
-						stoneTenderBonus,
-				);
-			});
-			perUkkoLoylyAccumulator.push(
-				...Array.from(adjustedPerUkko.entries()).map(
-					([id, amount]) => ({ id, amount }),
-				),
-			);
-		}
+		// --- 4. STEAM TICKS ---
+		if (s.loylyTicksLeft > 0) applyLoyly("tick");
 
 		// --- 4b. AUTO-REST ---
 		if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
@@ -189,7 +158,7 @@ export const runGameTick = (state: GameState) => {
 
 				s.baseLoylyBurst =
 					bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
-				
+
 				s.minTemp = getAdjustedSaunaTemp(
 					bp.baseMinTemp + levelTempBonus,
 					state.henkiTier,
@@ -354,7 +323,6 @@ export const runGameTick = (state: GameState) => {
 		}
 	});
 
-
 	// --- SOUL-BEARER'S CABIN LOGIC FOR SPECIAL BUILDINGS ---
 	// The Soul-Bearer's Cabin automatically transports dead Ukkos to Spirit Uuni
 	state.specialBuildings.forEach((cabin) => {
@@ -449,12 +417,7 @@ export const runGameTick = (state: GameState) => {
 		const u = { ...ukko };
 
 		// Apply accumulated löyly from auto-bucket and steam ticks
-		const ukkoLoyly = perUkkoLoylyAccumulator.find(
-			(entry) => entry.id === ukko.id,
-		);
-		if (ukkoLoyly) {
-			u.totalLoylyGenerated += ukkoLoyly.amount;
-		}
+		u.totalLoylyGenerated += perUkkoLoyly.get(u.id) ?? 0;
 
 		const sauna = [...updatedSaunas, ...state.specialBuildings].find(
 			(s) => s.id === u.locationId,
@@ -617,10 +580,7 @@ export const runGameTick = (state: GameState) => {
 
 	// --- HERITAGE HUT CLEANUP ---
 	const updatedSpecialBuildings = state.specialBuildings.map((hut) => {
-		if (
-			hut.blueprintKey !== "THE_HERITAGE_HUT" ||
-			!hut.heritageHutState
-		) {
+		if (hut.blueprintKey !== "THE_HERITAGE_HUT" || !hut.heritageHutState) {
 			return hut;
 		}
 

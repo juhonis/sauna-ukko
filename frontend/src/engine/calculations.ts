@@ -1,6 +1,20 @@
 import { type Ukko, type Sauna } from "../types/game";
 
+export const getSteamDuration = (insulationLevel: number) =>
+	1.5 + insulationLevel * 0.5;
+
+// Older saves can have up to 63 seconds left from the previous formula.
+export const getRemainingSteam = (sauna: Sauna) =>
+	Math.max(
+		0,
+		Math.min(
+			sauna.loylyTicksLeft,
+			getSteamDuration(sauna.upgrades.insulationLevel),
+		),
+	);
+
 export interface LoylyDistribution {
+	steamLeft: number;
 	totalLoyly: number;
 	perUkko: Map<string, number>; // ukkoId -> löyly amount
 }
@@ -8,9 +22,21 @@ export interface LoylyDistribution {
 export const calculateLoylyDistribution = (
 	sauna: Sauna,
 	activeUkkos: Ukko[],
+	event: "throw" | "tick",
 ): LoylyDistribution => {
+	// A throw pays out all remaining steam before starting a fresh timer.
+	const remaining = getRemainingSteam(sauna);
+	const seconds = event === "throw" ? remaining : Math.min(1, remaining);
+	const steamLeft =
+		event === "throw"
+			? getSteamDuration(sauna.upgrades.insulationLevel)
+			: remaining - seconds;
 	if (activeUkkos.length === 0) {
-		return { totalLoyly: 0, perUkko: new Map() };
+		return {
+			steamLeft: event === "throw" ? remaining : steamLeft,
+			totalLoyly: 0,
+			perUkko: new Map(),
+		};
 	}
 
 	// Calculate social multiplier
@@ -48,19 +74,25 @@ export const calculateLoylyDistribution = (
 		(sauna.currentTemp / 50) * socialMult * jealousGhostPenalty;
 
 	// Total löyly for this burst/tick
-	const totalLoyly = sauna.baseLoylyBurst * combinedMult * totalPower;
+	const burst = event === "throw" ? sauna.baseLoylyBurst : 0;
+	const steam = seconds * sauna.loylyDecay;
+	const totalLoyly = (burst + steam) * combinedMult * totalPower;
 
 	// Distribute proportionally to each ukko based on their contribution
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
 		const traitBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
+		const stoneBonus = u.traits.includes("StoneTender") ? 1.15 : 1;
 		const ukkoShare =
-			sauna.baseLoylyBurst * combinedMult * ukkoPower * traitBonus;
+			(burst + steam * stoneBonus) *
+			combinedMult *
+			ukkoPower *
+			traitBonus;
 		perUkko.set(u.id, ukkoShare);
 	});
 
-	return { totalLoyly, perUkko };
+	return { steamLeft, totalLoyly, perUkko };
 };
 
 export const calculateSisuReward = (
