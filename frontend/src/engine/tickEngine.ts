@@ -378,6 +378,7 @@ export const runGameTick = (state: GameState) => {
 					if (Math.random() < deathChance || ageFactor >= 1.1) {
 						parent.status = "dead";
 						parent.causeOfDeath = "age";
+						sisuGainedThisTick += calculateSisuReward(parent, "age");
 					}
 				}
 			});

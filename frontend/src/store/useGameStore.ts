@@ -275,12 +275,7 @@ export const useGameStore = create<GameState>()(
 				set((state) => {
 					const ukko = state.ukkos.find((u) => u.id === id);
 					if (ukko && ukko.status === "dead" && ukko.causeOfDeath) {
-						const sisuGain = calculateSisuReward(
-							ukko,
-							ukko.causeOfDeath,
-						);
 						return {
-							sisu: state.sisu + sisuGain,
 							ukkos: state.ukkos.filter((u) => u.id !== id),
 							buriedUkkos: [
 								...state.buriedUkkos,
@@ -667,11 +662,8 @@ export const useGameStore = create<GameState>()(
 					// Calculate sisu for ALL ukkos in the sauna (including already dead)
 					let totalSisuGained = 0;
 					ukkosInSauna.forEach((u) => {
-						const sisuReward = calculateSisuReward(
-							u,
-							u.causeOfDeath || "heat",
-						);
-						totalSisuGained += sisuReward;
+						if (u.status === "dead") return;
+						totalSisuGained += calculateSisuReward(u, "heat");
 					});
 
 					// Prepare all ukkos for burial (set status to dead, clear location)
