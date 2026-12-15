@@ -102,8 +102,8 @@ Entities are born with traits selected from their respective gender pools.
 | **HeavyDrinker** | Neg | 15 | Must drink every 12 ticks or -50% Stamina. |
 | **Stubborn** | Neg | 12 | Cannot be moved out of a hot seat unless fainted. |
 
-### B. Akka (Female) Traits (TBD)
-*Future implementation may include specialized traits like "SteamMistress" or "HerbalHealer".*
+### B. Akka (Female) Traits
+From Draft Prestige I onward, Akkas draw from six positive, one neutral and two negative traits. See [Akka trait weights and first-draw probabilities](../systems/draft-system.md#female-akka-trait-weights).
 
 ---
 

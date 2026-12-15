@@ -7,8 +7,8 @@
 
 ## 1. Recently Fixed/Implemented ✅
 
-### 1.1 Trait System (All Implemented)
-All 8 traits are now implemented and working:
+### 1.1 Ukko Trait Effects
+The table below tracks the eight male traits.
 
 | Trait | Type | Effect | Status |
 |-------|------|--------|--------|
@@ -76,7 +76,9 @@ All 8 traits are now implemented and working:
 | Epic | 150% | 5x | 2 |
 | Legendary | 250% | 20x | 3 |
 
-### 2.5 Trait Weights (Generation Probability)
+### 2.5 Trait Weights
+
+The table below covers male recruits. See [Akka trait weights](systems/draft-system.md#female-akka-trait-weights) for female recruits.
 
 | Trait | Weight | Effect |
 |-------|--------|--------|
@@ -185,7 +187,7 @@ Social Multiplier:
 
 - [ ] **Achievements/Stats** - Track total Ukkos, total Sisu earned
 
-- [ ] **Sauna-akka** - Similar to Ukkos, but different traits
+- [x] **Sauna-akka** - Draft Prestige I unlocks Akkas with nine distinct traits.
   - Breeding: maybe option in public sauna or something
   - New Ukkos/Akkas
     - Higher life-expectancy, possibility to mix traits

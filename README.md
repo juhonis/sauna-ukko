@@ -21,7 +21,7 @@
 ## Key Features
 
 - **Unique Ukkos & Akkas:** Each worker has randomized stats (Health, Stamina, Heat Resistance, Social, Wisdom) and up to 3 unique traits.
-- **Male & Female Traits:** 8 distinct traits for each gender (e.g., **HeatLover**, **IronLungs**, **SocialMist**, **Melancholy**).
+- **Male & Female Traits:** 8 Ukko traits and 9 Akka traits (e.g., **HeatLover**, **IronLungs**, **SocialMist**, **Melancholy**).
 - **Sauna Management:** Buy, upgrade, and burn saunas. Manage heat, auto-rest, and auto-bucket toggles.
 - **Prestige Systems:**
   - **Sisu:** Earned from dead Ukkos. Used for better drafts and special buildings.

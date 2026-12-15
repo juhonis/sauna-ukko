@@ -95,8 +95,8 @@ Ukkos can be either **male** (Ukko) or **female** (Akka). This is a gender field
 - Masochist (neutral)
 - Fragile, HeavyDrinker, Stubborn
 
-**Female Akka Traits:**
-- TBD
+Akkas draw from a [pool of nine traits](#female-akka-trait-weights).
+
 ### Implementation
 
 Add `gender: 'male' | 'female'` field to Ukko interface:
@@ -147,7 +147,19 @@ Ukkos are generated with traits based on their rarity:
 
 ### Female Akka Trait Weights
 
-- TBD
+The nine weights total **110**. For a drafted Akka, the chance of drawing a trait first is its weight divided by 110. After each draw, the generator removes the selected trait and recalculates the total for the remaining pool. Epic and Legendary recruits therefore draw distinct traits.
+
+| Trait | Type | Weight | First draw |
+|-------|------|-------:|-----------:|
+| SteamWhisperer | Positive | 15 | 13.64% |
+| StoneTender | Positive | 12 | 10.91% |
+| HeatKeeper | Positive | 10 | 9.09% |
+| WaterBender | Positive | 15 | 13.64% |
+| SocialMist | Positive | 10 | 9.09% |
+| FaintGuardian | Positive | 12 | 10.91% |
+| RestlessSpirit | Neutral | 10 | 9.09% |
+| JealousGhost | Negative | 18 | 16.36% |
+| Melancholy | Negative | 8 | 7.27% |
 
 ---
 
