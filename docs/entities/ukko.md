@@ -11,10 +11,10 @@ Sauna time is measured in **Ticks**.
 
 ### A. Aging & Natural Death
 Every entity has a `lifeExpectancy` in years (typically 70-100 years).
-* **The "Safe" Period:** Before 80% of `lifeExpectancy`, the entity cannot die of natural causes.
+* **The "Safe" Period:** Up to and including 80% of `lifeExpectancy`, the entity cannot die of natural causes.
 * **The "Golden Years" (Random Death):** Once an entity passes 80% of their life expectancy, every tick has a random chance to trigger natural death.
   * *Formula:* `Math.random() < (Af - 0.8) * 0.05` where $A_f$ is age factor (`ageInTicks / (lifeExpectancy * 12)`).
-* **The Hard Cap:** At 110% of `lifeExpectancy`, the entity dies instantly of old age.
+* **The Hard Cap:** A worker who survives heat damage dies of old age on the first tick that reaches or exceeds 110% of `lifeExpectancy`.
 
 ---
 
@@ -139,20 +139,21 @@ Entities have a `currentDrunkenness` (0-100) that decays by **-1 per tick**.
 ## 9. Tick Engine Logic
 
 ```typescript
-// Per Tick logic for each Entity
-const ageFactor = u.ageInTicks / (u.lifeExpectancy * 12);
+// Heat damage uses age at the start of the tick.
 u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120);
+u.drunkenness = Math.max(0, u.drunkenness - 1);
 
-// Natural Death Check
-if (ageFactor > 0.8) {
-  const deathChance = (ageFactor - 0.8) * 0.05;
-  if (Math.random() < deathChance || ageFactor >= 1.1) {
+// Advance one month before checking for natural death.
+u.ageInTicks += 1;
+const ageFactor = u.ageInTicks / (u.lifeExpectancy * 12);
+if (u.currentHealth <= 0) {
+  triggerDeath(u, 'heat');
+} else {
+  const deathChance = ageFactor > 0.8 ? (ageFactor - 0.8) * 0.05 : 0;
+  if (ageFactor >= 1.1 || Math.random() < deathChance) {
     triggerDeath(u, 'age');
   }
 }
-
-// Drunkenness Decay
-u.drunkenness = Math.max(0, u.drunkenness - 1);
 ```
 
 

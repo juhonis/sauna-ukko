@@ -10,10 +10,10 @@ export interface Ukko {
   traits: UkkoTrait[];     // Random modifiers
   
   // Health & Life
-  lifeExpectancy: number; // The "target" age in ticks
+  lifeExpectancy: number; // Life expectancy in years
   maxHealth: number;      // Current physical limit (can be buffed by items)
   currentHealth: number;
-  ageInTicks: number;     // To track "Old Age" death
+  ageInTicks: number;     // Age in months (12 ticks per year)
   
   // Stats
   heatResist: number;     // Pain tolerance (0.0 to 1.0)

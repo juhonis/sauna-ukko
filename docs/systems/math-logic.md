@@ -17,9 +17,10 @@ Manual and automatic water throws generate an instant burst and start steam prod
 *   **Fainted State:** Triggered when `Stamina <= 0`. 
     *   Fainted Ukkos are **Ineffective** (don't contribute to Löyly).
     *   Fainted Ukkos are **Vulnerable** (take 2x Heat Damage).
-*   **The Aging Factor ($A_f$):** `AgeInTicks / LifeExpectancy`.
-    *   **Over-age:** If $A_f > 1.0$, Ukko takes **double damage** from Heat.
-    *   **Maximum Limit:** If $A_f > 1.15$, the Ukko dies instantly of natural causes.
+*   **Aging factor ($A_f$)** = `ageInTicks / (lifeExpectancy * 12)`. Each tick represents one month, and life expectancy is measured in years.
+    *   **Heat damage** doubles if $A_f > 1.0$ at the start of the tick.
+    *   **Natural death** is checked after age advances by one month, provided the worker still has HP. The chance is zero through 80% of life expectancy. Above 80% and below 110%, the probability per tick is `(ageFactor - 0.8) * 0.05`. For example, at 90% the chance is 0.5% per tick.
+    *   **Maximum lifespan** is reached on the first tick when $A_f \ge 1.1$ (**110%** of life expectancy). Death from old age is then guaranteed.
 
 ## 3. Damage & Death Logic
 *   **Heat Threshold:** Damage starts at > 70°C.
