@@ -1,3 +1,4 @@
+import { getSpaMaineRate } from "../engine/spa";
 import { type Sauna, type Ukko } from "../types/game";
 
 interface TheSpaPanelProps {
@@ -9,10 +10,7 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 	const ukkosInHeat = ukkos.filter(
 		(u) => u.locationId === sauna.id && u.hotSlotIndex !== null,
 	);
-	const currentMaineRate = ukkosInHeat.reduce(
-		(sum, u) => sum + u.social / 10,
-		0,
-	);
+	const currentMaineRate = getSpaMaineRate(ukkosInHeat);
 
 	return (
 		<div className="absolute left-12 top-6 z-30 w-56">
@@ -43,9 +41,9 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 							</span>
 						</div>
 						<p className="text-[9px] text-stone-400 leading-snug">
-							Each Ukko generates{" "}
+							Each active worker generates{" "}
 							<span className="text-stone-300">Social / 10</span>{" "}
-							Maine per tick.
+							Maine per tick, plus SocialMist bonuses.
 						</p>
 					</div>
 
@@ -56,20 +54,22 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 						<p className="text-[10px] text-stone-400 leading-snug">
 							1. Ukkos lose{" "}
 							<span className="text-red-500 font-bold">
-								2 HP/tick
+								{sauna.spaState?.hasMassageTherapy ? 1 : 2}{" "}
+								HP/tick
 							</span>{" "}
 							in Hot Seats.
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
 							2. At <span className="text-red-400">10 HP</span>,
-							they move to Cooling Bench.
+							they stop working and wait for a cooling seat.
 						</p>
 						<p className="text-[10px] text-stone-400 leading-snug">
 							3.{" "}
 							<span className="text-cyan-400 font-bold">
-								5s Recovery
+								5s shared recovery
 							</span>{" "}
-							restores health to 100%.
+							restores full HP. Recovered workers swap with
+							waiting workers.
 						</p>
 					</div>
 				</div>
@@ -78,7 +78,9 @@ export function TheSpaPanel({ sauna, ukkos }: TheSpaPanelProps) {
 				<div className="mt-4 pt-2 border-t border-stone-800 text-center">
 					<span className="inline-flex items-center gap-1.5 px-2 py-1 bg-stone-950 rounded-full text-[8px] font-black text-cyan-500 uppercase border border-cyan-900/30">
 						<span className="w-1 h-1 bg-cyan-500 rounded-full animate-pulse" />
-						Reputation Rising
+						{currentMaineRate > 0
+							? "Reputation Rising"
+							: "No active workers"}
 					</span>
 				</div>
 			</div>

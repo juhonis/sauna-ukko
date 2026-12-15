@@ -1,3 +1,4 @@
+import { runSpaTick } from "./spa";
 import {
 	getCabinOccupant,
 	syncBuildingAssignments,
@@ -15,7 +16,7 @@ import {
 	refreshSaunaTemperatures,
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
-import { type Ukko, type UkkoStatus } from "../types/game";
+import { type Ukko } from "../types/game";
 
 export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
@@ -161,156 +162,20 @@ export const runGameTick = (state: GameState) => {
 		return s;
 	});
 
-	// --- SPA LOGIC FOR SPECIAL BUILDINGS ---
-	// The Spa is stored in specialBuildings, not saunas, so process it separately
-	state.specialBuildings.forEach((spa) => {
-		if (spa.blueprintKey === "THE_SPA") {
-			const ukkosInSpa = state.ukkos.filter(
-				(u) => u.locationId === spa.id,
-			);
-			const hotUkkos = ukkosInSpa.filter(
-				(u) => u.hotSlotIndex !== null && u.status === "in_sauna",
-			);
-			const coolingUkkos = ukkosInSpa.filter(
-				(u) => u.coolSlotIndex !== null && u.status === "cooling_off",
-			);
-
-			// 1. Generate Maine from hot seat Ukkos (Social / 10 per tick)
-			const socialMistCount = hotUkkos.filter((u) =>
-				u.traits.includes("SocialMist"),
-			).length;
-			const socialMistBonus = socialMistCount * hotUkkos.length * 0.1;
-			const totalMaine =
-				hotUkkos.reduce((sum, u) => sum + u.social / 10, 0) +
-				socialMistBonus;
-			if (totalMaine > 0) {
-				state.maine += totalMaine;
-			}
-
-			// 2. Health drain for hot seat Ukkos (2 HP per tick normally, 1 HP with massage therapy)
-			const healthDrain = spa.spaState?.hasMassageTherapy ? 1 : 2;
-			const healthUpdates: {
-				id: string;
-				currentHealth: number;
-				hotSlotIndex: number | null;
-				coolSlotIndex: number | null;
-				status: UkkoStatus;
-			}[] = [];
-
-			// Reserve seats as we go, before the batched health updates take effect.
-			const occupiedCoolSlots = new Set(
-				ukkosInSpa.map((u) => u.coolSlotIndex),
-			);
-			hotUkkos.forEach((ukko) => {
-				const newHealth = Math.max(0, ukko.currentHealth - healthDrain);
-
-				// Auto-eject at 10 HP to cooling bench
-				if (newHealth <= 10 && ukko.currentHealth > 10) {
-					const availableSlot = Array.from({
-						length: spa.coolingSlots,
-					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
-
-					if (availableSlot !== -1) {
-						occupiedCoolSlots.add(availableSlot);
-						healthUpdates.push({
-							id: ukko.id,
-							currentHealth: 10,
-							hotSlotIndex: null,
-							coolSlotIndex: availableSlot,
-							status: "cooling_off",
-						});
-					} else {
-						healthUpdates.push({
-							id: ukko.id,
-							currentHealth: newHealth,
-							hotSlotIndex: ukko.hotSlotIndex,
-							coolSlotIndex: null,
-							status: "in_sauna",
-						});
-					}
-				} else {
-					healthUpdates.push({
-						id: ukko.id,
-						currentHealth: newHealth,
-						hotSlotIndex: ukko.hotSlotIndex,
-						coolSlotIndex: null,
-						status: "in_sauna",
-					});
-				}
-			});
-
-			// Apply all health updates at once
-			if (healthUpdates.length > 0) {
-				state.ukkos = state.ukkos.map((u) => {
-					const update = healthUpdates.find((upd) => upd.id === u.id);
-					return update ? { ...u, ...update } : u;
-				});
-			}
-
-			// 3. Cooling timer logic (5-second global timer)
-			const spaState = spa.spaState || { coolingEndTime: null };
-			const now = Date.now();
-
-			if (coolingUkkos.length > 0) {
-				if (!spaState.coolingEndTime) {
-					spaState.coolingEndTime = now + 5000;
-				}
-
-				if (now >= spaState.coolingEndTime) {
-					const coolingUpdates: {
-						id: string;
-						currentHealth: number;
-						currnetStamina: number;
-						hotSlotIndex: number | null;
-						coolSlotIndex: number | null;
-						status: UkkoStatus;
-					}[] = [];
-
-					// Track occupied hot slots - start with current hot ukkos
-					const occupiedHotSlots = new Set(
-						hotUkkos.map((u) => u.hotSlotIndex),
-					);
-
-					coolingUkkos.forEach((ukko) => {
-						// Find first available slot not occupied by current hot ukkos OR already assigned ukkos
-						const availableSlot = Array.from({
-							length: spa.slots,
-						}).findIndex((_, i) => !occupiedHotSlots.has(i));
-
-						if (availableSlot !== -1) {
-							// Mark this slot as occupied for next iteration
-							occupiedHotSlots.add(availableSlot);
-
-							coolingUpdates.push({
-								id: ukko.id,
-								currentHealth: ukko.maxHealth,
-								currnetStamina: ukko.maxStamina,
-								hotSlotIndex: availableSlot,
-								coolSlotIndex: null,
-								status: "in_sauna",
-							});
-						}
-						// If no slot available, ukko stays in cooling (no update)
-					});
-
-					if (coolingUpdates.length > 0) {
-						state.ukkos = state.ukkos.map((u) => {
-							const update = coolingUpdates.find(
-								(upd) => upd.id === u.id,
-							);
-							return update ? { ...u, ...update } : u;
-						});
-					}
-
-					spaState.coolingEndTime = null;
-				}
-			} else {
-				spaState.coolingEndTime = null;
-			}
-
-			spa.spaState = spaState;
-		}
-	});
+	const spa = state.specialBuildings.find(
+		(b) => b.blueprintKey === "THE_SPA",
+	);
+	if (spa) {
+		const result = runSpaTick(spa, state.ukkos, now);
+		state = {
+			...state,
+			maine: state.maine + result.maine,
+			ukkos: result.ukkos,
+			specialBuildings: state.specialBuildings.map((b) =>
+				b === spa ? result.spa : b,
+			),
+		};
+	}
 
 	// --- SOUL-BEARER'S CABIN LOGIC FOR SPECIAL BUILDINGS ---
 	// The Soul-Bearer's Cabin automatically transports dead Ukkos to Spirit Uuni

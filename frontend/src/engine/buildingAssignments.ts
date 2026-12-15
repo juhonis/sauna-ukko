@@ -1,3 +1,4 @@
+import { syncSpaTimer } from "./spa";
 import type { Sauna, Ukko } from "../types/game";
 import { syncHutParents } from "./heritageHut";
 
@@ -8,6 +9,8 @@ export function getCabinOccupant(cabin: Sauna, ukkos: Ukko[]) {
 // Reconcile assignments after moves, deaths and loading older saves.
 export function syncBuildingAssignments(buildings: Sauna[], ukkos: Ukko[]) {
 	return buildings.map((building) => {
+		if (building.blueprintKey === "THE_SPA")
+			return syncSpaTimer(building, ukkos, Date.now());
 		if (building.blueprintKey === "THE_HERITAGE_HUT")
 			return syncHutParents(building, ukkos);
 		if (building.blueprintKey !== "SOUL_BEARER_CABIN") return building;

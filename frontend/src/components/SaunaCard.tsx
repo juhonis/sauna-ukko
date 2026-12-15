@@ -1,3 +1,4 @@
+import { getSpaMaineRate } from "../engine/spa";
 import { useState } from "react";
 import { type Sauna, type Ukko } from "../types/game";
 import { useGameStore } from "../store/useGameStore";
@@ -617,13 +618,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 										</span>
 										<span className="text-[8px] font-black text-cyan-400">
 											+
-											{ukkosInHeat
-												.reduce(
-													(sum, u) =>
-														sum + u.social / 10,
-													0,
-												)
-												.toFixed(1)}
+											{getSpaMaineRate(
+												ukkosInHeat,
+											).toFixed(1)}
 											/s
 										</span>
 									</div>

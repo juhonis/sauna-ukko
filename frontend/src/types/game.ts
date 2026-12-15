@@ -166,6 +166,7 @@ export interface Sauna {
 	// Spa-specific state (only used by THE_SPA)
 	spaState?: {
 		coolingEndTime: number | null;
+		readyIds?: string[]; // Recovered workers waiting for a hot seat
 		hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
 	};
 

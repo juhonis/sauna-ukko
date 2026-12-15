@@ -5,14 +5,10 @@
 The Spa does not generate Löyly. Instead, it generates **Maine (Reputation)**.
 
 ### A. Generation Logic
-*   **The Hot Seats (4 Slots):**
-    *   **Maine Generation:** Each Ukko generates `Social_Stat / 10` Maine per tick.
-    *   **Health Drain:** Ukkos in these slots lose **2 HP per tick** (ignoring heat resistance).
-    *   **Auto-Eject:** When an Ukko hits **10 HP**, they are automatically moved to the Spa's internal **Cooling Bench**.
-*   **The Cooling Bench (4 Slots):**
-    *   **Recovery:** A fixed **5-second global timer**. 
-    *   **Result:** After 5 seconds, the Ukko’s `currentHealth` is restored to **100%** and moved back to Hot Slot.
-
+*   **Hot seats (4):** Each active worker generates `Social / 10` Maine per tick. Each active SocialMist worker adds 0.1 Maine per active worker, including themselves. Workers then lose 2 HP, or 1 HP with Massage Therapy, regardless of heat resistance.
+*   **Waiting at 10 HP:** Workers move to a free cooling seat. If the bench is full, they wait in their hot seats and retry every tick. Waiting workers take no Spa damage and contribute no Maine or SocialMist bonus. Normal aging continues.
+*   **Cooling bench (4):** The first arrival starts a shared **5-second timer** immediately. Workers joining before the deadline share the remaining time. When the timer ends, everyone cooling recovers full health.
+*   **Rotation:** Recovered workers swap with waiting workers or return to open hot seats. If neither is available, they stay ready on the bench. Workers who enter cooling during a swap start a fresh cycle.
 
 ### B. The Maine Shop (Village Office)
 Maine is spent on global infrastructure:
