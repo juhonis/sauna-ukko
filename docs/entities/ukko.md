@@ -103,6 +103,8 @@ Drafted workers draw from their respective gender pools. Male recruits can draw 
 ### B. Akka (Female) Traits
 From Draft Prestige I onward, Akkas draw from six positive, one neutral and two negative traits. See [Akka trait weights and first-draw probabilities](../systems/draft-system.md#female-akka-trait-weights).
 
+**RestlessSpirit** checks at each full minute of unpaused game time (ticks 60, 120, 180, …). All bearers share this schedule. Each living, assigned bearer who is free to move picks a random other sauna with a free cooling slot and starts cooling there. Locked Heritage Hut parents stay put. If no slot is available, the worker waits until the next check.
+
 ---
 
 ## 7. Sisu Reward System

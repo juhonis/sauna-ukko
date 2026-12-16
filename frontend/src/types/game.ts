@@ -23,7 +23,7 @@ export type UkkoTrait =
 	| "WaterBender" // Local water cooldown -1s, up to 2 active WaterBenders
 	| "SocialMist" // +1 effective Social per active bearer in the sauna
 	| "FaintGuardian" // +50% stamina recovery for cooling workers while active, non-stacking
-	| "RestlessSpirit" // Attempts to move to another cooling bench every 720 global ticks
+	| "RestlessSpirit" // Attempts to move to another cooling bench every 60 global ticks
 	| "JealousGhost" // -50% sauna Löyly with another active female
 	| "Melancholy"; // -50% Social, +50% Wisdom
 

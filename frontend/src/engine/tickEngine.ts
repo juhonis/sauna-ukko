@@ -3,7 +3,7 @@ import {
 	getCabinOccupant,
 	syncBuildingAssignments,
 } from "./buildingAssignments";
-import { isLockedParent } from "./heritageHut";
+import { moveRestlessSpirits } from "./restlessSpirit";
 import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
@@ -22,6 +22,7 @@ export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
 	let sisuGainedThisTick = 0;
 	const now = Date.now();
+	const nextTick = state.totalTicks + 1;
 
 	// Accumulator for per-ukko löyly generated this tick
 	const perUkkoLoyly = new Map<string, number>();
@@ -400,52 +401,20 @@ export const runGameTick = (state: GameState) => {
 		if (causeOfDeath) {
 			u.status = "dead";
 			u.causeOfDeath = causeOfDeath;
-			u.deathTick = state.totalTicks + 1;
+			u.deathTick = nextTick;
 			u.yardPosition = null;
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
 		}
 
-		// D. RestlessSpirit tries another sauna’s cooling bench on global ticks 0, 720, 1440, ...
-		if (
-			u.traits.includes("RestlessSpirit") &&
-			!isLockedParent(u, sauna) &&
-			u.locationId &&
-			u.status !== "dead" &&
-			state.totalTicks % 720 === 0
-		) {
-			const otherSaunas = state.saunas.filter(
-				(s) => s.id !== u.locationId,
-			);
-			if (otherSaunas.length > 0) {
-				// Shuffle for randomness
-				const shuffledSaunas = otherSaunas.sort(
-					() => Math.random() - 0.5,
-				);
-				for (const sauna of shuffledSaunas) {
-					const ukkosInSauna = state.ukkos.filter(
-						(ukko) => ukko.locationId === sauna.id,
-					);
-					const occupiedCoolSlots = new Set(
-						ukkosInSauna
-							.filter((ukko) => ukko.coolSlotIndex !== null)
-							.map((ukko) => ukko.coolSlotIndex),
-					);
-					const availableCoolSlot = Array.from({
-						length: sauna.coolingSlots,
-					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
-					if (availableCoolSlot !== -1) {
-						u.locationId = sauna.id;
-						u.hotSlotIndex = null;
-						u.coolSlotIndex = availableCoolSlot;
-						u.status = "cooling_off";
-						break;
-					}
-				}
-			}
-		}
-
 		return u;
 	});
+
+	moveRestlessSpirits(
+		nextTick,
+		updatedUkkos,
+		updatedSaunas,
+		state.specialBuildings,
+	);
 
 	// Clear assignments after death or automatic movement.
 	const updatedSpecialBuildings = syncBuildingAssignments(
@@ -457,7 +426,7 @@ export const runGameTick = (state: GameState) => {
 
 	return {
 		...state,
-		totalTicks: state.totalTicks + 1,
+		totalTicks: nextTick,
 		loyly: state.loyly + loylyAfterMultiplier,
 		sisu: state.sisu + sisuGainedThisTick,
 		saunas: updatedSaunas,
