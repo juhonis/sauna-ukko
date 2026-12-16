@@ -61,7 +61,7 @@ export interface CoolingZone {
 export interface GameState {
   // Currencies
   loyly: number;          // Used for Saunas, Zones, and standard Items
-  sisu: number;           // Used for Recruiting Ukkos and Permanent Upgrades
+  sisu: number;           // Spent on draft refreshes and Draft Prestige
   
   ukkos: Ukko[];
   saunas: Sauna[];

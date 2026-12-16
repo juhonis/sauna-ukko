@@ -5,8 +5,8 @@
 2.  **Heat:** Assign an Ukko to a sauna and set the target temperature with the slider. The sauna heats or cools toward that target at its own rate. Throwing water generates Löyly without changing the temperature.
 3.  **Manage:** Balance Heat vs. Health. Use Items (Beer/Sausage) or Cool-off (Ice bath) to keep them alive.
 4.  **Produce:** Higher heat + More Ukkos = Massive Löyly generation.
-5.  **Prestige:** When an Ukko dies or is "Retired," gain **Sisu**.
-6.  **Empower:** Use Sisu to buy permanent upgrades and better Ukko drafts.
+5.  **Prestige:** Earn **Sisu** when a worker dies.
+6.  **Empower:** Spend Sisu on Public Sauna refreshes and Draft Prestige.
 
 ---
 
@@ -53,16 +53,9 @@ The game world is divided into "Lots." You buy a Lot and build a Sauna on it.
 ---
 
 ## 5. The "Sisu" Prestige System
-Sisu is the permanent currency. You don't lose it when you "reset" or when Ukkos die.
-*   **How to get it:** 
-    *   When an Ukko dies of old age.
-    *   When an Ukko dies of heatstroke
-    *   When an Ukko performs a "Heroic Sit" (surviving 100°C for X minutes).
-*   **Sisu Shop Upgrades:**
-    *   *Thicker Walls:* Saunas retain heat longer.
-    *   *Better Ladles:* +% Löyly per click.
-    *   *Gene Editing:* New Ukkos have +10% base stats.
-    *   *Unlocked Slots:* Increase the number of Ukkos you can have at once.
+Workers earn [Sisu](systems/prestige-sisu.md) for the village on death. The Soul-Bearer also earns a delivery bonus. Players spend Sisu on draft refreshes and Draft Prestige. Both the balance and prestige levels survive worker deaths and reloads. A hard reset clears the save.
+
+One [tentative Public Sauna design](systems/prestige-sisu.md#public-sauna-upgrades) would let players unlock upgrades with Sisu and toggle them before each draft. The [earlier Sisu Tree](systems/prestige-sisu.md#earlier-sisu-tree-ideas) and [Heroic Sit](systems/prestige-sisu.md#heroic-sit) are also unimplemented ideas.
 
 ---
 

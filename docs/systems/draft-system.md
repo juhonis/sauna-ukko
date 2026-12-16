@@ -5,6 +5,8 @@ The Public Sauna starts with three Volunteer candidates and three free Volunteer
 
 **Refreshes are manual.** Select a draft tier to replace all remaining candidates with three new ones. The board stays empty after you recruit the last candidate until you choose a tier. Waiting never refreshes the board or restores free rolls.
 
+**Tentative idea.** [Public Sauna upgrades](prestige-sisu.md#public-sauna-upgrades) could let players unlock bonuses with Sisu and toggle them before each roll. These controls are unavailable in the current game.
+
 ---
 
 ## Draft Tiers

@@ -158,11 +158,7 @@ Social Multiplier:
 - [ ] **Auto-Drink Toggle** - Consumes alcohol automatically
   - Exists in Ukko type but no logic
   
-- [ ] **Sisu Upgrades** - Permanent meta-progression
-  - Thicker Ladles: +Base Burst
-  - Sisu Spirit: +Life Expectancy
-  - Iron Heart: Reduce fainted vulnerability
-  - Gene Editing: +Base Stats
+- **Sisu upgrades (tentative)** — [Public Sauna upgrades](systems/prestige-sisu.md#public-sauna-upgrades) could let players toggle Saunahattu, Saunasukat and Saunakalja before each roll. The [earlier Sisu Tree ideas](systems/prestige-sisu.md#earlier-sisu-tree-ideas) remain available for reference. Neither system is implemented.
 
 - [ ] **Zone Types** - Lake-side and Snow-field zones
   - Different bonuses to cooling/recovery
