@@ -1,71 +1,48 @@
 # Sauna-Ukko
 
+[Play Sauna-Ukko](https://sauna-ukko.pages.dev) · [Game design](docs/GDD_Main.md) · [Development guide](frontend/README.md)
 
-**Sauna-Ukko** is an idle sauna management simulator set in the Finnish countryside. Recruit unique sauna workers (Ukkos & Akkas), manage your saunas, and balance heat against health to generate massive amounts of **Löyly** (steam). Earn **Sisu** when Ukkos die and spend it on better drafts. Use **Löyly** to build special structures.
+Build a sauna village in the Finnish countryside. Recruit Ukkos and Akkas, throw water on hot stones, and decide how long each worker can stay in the heat. Hotter saunas produce more **Löyly**, but pushing workers too far can cost them their lives.
 
-## [Play Now](https://sauna-ukko.pages.dev)
+## Your first sauna
 
-## Screenshots
+1. Spend your starting 100 Löyly on **Old Rusty Electric** in the Sauna Shop. Click a free spot on the Village Map to place it.
+2. Open **Public Sauna**, recruit a worker and drag them from the Yard to a hot seat.
+3. Set the target temperature and click the heater when it’s ready. Each throw produces a burst of Löyly followed by steam.
+4. Buy a cooling seat under **Upgrades**. Move tired workers there to recover health and stamina. The Yard provides no recovery.
 
-![Sauna-Ukko Gameplay Screenshot](./assets/screenshot-gameplay.png)
+Press **Space** to pause or resume. The game saves automatically in the current browser. See the [interface guide](docs/technical/ui-layout-plan.md) for controls and unlocks.
 
-## Core Gameplay Loop
+## Growing the village
 
-1.  **Draft:** Recruit new Ukkos from the **Public Sauna**.
-2.  **Heat:** Assign workers to a sauna and use the slider to set the target temperature. Throw water on the stones to generate Löyly.
-3.  **Manage:** Balance heat vs. health. Ukkos will faint if their stamina hits zero. Move them to cooling slots to recover.
-4.  **Produce:** Higher heat + more Ukkos = massive Löyly generation.
-5.  **Prestige:** When an Ukko dies, gain **Sisu** based on their lifetime Löyly and age.
-6.  **Empower:** Spend Sisu to upgrade your Public Sauna drafts. Build the Heritage Hut for 200,000 Löyly.
+- Spend **Löyly** on seven sauna designs, special buildings, bigger benches and automation. Auto-Bucket throws water and Auto-Rest moves tired workers to cooling seats.
+- Earn **Sisu** when workers die. Spend it on draft refreshes and Draft Prestige to improve future recruits and unlock Akkas.
+- Build the **Heritage Hut** to raise heirs. Drafted workers can have up to three traits. Heirs can inherit more than three and combine traits from both parents’ pools.
+- Earn **Maine** at the Spa. Holding it boosts village Löyly income. Spending it can expand the map or unlock Massage Therapy.
+- Bring deceased workers to the **Spirit Uuni** to earn **Henki** for sauna tier upgrades. The Soul-Bearer’s Cabin automates deliveries.
 
-## Key Features
+## Run locally
 
-- **Unique Ukkos & Akkas:** Drafted workers have randomized stats (Health, Stamina, Heat Resistance, Social, Wisdom) and up to three unique traits. Heirs can inherit more than three.
-- **Male & Female Traits:** Ukkos draw from seven traits and one empty result. Akkas draw from nine traits. Heirs can inherit traits from both pools.
-- **Sauna Management:** Buy, upgrade, and burn saunas. Manage heat, auto-rest, and auto-bucket toggles.
-- **Prestige Systems:**
-  - **Sisu:** Earned from dead Ukkos. Used for draft refreshes and Public Sauna prestige.
-  - **Maine:** Reputation from the Spa. Provides a global Löyly multiplier.
-  - **Henki:** Spirit points from the Spirit Uuni. Used for permanent blueprint ascension.
-- **Special Buildings:** Unlock powerful structures like **The Spa**, **Spirit Uuni**, **Heritage Hut** (for breeding), and the **Soul-Bearer's Cabin**.
-- **Drag & Drop Interface:** Intuitively manage your workers and buildings on the Village Map.
+Use Node.js 24 and npm for the development and test commands below. The application and its lockfile are in [frontend](frontend/).
 
-## Tech Stack
-
-- **Frontend:** React + Vite + TypeScript
-- **State Management:** Zustand
-- **UI:** Tailwind CSS + shadcn/ui
-- **Renderer:** Phaser (for sauna visuals)
-- **Deployment:** Cloudflare Pages
-
-## Development
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
-- [npm](https://www.npmjs.com/) or [pnpm](https://pnpm.io/)
-
-### Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/your-username/sauna-ukko.git
-cd sauna-ukko
-
-# Install dependencies (from the frontend directory)
-cd frontend
-npm install
-
-# Start the development server
+```sh
+git clone https://github.com/juhonis/sauna-ukko.git
+cd sauna-ukko/frontend
+npm ci
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Open the local URL printed by Vite, usually `http://localhost:5173`. To run the regression tests from `frontend/`, use `node --test tests/*.test.mjs`.
 
-### Detailed Design Docs
+The game uses React, TypeScript, Zustand, Tailwind CSS and dnd-kit. Vite builds the static site for Cloudflare Pages. The [development guide](frontend/README.md) covers the source layout, tests, static checks and production build.
 
-For in-depth game design documentation, balance values, and technical architecture, see the [`/docs`](./docs) directory.
+## Project documentation
+
+- [Game design and architecture](docs/GDD_Main.md)
+- [Workers](docs/entities/ukko.md), [saunas](docs/entities/saunas.md) and [special buildings](docs/entities/special-buildings.md)
+- [Drafting](docs/systems/draft-system.md), [economy](docs/systems/economy.md) and [Sisu rewards](docs/systems/prestige-sisu.md)
+- [Data models](docs/technical/data-models.md), [state management](docs/technical/state-management.md) and [drag and drop](docs/technical/dnd-architecture.md)
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+[MIT](LICENSE)
