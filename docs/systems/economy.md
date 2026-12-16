@@ -19,7 +19,7 @@ The economy of Sauna Ukko is built on four distinct currencies, each representin
 *The "Soul" Currency of the Living.*
 
 - **Source:** The game awards standard Sisu once, immediately upon an Ukko’s death.
-    - **Calculation:** Based on rarity, age, and cause of death (Heat death provides a bonus reward).
+    - **Calculation:** The [death reward](prestige-sisu.md#death-reward-formula) depends on lifetime Löyly, rarity, age, cause of death and SisuSpirit.
     - **Transport bonus:** The Soul-Bearer earns a separate Wisdom-based Sisu bonus when delivering a body to the Spirit Uuni.
 - **Usage:**
     - **Drafting:** Refreshing the Public Sauna draft board (tiered rolls: Volunteer, Hero, Legend, Grandmaster).

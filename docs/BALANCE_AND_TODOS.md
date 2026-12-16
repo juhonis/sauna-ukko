@@ -99,22 +99,7 @@ The table below covers male recruits. See [Akka trait weights](systems/draft-sys
 
 ### 2.6 Sisu Formula
 
-```
-Sisu = Floor(Total_Loyly_Generated / 100) × Rarity_Multiplier × Age_Multiplier × Death_Cause_Multiplier × Trait_Multiplier
-```
-
-**Age Multiplier:**
-- **≤ 40 years:** 1.0x
-- **> 40 years:** `1.0 + ((Age - 40) × 0.02)`
-
-**Death Cause Multiplier:**
-- Heatstroke: 1.5x
-- Old Age: 1.0x
-
-**Trait Multiplier:**
-- SisuSpirit: ×1.5
-
-**Minimum:** 1 Sisu per death
+The [death reward formula](systems/prestige-sisu.md#death-reward-formula) applies rarity, age, cause of death and SisuSpirit to each complete 100 lifetime Löyly. The game rounds the combined reward down to a whole number and awards at least 1 Sisu.
 
 ### 2.7 Heat & Damage
 

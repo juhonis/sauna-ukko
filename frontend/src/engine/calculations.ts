@@ -1,4 +1,4 @@
-import { type Ukko, type Sauna } from "../types/game";
+import type { Ukko, Sauna } from "../types/game";
 
 // Market Reach affects the village payout only, after XP and worker shares.
 export const getMaineBonusPercent = (maine: number) => maine * 0.01;
@@ -122,7 +122,10 @@ export const calculateLoylyDistribution = (
 };
 
 export const calculateSisuReward = (
-	ukko: Ukko,
+	ukko: Pick<
+		Ukko,
+		"totalLoylyGenerated" | "ageInTicks" | "rarity" | "traits"
+	>,
 	causeOfDeath: "heat" | "age",
 ): number => {
 	const rarityMultipliers = {
@@ -132,27 +135,19 @@ export const calculateSisuReward = (
 		Legendary: 20,
 	};
 
-	// Age Multiplier: Age ≤ 40 = 1.0, Age > 40 = 1.0 + ((age - 40) * 0.02)
-	const ageInYears = ukko.ageInTicks / 12;
-	let ageFactor: number;
-	if (ageInYears <= 40) {
-		ageFactor = 1.0;
-	} else {
-		ageFactor = 1.0 + (ageInYears - 40) * 0.02;
-	}
-
-	// Heat Multiplier
-	const heatMult = causeOfDeath === "heat" ? 1.5 : 1.0;
-
 	const baseSisu = Math.floor(ukko.totalLoylyGenerated / 100);
-	let finalSisu = Math.floor(
-		baseSisu * rarityMultipliers[ukko.rarity] * ageFactor * heatMult,
-	);
+	const heatMult = causeOfDeath === "heat" ? 1.5 : 1;
+	const traitMult = ukko.traits.includes("SisuSpirit") ? 1.5 : 1;
 
-	// SisuSpirit trait
-	if (ukko.traits.includes("SisuSpirit")) {
-		finalSisu = finalSisu * 1.5;
-	}
-
-	return Math.max(1, finalSisu);
+	// +2% per year after 40 is +1/600 per month. Divide last to avoid
+	// rounding an exact whole reward down by one due to floating-point error.
+	const bonusMonths = Math.max(0, ukko.ageInTicks - 40 * 12);
+	const reward =
+		(baseSisu *
+			rarityMultipliers[ukko.rarity] *
+			heatMult *
+			traitMult *
+			(600 + bonusMonths)) /
+		600;
+	return Math.max(1, Math.floor(reward));
 };

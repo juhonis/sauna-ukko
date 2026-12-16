@@ -3,22 +3,25 @@
 Sisu is the permanent currency earned through the life and death of your Sauna-Ukkos.
 
 ## 1. Earning Sisu
-Sisu is awarded only when an Ukko dies.
+Each death awards at least **1 Sisu** immediately. The [Soul-Bearer’s transport bonus](../entities/special-buildings.md#b-the-bearers-honor-bonus-sisu) is separate from the death reward.
 
-**The Formula:**
-`Sisu_Earned = Max(1, Floor(Total_Loyly_Generated / 100) * Rarity_Multiplier * Death_Bonus)`
+### Death reward formula
 
-*Note: Every Ukko's death is worth at least 1 Sisu, regardless of performance.*
+Each complete 100 lifetime Löyly contributes one base point. Use the worker’s lifetime production before the Market Reach bonus. Apply all four multipliers to the base, then round the product down once and enforce the minimum.
 
-### A. Rarity Multiplier
-*   **Common:** 1x
-*   **Rare:** 2x
-*   **Epic:** 5x
-*   **Legendary:** 20x
+```text
+base = floor(totalLoylyGenerated / 100)
+reward = max(1, floor(base × rarity × age × cause × trait))
+```
 
-### B. Death Bonus (The "Sacrifice")
-*   **Natural Causes (Old Age):** 1.0x (No bonus).
-*   **Glorious Sacrifice (Heatstroke):** 1.5x (Died from health reaching 0 while in the sauna).
+| Multiplier | Value |
+| --- | --- |
+| Rarity | Common ×1, Rare ×2, Epic ×5, Legendary ×20 |
+| Age | ×1 through age 40, then add 0.02 per year. Each month past 40 adds 1/600 to the multiplier. |
+| Cause | Old age ×1, heat ×1.5 |
+| Trait | SisuSpirit ×1.5, otherwise ×1 |
+
+For example, a 50-year-old Common worker with SisuSpirit who dies from heat after generating 150 Löyly earns **2 Sisu**. The base is 1 and the product is `1 × 1 × 1.2 × 1.5 × 1.5 = 2.7`.
 
 ## 2. Spending Sisu
 Sisu is used for permanent meta-progression that persists even if you lose all your Ukkos.

@@ -114,19 +114,8 @@ From Draft Prestige I onward, Akkas draw from six positive, one neutral and two 
 2. **Old Age (`age`):** Random roll after 80% life expectancy or hitting 110% cap.
 
 ### B. The Sisu Formula
-$$
-\text{Total Sisu} = \text{Floor}(\frac{\text{Total Loyly Generated}}{100}) \times \text{TraitBonus} \times M_{age} \times M_{heat}
-$$
 
-**Age Multiplier ($M_{age}$):**
-| Age at Death | Multiplier |
-| :--- | :--- |
-| **≤ 40 years** | 1.0x |
-| **> 40 years** | 1.0 + ((Age - 40) × 0.02) |
-
-**Cause of Death Multiplier ($M_{heat}$):**
-* **Died of Heatstroke:** 1.5x (Glorious Sacrifice)
-* **Died of Old Age:** 1.0x
+The [death reward formula](../systems/prestige-sisu.md#death-reward-formula) applies rarity, age, cause of death and SisuSpirit to each complete 100 lifetime Löyly. The game rounds the combined reward down to a whole number and awards at least 1 Sisu.
 
 ---
 
