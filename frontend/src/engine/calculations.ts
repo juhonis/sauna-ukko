@@ -89,22 +89,15 @@ export const calculateLoylyDistribution = (
 				.some((u) => !u.traits.includes("JealousGhost")));
 	const jealousGhostPenalty = hasJealousGhost && hasOtherFemale ? 0.5 : 1.0;
 
-	// Calculate total ukko power
-	const totalPower = activeUkkos.reduce(
-		(acc, u) => acc + (1 + u.wisdom * 0.03),
-		0,
-	);
-
 	// Combined multiplier: heat * social * JealousGhost
 	const combinedMult =
 		(sauna.currentTemp / 50) * socialMult * jealousGhostPenalty;
 
-	// Total löyly for this burst/tick
 	const burst = event === "throw" ? sauna.baseLoylyBurst : 0;
 	const steam = seconds * sauna.loylyDecay;
-	const totalLoyly = (burst + steam) * combinedMult * totalPower;
 
-	// SteamWhisperer and StoneTender increase lifetime credit only.
+	// Sauna production includes each worker's bonuses before Maine applies.
+	let totalLoyly = 0;
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
@@ -116,6 +109,7 @@ export const calculateLoylyDistribution = (
 			ukkoPower *
 			traitBonus;
 		perUkko.set(u.id, ukkoShare);
+		totalLoyly += ukkoShare;
 	});
 
 	return { steamLeft, totalLoyly, perUkko };

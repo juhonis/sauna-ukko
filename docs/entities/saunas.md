@@ -220,14 +220,18 @@ Count only levels already purchased for that upgrade. Auto-Löyly and Auto-Rest 
 ```
 socialMult = avgSocial > 7 ? 1.2 : avgSocial < 3 ? 0.8 : 1.0
 heatMult = currentTemp / 50
-combinedMult = heatMult * socialMult
-totalUkkoPower = sum of (1 + ukko.wisdom * 0.03) for all active Ukkos
-
+combinedMult = heatMult * socialMult * jealousGhostPenalty
 steamDuration = 1.5 + 0.5 * insulationLevel
-steamPerSecond = loylyDecay * combinedMult * totalUkkoPower
-throwLoyly = baseLoylyBurst * combinedMult * totalUkkoPower + secondsLeft * steamPerSecond
-tickLoyly = min(1, secondsLeft) * steamPerSecond
+
+For each active worker:
+  power = (1 + worker.wisdom * 0.03) * combinedMult
+  burst = baseLoylyBurst * power * steamWhispererMult
+  steamPerSecond = loylyDecay * power * steamWhispererMult * stoneTenderMult
+  throwLoyly = burst + secondsLeft * steamPerSecond
+  tickLoyly = min(1, secondsLeft) * steamPerSecond
 ```
+
+The sauna earns the sum of all active workers’ contributions toward leveling. Each worker receives their own contribution as lifetime Löyly. Maine applies only to the village payout.
 
 ### Log Insulation and residual steam
 
@@ -236,6 +240,10 @@ Manual and automatic throws pay out the remaining steam once at the current prod
 At level 10, each throw starts 6.5 seconds of steam. After five seconds at 20 Löyly/s, the next throw pays an extra 30 Löyly for the remaining 1.5 seconds. Premium Stones still add 1 to the base steam rate per level.
 
 ### Wisdom & Trait Modifiers
+- **SteamWhisperer** multiplies the bearer’s burst and steam production by 1.10.
+- **StoneTender** multiplies only the bearer’s steam production by 1.15, including residual steam paid on a new throw.
+- **Stacking** applies separately to each worker. A worker with both traits produces 10% more burst and 26.5% more steam (`1.10 × 1.15 = 1.265`). Each missing trait has a multiplier of 1.
+- **JealousGhost** halves sauna production when an active bearer shares the sauna with another active female worker. Otherwise the penalty multiplier is 1.
 - **Wisdom:** `BaseWisdom + Floor(AgeInTicks / 120)` (+1 per 10 years)
 - **Masochist Trait:** When Health < 50%, gains +6.67 wisdom (+20% Löyly)
 

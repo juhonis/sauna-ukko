@@ -17,8 +17,8 @@ export type UkkoTrait =
 	| "HeavyDrinker" // Inactive legacy trait, still inheritable from older workers
 	| "Stubborn" // Cannot be moved out of hot seat unless fainted
 	// Female Akka traits
-	| "SteamWhisperer" // +10% personal lifetime Löyly credit
-	| "StoneTender" // +15% personal Löyly credit from steam
+	| "SteamWhisperer" // +10% personal burst and steam production
+	| "StoneTender" // +15% personal steam production
 	| "HeatKeeper" // -20% sauna stamina drain per active bearer, capped at 80%
 	| "WaterBender" // Local water cooldown -1s, up to 2 active WaterBenders
 	| "SocialMist" // +1 effective Social per active bearer in the sauna
@@ -39,8 +39,8 @@ export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	HeavyDrinker: "Drink every 12 ticks or -50% Stamina (not yet implemented)",
 	Stubborn: "Cannot be moved from hot seat unless fainted",
 	// Female traits
-	SteamWhisperer: "+10% Löyly generation in sauna",
-	StoneTender: "+15% steam tick löyly",
+	SteamWhisperer: "This worker produces 10% more Löyly from water bursts and steam.",
+	StoneTender: "This worker produces 15% more Löyly from steam, including steam left on the next throw.",
 	HeatKeeper:
 		"Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
 	WaterBender:

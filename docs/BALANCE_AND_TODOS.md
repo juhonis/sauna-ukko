@@ -120,24 +120,13 @@ damage = (CurrentHeat × 0.02) × max(0, 1 - Total_HeatResist)
 
 ### 2.8 Löyly Generation
 
-**Water Throw Burst:**
-```
-Burst = Base_Burst × (Current_Temp / 50) × Social_Multiplier × Total_Wisdom_Power
+[Sauna production](entities/saunas.md#löyly-generation-formula) sums individual contributions before Maine applies. Each active worker contributes according to Wisdom, temperature, the sauna’s Social multiplier and any JealousGhost penalty.
 
-Social Multiplier:
-- Avg Social < 3: 0.8x
-- Avg Social 3-7: 1.0x
-- Avg Social > 7: 1.2x
-```
-
-**Steam Ticks:**
-- Duration in seconds: `1.5 + 0.5 × insulationLevel` (6.5 seconds at level 10)
-- A new throw pays out [residual steam](entities/saunas.md#log-insulation-and-residual-steam) before resetting the timer.
-- Per second (prorated for a partial tick): `Loyly_Decay × Heat_Multiplier × Social_Multiplier × Total_Wisdom_Power`
-
-**Wisdom & Trait Modifiers:**
-- Base: `1 + (wisdom × 0.03)` per Ukko
-- Masochist: When Health < 50%, +6.67 wisdom (+20% bonus)
+- **Wisdom** gives each worker a multiplier of `1 + wisdom × 0.03`. Masochist adds 6.67 Wisdom below half health.
+- **Social** multiplies production by 0.8 below an effective average of 3, by 1.2 above 7 and by 1 otherwise.
+- **SteamWhisperer** increases the bearer’s burst and steam by 10%.
+- **StoneTender** increases the bearer’s steam by 15%. Both traits together grant +26.5% steam and +10% burst.
+- **Log Insulation** gives `1.5 + 0.5 × insulationLevel` seconds of steam per throw. Partial ticks pay proportionally. A new throw pays any remaining steam with the same trait bonuses.
 
 ---
 
