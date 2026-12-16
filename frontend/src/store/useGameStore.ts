@@ -922,7 +922,7 @@ export const useGameStore = create<GameState>()(
 					villageGridCols: state.villageGridCols,
 				};
 			},
-			// Ensure the game starts PAUSED when loading a save
+			// The merged state retains the saved pause setting.
 			onRehydrateStorage: () => {
 				console.log("Store rehydration started...");
 				return (state, error) => {
