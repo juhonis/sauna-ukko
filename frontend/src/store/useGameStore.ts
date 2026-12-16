@@ -31,6 +31,7 @@ import {
 	calculateLoylyDistribution,
 	getMaineMultiplier,
 	getWaterThrowState,
+	restoreSavedWisdom,
 } from "../engine/calculations";
 import {
 	YARD_CONFIG,
@@ -883,6 +884,7 @@ export const useGameStore = create<GameState>()(
 					...current,
 					...(persisted as Partial<GameState>),
 				};
+				state.ukkos = state.ukkos.map(restoreSavedWisdom);
 				return {
 					...state,
 					saunas: state.saunas.map((sauna) =>

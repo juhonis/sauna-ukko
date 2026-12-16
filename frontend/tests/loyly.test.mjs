@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateLoylyDistribution } from "../src/engine/calculations.ts";
+import { calculateLoylyDistribution, restoreSavedWisdom } from "../src/engine/calculations.ts";
 
 const sauna = {
 	currentTemp: 50,
@@ -55,4 +55,51 @@ test("both bonuses stack on residual steam without boosting the burst twice", ()
 	checkAmount(result.perUkko.get("heir"), 135.3);
 	checkAmount(result.totalLoyly, 495.3);
 	assert.equal(result.steamLeft, 1.5);
+});
+
+test("Masochist boosts only the bearer strictly below half health at any Wisdom", () => {
+	for (const wisdom of [0, 10, 20]) {
+		for (const currentHealth of [39, 40, 41]) {
+			const stats = { wisdom, currentHealth, maxHealth: 80 };
+			const crew = [
+				{ ...worker("bearer", "Masochist"), ...stats },
+				{ ...worker("other"), ...stats },
+			];
+			const result = calculateLoylyDistribution(sauna, crew, "throw");
+			const normal = 100 * (1 + wisdom * 0.03);
+			const boosted = normal * (currentHealth < 40 ? 1.2 : 1);
+			checkAmount(result.perUkko.get("bearer"), boosted);
+			checkAmount(result.perUkko.get("other"), normal);
+			checkAmount(result.totalLoyly, normal + boosted);
+			assert.equal(crew[0].wisdom, wisdom);
+		}
+	}
+});
+
+test("Masochist stacks with SteamWhisperer and StoneTender on ticks and throws", () => {
+	const heir = {
+		...worker("heir", "Masochist", "SteamWhisperer", "StoneTender"),
+		currentHealth: 49,
+		maxHealth: 100,
+	};
+	const steaming = { ...sauna, loylyTicksLeft: 1 };
+	const tick = calculateLoylyDistribution(steaming, [heir], "tick");
+	const thrown = calculateLoylyDistribution(steaming, [heir], "throw");
+	checkAmount(tick.totalLoyly, 30.36);
+	checkAmount(thrown.totalLoyly, 132 + 30.36);
+});
+
+test("loading a low-health legacy save removes the old Wisdom bonus only once", () => {
+	const saved = {
+		...worker("bearer", "Masochist"),
+		baseWisdom: 8,
+		ageInTicks: 240,
+		wisdom: 9 + 6.67,
+		currentHealth: 40,
+		maxHealth: 100,
+	};
+	const restored = restoreSavedWisdom(saved);
+	assert.equal(restored.wisdom, 9);
+	assert.equal(restoreSavedWisdom(restored), restored);
+	checkAmount(calculateLoylyDistribution(sauna, [restored], "throw").totalLoyly, 152.4);
 });

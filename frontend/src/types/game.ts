@@ -12,7 +12,7 @@ export type UkkoTrait =
 	| "SisuSpirit" // +50% Sisu value upon death
 	| "IronLungs" // Immune to heat damage in Smoke Saunas
 	| "FastRecover" // +50% Stamina regeneration while cooling off
-	| "Masochist" // +6.67 Wisdom below 50% health
+	| "Masochist" // +20% personal burst and steam production below 50% health
 	| "Fragile" // -50% Max Health
 	| "HeavyDrinker" // Inactive legacy trait, still inheritable from older workers
 	| "Stubborn" // Cannot be moved out of hot seat unless fainted

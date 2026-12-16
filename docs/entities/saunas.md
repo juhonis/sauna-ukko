@@ -224,7 +224,7 @@ combinedMult = heatMult * socialMult * jealousGhostPenalty
 steamDuration = 1.5 + 0.5 * insulationLevel
 
 For each active worker:
-  power = (1 + worker.wisdom * 0.03) * combinedMult
+  power = (1 + worker.wisdom * 0.03) * combinedMult * masochistMult
   burst = baseLoylyBurst * power * steamWhispererMult
   steamPerSecond = loylyDecay * power * steamWhispererMult * stoneTenderMult
   throwLoyly = burst + secondsLeft * steamPerSecond
@@ -245,7 +245,7 @@ At level 10, each throw starts 6.5 seconds of steam. After five seconds at 20 L�
 - **Stacking** applies separately to each worker. A worker with both traits produces 10% more burst and 26.5% more steam (`1.10 × 1.15 = 1.265`). Each missing trait has a multiplier of 1.
 - **JealousGhost** halves sauna production when an active bearer shares the sauna with another active female worker. Otherwise the penalty multiplier is 1.
 - **Wisdom:** `BaseWisdom + Floor(AgeInTicks / 120)` (+1 per 10 years)
-- **Masochist Trait:** When Health < 50%, gains +6.67 wisdom (+20% Löyly)
+- **Masochist** multiplies the bearer’s burst and steam by 1.20 while health is strictly below 50%. At or above half health the multiplier is 1. With SteamWhisperer and StoneTender, the combined bonuses below half health are +32% burst and +51.8% steam.
 
 ---
 

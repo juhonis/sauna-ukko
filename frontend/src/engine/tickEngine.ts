@@ -365,14 +365,7 @@ export const runGameTick = (state: GameState) => {
 		// --- WISDOM & DRUNK DECAY ---
 
 		// A. Wisdom
-		let wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
-		// Masochist adds a fixed Wisdom bonus below half health.
-		if (
-			u.traits.includes("Masochist") &&
-			u.currentHealth < u.maxHealth * 0.5
-		)
-			wisdom += 6.67;
-		u.wisdom = wisdom;
+		u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
 
 		u.drunkenness = Math.max(0, u.drunkenness - 1);
 

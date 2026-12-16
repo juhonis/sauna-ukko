@@ -101,19 +101,32 @@ export const calculateLoylyDistribution = (
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
-		const traitBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
+		const masochistBonus =
+			u.traits.includes("Masochist") && u.currentHealth < u.maxHealth / 2
+				? 1.2
+				: 1;
+		const steamWhispererBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
 		const stoneBonus = u.traits.includes("StoneTender") ? 1.15 : 1;
 		const ukkoShare =
 			(burst + steam * stoneBonus) *
 			combinedMult *
 			ukkoPower *
-			traitBonus;
+			steamWhispererBonus *
+			masochistBonus;
 		perUkko.set(u.id, ukkoShare);
 		totalLoyly += ukkoShare;
 	});
 
 	return { steamLeft, totalLoyly, perUkko };
 };
+
+// Older saves can still include Masochist's temporary Wisdom before the first tick.
+export function restoreSavedWisdom(u: Ukko): Ukko {
+	if (!u.traits.includes("Masochist")) return u;
+	// Wisdom was calculated just before the saved age advanced by one tick.
+	const wisdom = u.baseWisdom + Math.floor(Math.max(0, u.ageInTicks - 1) / 120);
+	return u.wisdom === wisdom + 6.67 ? { ...u, wisdom } : u;
+}
 
 export const calculateSisuReward = (
 	ukko: Pick<

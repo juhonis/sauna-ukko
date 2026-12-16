@@ -122,7 +122,8 @@ damage = (CurrentHeat × 0.02) × max(0, 1 - Total_HeatResist)
 
 [Sauna production](entities/saunas.md#löyly-generation-formula) sums individual contributions before Maine applies. Each active worker contributes according to Wisdom, temperature, the sauna’s Social multiplier and any JealousGhost penalty.
 
-- **Wisdom** gives each worker a multiplier of `1 + wisdom × 0.03`. Masochist adds 6.67 Wisdom below half health.
+- **Wisdom** gives each worker a multiplier of `1 + wisdom × 0.03`.
+- **Masochist** multiplies the bearer’s burst and steam production by 1.20 below half health, after Wisdom and other trait bonuses.
 - **Social** multiplies production by 0.8 below an effective average of 3, by 1.2 above 7 and by 1 otherwise.
 - **SteamWhisperer** increases the bearer’s burst and steam by 10%.
 - **StoneTender** increases the bearer’s steam by 15%. Both traits together grant +26.5% steam and +10% burst.

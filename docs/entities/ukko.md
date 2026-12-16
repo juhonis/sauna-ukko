@@ -96,7 +96,7 @@ Drafted workers draw from their respective gender pools. Male recruits can draw 
 | **SisuSpirit** | Pos | 10 | +50% Sisu value upon death. |
 | **IronLungs** | Pos | 12 | Immune to heat damage in Smoke Saunas. |
 | **FastRecover** | Pos | 15 | +50% Stamina regeneration while cooling off. |
-| **Masochist** | Neu | 10 | 20% More Löyly generated when Health < 50%. |
+| **Masochist** | Neu | 10 | +20% personal burst and steam Löyly below 50% health. Wisdom and Soul-Bearer transport rewards are unchanged. |
 | **Fragile** | Neg | 20 | -50% Max Health. |
 | **Stubborn** | Neg | 12 | Cannot be moved out of a hot seat unless fainted. |
 
