@@ -3,7 +3,7 @@
 ## 1. The Core Game Loop
 1.  **Draft:** Get a Sauna-Ukko from the Public Sauna.
 2.  **Heat:** Assign an Ukko to a sauna and set the target temperature with the slider. The sauna heats or cools toward that target at its own rate. Throwing water generates Löyly without changing the temperature.
-3.  **Manage:** Balance Heat vs. Health. Use Items (Beer/Sausage) or Cool-off (Ice bath) to keep them alive.
+3.  **Manage:** Move workers into cooling slots to recover stamina and health.
 4.  **Produce:** Higher heat + More Ukkos = Massive Löyly generation.
 5.  **Prestige:** Earn **Sisu** when a worker dies.
 6.  **Empower:** Spend Sisu on Public Sauna refreshes and Draft Prestige.
@@ -18,11 +18,11 @@ Each Ukko is a unique object with generated stats.
 | **Max Health** | Life expectancy | Total time the Ukko can exist. |
 | **Heat Resistance** | Pain tolerance | Reduces the "Health damage" taken from high temperatures. |
 | **Stamina** | "Steam Capacity" | How long they can stay in the sauna before *needing* to cool off. |
-| **Thirst/Hunger** | Buff Capacity | Higher "Alcoholism" allows more beer buffs before getting "Sick." |
 | **Sisu Multiplier** | Prestige factor | Rare Ukkos generate more Sisu upon death. |
 
+[Consumables and Auto-Drink](entities/items.md) are tentative ideas.
+
 **Automation Toggles (Unlockable):**
-*   *Auto-Drink:* Consumes alcohol when Heat Resistance drops below X%.
 *   *Auto-Rest:* Moves eligible Ukkos to a free cooling slot at or below the sauna’s stamina threshold (1–100 points, default 10).
 *   *Force-Stay:* Keeps them in the heat even if they are dying (High risk/High reward).
 
@@ -73,7 +73,7 @@ To keep this manageable, we will separate the "Logic" from the "Visuals."
     *   Phaser handles the "Juice": Steam particles, screen shake when it gets too hot, and Ukkos turning red.
 
 3.  **The UI (React):**
-    *   The buttons for "Buy Beer," "Upgrade Sauna," and the "Public Sauna" draft board.
+    *   Sauna upgrade controls and the Public Sauna draft board.
 
 
 4.  **Structure:**

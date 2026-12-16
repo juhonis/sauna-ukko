@@ -33,7 +33,7 @@ Public Sauna prestige increases maximum HP and heat resistance for new recruits 
 | **Stat Bonus** | +25% of base maximum HP and base heat resistance per prestige level |
 | **Tier Names** | Roman numerals (I, II, III, IV, etc.) |
 | **Rarity Chances** | Unchanged |
-| **Traits** | Same pool, same count per rarity |
+| **Traits** | Same pool, same number of draws per rarity |
 
 ### Tier Progression
 
@@ -95,7 +95,7 @@ Ukkos can be either **male** (Ukko) or **female** (Akka). This is a gender field
 **Male Ukko Traits:**
 - HeatLover, SisuSpirit, IronLungs, FastRecover
 - Masochist (neutral)
-- Fragile, HeavyDrinker, Stubborn
+- Fragile, Stubborn
 
 Akkas draw from a [pool of nine traits](#female-akka-trait-weights).
 
@@ -118,7 +118,7 @@ Trait pools are selected based on gender during generation in `ukkoGenerator.ts`
 
 ## Rarity Multipliers
 
-| Rarity | Stat Budget | Sisu Multiplier | Trait Count |
+| Rarity | Stat Budget | Sisu Multiplier | Trait Draws |
 |--------|-------------|-----------------|-------------|
 | **Common** | 100% | 1x | 1 |
 | **Rare** | 120% | 2x | 1 |
@@ -129,23 +129,26 @@ Trait pools are selected based on gender during generation in `ukkoGenerator.ts`
 
 ## Trait Generation
 
-Ukkos are generated with traits based on their rarity:
-- **Common/Rare**: 1 trait
-- **Epic**: 2 traits
-- **Legendary**: 3 traits
+Rarity determines how many times the game draws from the recruit’s pool. Each draw removes its result and recalculates the total weight for the next draw.
 
 ### Male Ukko Trait Weights
 
-| Trait | Type | Weight | Effect |
-|-------|------|--------|--------|
-| **HeatLover** | Positive | 15 | +20% Heat Resistance |
-| **SisuSpirit** | Positive | 10 | +50% Sisu value upon death |
-| **IronLungs** | Positive | 12 | Immune to heat damage in Smoke Saunas |
-| **FastRecover** | Positive | 15 | +50% Stamina regeneration while cooling off |
-| **Masochist** | Neutral | 10 | +20% more Löyly when Health < 50% |
-| **Fragile** | Negative | 20 | -50% Max Health |
-| **HeavyDrinker** | Negative | 15 | Must drink every 12 ticks or -50% Stamina |
-| **Stubborn** | Negative | 12 | Cannot be moved from hot seat unless fainted |
+The seven traits and one empty result have a combined weight of **109**. The empty result replaces HeavyDrinker at the same weight, preserving the odds of every other trait. It uses one draw without adding a trait or triggering a reroll. It can occur only once per recruit.
+
+Common and Rare males receive 0–1 traits, Epic males 1–2 and Legendary males 2–3. Each percentage below is the chance of drawing that result at least once across all draws for one recruit.
+
+| Result | Type | Weight | Common / Rare | Epic | Legendary |
+| --- | --- | ---: | ---: | ---: | ---: |
+| HeatLover | Positive | 15 | 13.76% | 27.43% | 40.95% |
+| SisuSpirit | Positive | 10 | 9.17% | 18.82% | 29.05% |
+| IronLungs | Positive | 12 | 11.01% | 22.34% | 34.03% |
+| FastRecover | Positive | 15 | 13.76% | 27.43% | 40.95% |
+| Masochist | Neutral | 10 | 9.17% | 18.82% | 29.05% |
+| Fragile | Negative | 20 | 18.35% | 35.38% | 50.98% |
+| No trait | Empty | 15 | 13.76% | 27.43% | 40.95% |
+| Stubborn | Negative | 12 | 11.01% | 22.34% | 34.03% |
+
+See [male trait effects](../entities/ukko.md#a-ukko-male-traits). New drafts exclude [HeavyDrinker](../entities/items.md), which has no active penalty.
 
 ### Female Akka Trait Weights
 

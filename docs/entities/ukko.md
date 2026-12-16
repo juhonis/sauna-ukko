@@ -34,7 +34,7 @@ Entities are categorized into two genders, which primarily affects their naming,
 Rarity determines the **Stat Multiplier** applied during generation. The probability of rolling a specific rarity depends on the recruitment tier (Draft Board).
 
 ### A. Rarity Multipliers
-| Rarity | Stat Multiplier | Trait Count |
+| Rarity | Stat Multiplier | Trait Draws |
 | :--- | :--- | :--- |
 | **Common** | 1.0x | 1 |
 | **Rare** | 1.2x | 1 |
@@ -58,7 +58,6 @@ Rarity determines the **Stat Multiplier** applied during generation. The probabi
 | **Max Health** | Total HP. Reduced by Heat. | 80 - 375 |
 | **Heat Resist** | % of heat damage ignored. | 0.08 - 0.38 |
 | **Stamina** | Energy to stay in heat. | 70 - 375 |
-| **Alcohol Tol.** | Drunkenness capacity before fainting. | 50 - 125 |
 | **Social** | Synergetic multiplier. | 1 - 10 |
 | **Wisdom** | Efficiency bonus. Increases with age. | 0 - 10 (Base) |
 
@@ -88,7 +87,7 @@ Older entities are more efficient at gathering Löyly.
 ---
 
 ## 6. Traits (Passive Modifiers)
-Entities are born with traits selected from their respective gender pools.
+Drafted workers draw from their respective gender pools. Male recruits can draw [one empty result](../systems/draft-system.md#male-ukko-trait-weights), leaving them with one fewer trait. Female recruits always receive a trait on each draw.
 
 ### A. Ukko (Male) Traits
 | Trait | Type | Weight | Effect |
@@ -99,7 +98,6 @@ Entities are born with traits selected from their respective gender pools.
 | **FastRecover** | Pos | 15 | +50% Stamina regeneration while cooling off. |
 | **Masochist** | Neu | 10 | 20% More Löyly generated when Health < 50%. |
 | **Fragile** | Neg | 20 | -50% Max Health. |
-| **HeavyDrinker** | Neg | 15 | Must drink every 12 ticks or -50% Stamina. |
 | **Stubborn** | Neg | 12 | Cannot be moved out of a hot seat unless fainted. |
 
 ### B. Akka (Female) Traits
@@ -120,8 +118,7 @@ The [death reward formula](../systems/prestige-sisu.md#death-reward-formula) app
 ---
 
 ## 8. Alcohol & Buffs
-Entities have a `currentDrunkenness` (0-100) that decays by **-1 per tick**.
-* If `currentDrunkenness > alcoholTolerance`, the entity faints until Drunkenness hits 0.
+[Alcohol and consumables](items.md) are tentative ideas. HeavyDrinker has no active effect and is excluded from new drafts. Workers from older saves can still pass it to heirs.
 
 ---
 

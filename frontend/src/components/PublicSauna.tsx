@@ -264,14 +264,6 @@ export function PublicSauna() {
 													</span>
 												</div>
 												<div className="flex justify-between">
-													<span>Alcohol</span>
-													<span className="text-stone-300">
-														{ukko.alcoholTolerance.toFixed(
-															0,
-														)}
-													</span>
-												</div>
-												<div className="flex justify-between">
 													<span>Wisdom</span>
 													<span className="text-stone-300">
 														{ukko.wisdom}

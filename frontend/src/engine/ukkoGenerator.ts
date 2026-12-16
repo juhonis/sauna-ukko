@@ -24,7 +24,7 @@ const FEMALE_NAMES = [
 ];
 
 // Male Ukko traits
-const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait; weight: number }[] = [
+const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait | null; weight: number }[] = [
 	// Positive traits
 	{ trait: "HeatLover", weight: 15 },
 	{ trait: "SisuSpirit", weight: 10 },
@@ -34,7 +34,8 @@ const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait; weight: number }[] = [
 	{ trait: "Masochist", weight: 10 },
 	// Negative traits
 	{ trait: "Fragile", weight: 20 },
-	{ trait: "HeavyDrinker", weight: 15 },
+	// HeavyDrinker’s former draw consumes one slot without granting a trait.
+	{ trait: null, weight: 15 },
 	{ trait: "Stubborn", weight: 12 },
 ];
 
@@ -67,8 +68,8 @@ function rollTraits(count: number, isFemale: boolean): UkkoTrait[] {
 		for (let j = 0; j < available.length; j++) {
 			roll -= available[j].weight;
 			if (roll <= 0) {
-				traits.push(available[j].trait);
-				available.splice(j, 1);
+				const [draw] = available.splice(j, 1);
+				if (draw.trait !== null) traits.push(draw.trait);
 				break;
 			}
 		}

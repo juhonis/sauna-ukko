@@ -14,7 +14,7 @@ ________________________________________________________________________________
 | [S] |                         |                                                |
 |     |  (Q2) THE VILLAGE MAP   |  (Q4) COMMERCE HUB                             |
 | [!] |  - Sauna Mini-Grid      |  - Tab 1: Public Sauna (Draft)                 |
-|     |  - The Yard (D&D Source)|  - Tab 2: Item Shop (Beer/Food)                |
+|     |  - The Yard (D&D Source)|  - Item Shop (tentative)                       |
 |     |                         |  - Draft Prestige in the Public Sauna          |
 |_____|_________________________|________________________________________________|
 ```
@@ -52,7 +52,7 @@ A "Read-Only" list for data nerds.
 ### (Q4) Bottom-Right: Commerce Hub
 Where progression happens.
 *   **Draft Board:** The 3-card layout for recruiting.
-*   **Item Shop:** Future-proofing for Beer, Sausages, and Oils.
+*   **Item Shop:** A [tentative concept](../entities/items.md) with no playable tab.
 *   **Draft Prestige** is available in the Public Sauna. [Per-roll upgrade toggles](../systems/prestige-sisu.md#public-sauna-upgrades) are a possible future addition. There is no playable Sisu Tree tab.
 
 ---

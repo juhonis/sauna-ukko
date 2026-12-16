@@ -19,11 +19,11 @@ export interface Ukko {
   heatResist: number;     // Pain tolerance (0.0 to 1.0)
   maxStamina: number;     // Energy capacity
   currentStamina: number;
-  alcoholTolerance: number; 
+  alcoholTolerance: number; // Stored, currently unused
 
   // Toggles (Automation)
   autoCoolDown: boolean;
-  autoDrink: boolean;
+  autoDrink: boolean; // Inactive
 
   // Current State
   status: 'idle' | 'in_sauna' | 'cooling_off' | 'fainted' | 'dead';
@@ -60,11 +60,11 @@ export interface CoolingZone {
 // --- The Global Game State ---
 export interface GameState {
   // Currencies
-  loyly: number;          // Used for Saunas, Zones, and standard Items
+  loyly: number;          // Used for buildings and sauna upgrades
   sisu: number;           // Spent on draft refreshes and Draft Prestige
   
   ukkos: Ukko[];
   saunas: Sauna[];
-  inventory: Record<string, number>; // { 'karhu_beer': 5, 'sausage': 2 }
+  // Tentative only: inventory: Record<string, number>; // { 'karhu_beer': 5, 'sausage': 2 }
   unlockedZones: string[];
 }

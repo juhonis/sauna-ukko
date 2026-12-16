@@ -8,7 +8,7 @@
 ## 1. Recently Fixed/Implemented ✅
 
 ### 1.1 Ukko Trait Effects
-The table below tracks the eight male traits.
+The table below tracks the seven active male draft traits.
 
 | Trait | Type | Effect | Status |
 |-------|------|--------|--------|
@@ -18,7 +18,6 @@ The table below tracks the eight male traits.
 | **FastRecover** | Positive | +50% Stamina regen while cooling off | ✅ Done |
 | **Masochist** | Neutral | +20% Löyly when Health < 50% | ✅ Done |
 | **Fragile** | Negative | -50% Max Health | ✅ Done |
-| **HeavyDrinker** | Negative | Must drink every 12 ticks or -50% Stamina | ⏸️ Not yet (Items not implemented) |
 | **Stubborn** | Negative | Cannot be moved unless fainted | ✅ Done |
 
 ### 1.2 Auto-Rest Upgrade (Implemented)
@@ -72,7 +71,7 @@ Base costs are in Löyly before [Henki tier multipliers](entities/saunas.md#cost
 
 ### 2.4 Rarity Multipliers
 
-| Rarity | Stat Budget | Sisu Multiplier | Traits |
+| Rarity | Stat Budget | Sisu Multiplier | Trait Draws |
 |--------|-------------|-----------------|--------|
 | Common | 100% | 1x | 1 |
 | Rare | 120% | 2x | 1 |
@@ -92,9 +91,9 @@ The table below covers male recruits. See [Akka trait weights](systems/draft-sys
 | FastRecover | 15 | +50% Stamina regen while cooling off |
 | **Neutral** |||
 | Masochist | 10 | +20% Löyly when Health < 50% |
+| No trait | 15 | Empty draw, at most once per male recruit |
 | **Negative** |||
 | Fragile | 20 | -50% Max Health |
-| HeavyDrinker | 15 | Must drink every 12 ticks or -50% Stamina |
 | Stubborn | 12 | Cannot be moved unless fainted |
 
 ### 2.6 Sisu Formula
@@ -145,19 +144,10 @@ Social Multiplier:
 
 ### 3.1 Not Yet Implemented
 
-- [ ] **Items System** - Beer, Vodka, Sausage consumables
-  - Beer: +3 Social, +15 Drunkenness
-  - Vodka: +20% Heat Resistance, +40 Drunkenness
-  - Crash handling when drunkenness > alcoholTolerance
-  
+- **[Consumables and alcohol](entities/items.md) (tentative)** — The Item Shop, drinking effects and Auto-Drink are unavailable. HeavyDrinker is inactive and excluded from new drafts.
+
 - **Standalone cooling locations (tentative)** — Porch Step, Cold Shower, The Lake and Avanto are [early ideas](systems/cool-off.md#tentative-future-ideas) with no commitment to implement them. The Cold Shower entry in the store is unused. Players can use sauna cooling slots and the Spa bench today.
 
-- [ ] **HeavyDrinker Trait** - Must drink every 12 ticks
-  - Requires Items system to be implemented first
-  
-- [ ] **Auto-Drink Toggle** - Consumes alcohol automatically
-  - Exists in Ukko type but no logic
-  
 - **Sisu upgrades (tentative)** — [Public Sauna upgrades](systems/prestige-sisu.md#public-sauna-upgrades) could let players toggle Saunahattu, Saunasukat and Saunakalja before each roll. The [earlier Sisu Tree ideas](systems/prestige-sisu.md#earlier-sisu-tree-ideas) remain available for reference. Neither system is implemented.
 
 - [ ] **Zone Types** - Lake-side and Snow-field zones
