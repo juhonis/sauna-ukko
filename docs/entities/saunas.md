@@ -257,9 +257,7 @@ Both temperature limits equal the corresponding blueprint value plus `(level −
 ## 6. Heat Damage System
 
 ### Damage Threshold
-- **Base Threshold:** 70°C
-- **Bonus per 10% heatResist:** +10°C
-- **HeatLover Trait:** Additional +20% (+20°C)
+Heat damage begins only when `currentTemp > 70 + 100 × totalHeatResist`. Each 10 percentage points of resistance raises the threshold by 10°C. HeatLover adds 20 percentage points of resistance, raising the threshold by another 20°C.
 
 ### Damage Formula
 ```
