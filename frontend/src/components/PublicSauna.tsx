@@ -44,7 +44,7 @@ export function PublicSauna() {
 	const prestigeCost = DRAFT_PRESTIGE_COST + draftPrestigeLevel * 100000;
 	const canPrestige = sisu >= prestigeCost;
 
-	// Discovery logic: once sisu hits 1,000 (Grandmaster cost), it stays visible forever
+	// Discover prestige at 1,000 Sisu and keep it visible after spending.
 	useEffect(() => {
 		if (sisu >= 1000 && !hasDiscoveredPrestige) {
 			discoverPrestige();

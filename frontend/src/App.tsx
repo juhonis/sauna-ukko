@@ -247,7 +247,7 @@ function App() {
 			return;
 		}
 
-		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+		// Remaining targets are yard, yard-cell:{index} and sauna:{id}:{hot|cool}:{index}.
 		if (destination.startsWith("yard-cell:")) {
 			const cellIndex = parseInt(destination.split(":")[1], 10);
 			const isValidCell = cellIndex >= 0 && cellIndex < 20;

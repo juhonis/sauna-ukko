@@ -24,7 +24,7 @@ export function HUD() {
 
 	return (
 		<header className="relative flex justify-between items-center bg-stone-900 p-2 px-6 rounded-lg border-b-2 border-stone-700 shadow-xl mx-2 mt-2">
-			{/* Left: Löyly + Sisu + Henki + Calendar + Pause */}
+			{/* Balances, calendar and pause control */}
 			<div className="flex items-center gap-4">
 				<div className="flex items-center gap-3 group relative cursor-help">
 					<span className="text-xl">💨</span>
@@ -76,7 +76,7 @@ export function HUD() {
 					</div>
 				</div>
 
-				{/* Henki - only show if Spirit Uuni is built */}
+				{/* Show Henki once any special building exists. */}
 				{specialBuildings.length > 0 && (
 					<div className="flex items-center gap-3 group relative cursor-help">
 						<span className="text-xl">🔥</span>

@@ -86,8 +86,8 @@ export interface Ukko {
 	drunkenness: number; // 0-100
 
 	// Social & Wisdom
-	social: number; // 1 - 10
-	baseWisdom: number; // 0 - 10
+	social: number; // Stored Social before sauna-wide effects
+	baseWisdom: number; // Wisdom before the age bonus
 	wisdom: number; // Current total (base + age bonus)
 
 	// State
@@ -109,9 +109,9 @@ export interface SaunaUpgrades {
 	benchLevel: number; // +1 Worker Slot
 	porchLevel: number; // +1 Cooling Slot
 	insulationLevel: number; // +0.5 seconds of steam per level
-	stoneQuality: number; // +Loyly generation per level
-	hasAutoBucket: boolean; // Toggleable
-	autoBucketOn: boolean; // The actual toggle state
+	stoneQuality: number; // +1 base Löyly per second of steam per level
+	hasAutoBucket: boolean; // Auto-Bucket purchased
+	autoBucketOn: boolean; // Auto-Bucket enabled
 	hasAutoRest: boolean; // Auto-rest upgrade purchased
 	autoRestOn: boolean; // Auto-rest enabled
 	autoRestThreshold: number; // Stamina threshold to move to cooling (default 10)
@@ -146,8 +146,8 @@ export interface Sauna {
 	heatingSpeed: number; // Degrees per second
 
 	// Loyly Logic
-	baseLoylyBurst: number; // The +3 value
-	loylyDecay: number; // The +1 value
+	baseLoylyBurst: number; // Base Löyly per water throw
+	loylyDecay: number; // Base Löyly per second of steam
 
 	loylyTicksLeft: number; // Remaining steam in seconds, including fractional ticks
 	lastWaterThrownAt: number;
@@ -172,8 +172,8 @@ export interface Sauna {
 
 	// Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
 	heritageHutState?: {
-		parentMaleId: string | null; // ID of male Ukko locked in hut
-		parentFemaleId: string | null; // ID of female Akka locked in hut
+		parentMaleId: string | null; // Male parent assigned to slot 0
+		parentFemaleId: string | null; // Female parent assigned to slot 1
 		heirCreated: boolean; // Whether heir has been bred from these parents
 	};
 

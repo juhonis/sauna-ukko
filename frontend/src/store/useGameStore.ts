@@ -72,7 +72,6 @@ export interface GameState {
 	setBuildingBlueprint: (key: string | null) => void;
 
 	// Actions - Ukkos
-	//recruitUkko: (ukko: Partial<Ukko>) => void;
 	updateUkko: (id: string, updates: Partial<Ukko>) => void;
 	removeUkko: (id: string) => void;
 
@@ -654,7 +653,7 @@ export const useGameStore = create<GameState>()(
 							) {
 								up.insulationLevel += 1;
 							} else {
-								// If limit reached, refund the cost (or just don't subtract in the first place)
+								// The sauna stays unchanged, but the outer update still deducts the cost.
 								return s;
 							}
 
@@ -696,7 +695,7 @@ export const useGameStore = create<GameState>()(
 						ukkosInSauna.map((u) => u.id),
 					);
 
-					// Calculate sisu for ALL ukkos in the sauna (including already dead)
+					// Only living occupants earn a new death reward when the sauna burns.
 					let totalSisuGained = 0;
 					ukkosInSauna.forEach((u) => {
 						if (u.status === "dead") return;
@@ -844,7 +843,7 @@ export const useGameStore = create<GameState>()(
 
 			hardReset: () => {
 				console.log("hardReset called in useGameStore");
-				// 1. Mark as resetting to prevent any further 'persist' calls from current store
+				// 1. Pause and have partialize return an empty save during reset.
 				set({ isResetting: true, isPaused: true });
 
 				// 2. Clear localStorage
@@ -864,10 +863,10 @@ export const useGameStore = create<GameState>()(
 		{
 			name: "sauna-ukko-storage",
 			storage: createJSONStorage(() => localStorage),
-			version: 2, // Version number, try to remember updating whenever Ukko/Sauna data model changes
+			version: 2, // Save format version used by migrate.
 			migrate: (persistedState: any, version: number) => {
 				if (version < 2) {
-					// If the save is old, we can either try to fix it or just clear it
+					// Saves older than version 2 reset to the initial state.
 					console.log(
 						"Old save detected, resetting to prevent crash.",
 					);

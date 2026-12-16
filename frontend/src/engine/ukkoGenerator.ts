@@ -145,8 +145,7 @@ export const generateRandomUkko = (
 	}
 
 	let isFemale = false;
-	// After prestige unlock female
-	// Roll gender (10% female)
+	// Draft Prestige I unlocks a 10% Akka chance per candidate.
 	if (prestigeLevel > 0) {
 		isFemale = Math.random() < 0.1;
 	}
@@ -170,7 +169,7 @@ export const generateRandomUkko = (
 		isFemale,
 	);
 
-	// Generate Stats with prestige bonus
+	// Only maximum HP and heat resistance use the prestige multiplier.
 	let socialBase =
 		Math.floor(Math.random() * (arch.social[1] - arch.social[0] + 1)) +
 		arch.social[0];
