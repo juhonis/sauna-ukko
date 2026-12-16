@@ -20,8 +20,8 @@
 
 ## Key Features
 
-- **Unique Ukkos & Akkas:** Each worker has randomized stats (Health, Stamina, Heat Resistance, Social, Wisdom) and up to 3 unique traits.
-- **Male & Female Traits:** 8 Ukko traits and 9 Akka traits (e.g., **HeatLover**, **IronLungs**, **SocialMist**, **Melancholy**).
+- **Unique Ukkos & Akkas:** Drafted workers have randomized stats (Health, Stamina, Heat Resistance, Social, Wisdom) and up to three unique traits. Heirs can inherit more than three.
+- **Male & Female Traits:** Ukkos draw from seven traits and one empty result. Akkas draw from nine traits. Heirs can inherit traits from both pools.
 - **Sauna Management:** Buy, upgrade, and burn saunas. Manage heat, auto-rest, and auto-bucket toggles.
 - **Prestige Systems:**
   - **Sisu:** Earned from dead Ukkos. Used for draft refreshes and Public Sauna prestige.

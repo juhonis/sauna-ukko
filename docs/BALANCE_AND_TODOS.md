@@ -18,7 +18,7 @@ The table below tracks the seven active male draft traits.
 | **FastRecover** | Positive | +50% Stamina regen while cooling off | ✅ Done |
 | **Masochist** | Neutral | +20% Löyly when Health < 50% | ✅ Done |
 | **Fragile** | Negative | -50% Max Health | ✅ Done |
-| **Stubborn** | Negative | Cannot be moved unless fainted | ✅ Done |
+| **Stubborn** | Negative | Cannot leave a hot seat unless fainted | ✅ Done |
 
 ### 1.2 Auto-Rest Upgrade (Implemented)
 - **Base cost:** 200 Löyly per sauna. Requires at least one cooling slot.
@@ -91,10 +91,11 @@ The table below covers male recruits. See [Akka trait weights](systems/draft-sys
 | FastRecover | 15 | +50% Stamina regen while cooling off |
 | **Neutral** |||
 | Masochist | 10 | +20% Löyly when Health < 50% |
+| **Empty draw** |||
 | No trait | 15 | Empty draw, at most once per male recruit |
 | **Negative** |||
 | Fragile | 20 | -50% Max Health |
-| Stubborn | 12 | Cannot be moved unless fainted |
+| Stubborn | 12 | Cannot leave a hot seat unless fainted |
 
 ### 2.6 Sisu Formula
 

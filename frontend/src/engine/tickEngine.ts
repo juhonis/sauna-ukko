@@ -365,7 +365,7 @@ export const runGameTick = (state: GameState) => {
 
 		// A. Wisdom
 		let wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
-		// Masochist trait adds +6.67 (20% more löyly when health < 50%)
+		// Masochist adds a fixed Wisdom bonus below half health.
 		if (
 			u.traits.includes("Masochist") &&
 			u.currentHealth < u.maxHealth * 0.5
@@ -405,7 +405,7 @@ export const runGameTick = (state: GameState) => {
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
 		}
 
-		// D. RestlessSpirit: Switch saunas every 60s (720 ticks)
+		// D. RestlessSpirit tries another sauna’s cooling bench on global ticks 0, 720, 1440, ...
 		if (
 			u.traits.includes("RestlessSpirit") &&
 			!isLockedParent(u, sauna) &&

@@ -7,24 +7,24 @@ export type UkkoStatus =
 	| "fainted"
 	| "dead";
 export type UkkoTrait =
-	// Male Ukko traits
+	// Ukko traits (seven draftable, one legacy)
 	| "HeatLover" // +20% Heat Resistance
 	| "SisuSpirit" // +50% Sisu value upon death
 	| "IronLungs" // Immune to heat damage in Smoke Saunas
 	| "FastRecover" // +50% Stamina regeneration while cooling off
-	| "Masochist" // 20% more Löyly generated when Health < 50%
+	| "Masochist" // +6.67 Wisdom below 50% health
 	| "Fragile" // -50% Max Health
-	| "HeavyDrinker" // Must drink every 12 ticks or -50% Stamina
+	| "HeavyDrinker" // Inactive legacy trait, still inheritable from older workers
 	| "Stubborn" // Cannot be moved out of hot seat unless fainted
 	// Female Akka traits
-	| "SteamWhisperer" // +10% Löyly generation
-	| "StoneTender" // +15% Löyly decay value
-	| "HeatKeeper" // +20% heat retention
+	| "SteamWhisperer" // +10% personal lifetime Löyly credit
+	| "StoneTender" // +15% personal Löyly credit from steam
+	| "HeatKeeper" // -20% sauna stamina drain per active bearer, capped at 80%
 	| "WaterBender" // Local water cooldown -1s, up to 2 active WaterBenders
-	| "SocialMist" // +1 Social to all Ukkos
-	| "FaintGuardian" // 50% faster auto-rest
-	| "RestlessSpirit" // Randomly switches saunas
-	| "JealousGhost" // -10% Löyly if another female present
+	| "SocialMist" // +1 effective Social per active bearer in the sauna
+	| "FaintGuardian" // +50% stamina recovery for cooling workers while active, non-stacking
+	| "RestlessSpirit" // Attempts to move to another cooling bench every 720 global ticks
+	| "JealousGhost" // -50% sauna Löyly with another active female
 	| "Melancholy"; // -50% Social, +50% Wisdom
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {

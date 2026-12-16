@@ -1,6 +1,14 @@
 // --- The Sauna-Ukko ---
 
-export type UkkoTrait = 'HeatLover' | 'HeavyDrinker' | 'SisuSpirit' | 'Fragile' | 'SisuVessel';
+export type UkkoTrait =
+  // Ukko draft pool. An empty draw adds no entry to the traits array.
+  | 'HeatLover' | 'SisuSpirit' | 'IronLungs' | 'FastRecover'
+  | 'Masochist' | 'Fragile' | 'Stubborn'
+  // Akka draft pool
+  | 'SteamWhisperer' | 'StoneTender' | 'HeatKeeper' | 'WaterBender'
+  | 'SocialMist' | 'FaintGuardian' | 'RestlessSpirit' | 'JealousGhost' | 'Melancholy'
+  // Inactive trait retained by older workers and inheritable by their heirs
+  | 'HeavyDrinker';
 
 export interface Ukko {
   id: string;

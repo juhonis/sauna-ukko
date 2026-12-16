@@ -104,7 +104,7 @@ export const calculateLoylyDistribution = (
 	const steam = seconds * sauna.loylyDecay;
 	const totalLoyly = (burst + steam) * combinedMult * totalPower;
 
-	// Distribute proportionally to each ukko based on their contribution
+	// SteamWhisperer and StoneTender increase lifetime credit only.
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;

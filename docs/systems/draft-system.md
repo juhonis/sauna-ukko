@@ -101,18 +101,7 @@ Akkas draw from a [pool of nine traits](#female-akka-trait-weights).
 
 ### Implementation
 
-Add `gender: 'male' | 'female'` field to Ukko interface:
-
-```typescript
-type UkkoGender = 'male' | 'female';
-
-interface Ukko {
-  // ... existing fields
-  gender: UkkoGender;
-}
-```
-
-Trait pools are selected based on gender during generation in `ukkoGenerator.ts`.
+The recruit generator uses `Ukko.gender` to select the draft pool. Both pools share the `UkkoTrait` type and the `TRAIT_DESCRIPTIONS` lookup in `types/game.ts`.
 
 ---
 
@@ -185,30 +174,13 @@ gender: 'male' | 'female' // Added to Ukko interface
 paidRefreshCost = baseCost × (2 ^ prestigeLevel)
 ```
 
-### Files to Modify
+### Implementation files
 
-1. **constants/game.ts**
-   - Add `DRAFT_PRESTIGE_COST = 50000`
-
-2. **types/game.ts**
-   - Add `gender: 'male' | 'female'` to Ukko interface
-   - Add female traits to `UkkoTrait` type
-   - Add `AKKA_TRAIT_DESCRIPTIONS`
-
-3. **store/useGameStore.ts**
-   - Add `draftPrestigeLevel: number`
-   - Add `upgradeDraftPrestige()` action
-   - Pass the current prestige level to the recruit generator in `refreshDraft()`
-
-4. **engine/ukkoGenerator.ts**
-   - Add gender roll (90% male, 10% female)
-   - Select trait pool based on gender
-   - Apply the prestige multiplier only to maximum HP and heat resistance
-
-5. **components/PublicSauna.tsx**
-   - Add prestige button (50K Sisu)
-   - Display current tier names with Roman numerals
-   - Show gender indicator (♂/♀) on ukko cards
+- `constants/game.ts` defines the base prestige cost.
+- `types/game.ts` defines worker gender, traits and their descriptions.
+- `store/useGameStore.ts` tracks `draftPrestigeLevel` and passes it to the recruit generator on refresh.
+- `engine/ukkoGenerator.ts` rolls gender, draws traits and applies prestige bonuses to maximum HP and heat resistance.
+- `components/PublicSauna.tsx` displays recruits and the prestige controls.
 
 ---
 

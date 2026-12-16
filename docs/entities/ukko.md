@@ -169,7 +169,7 @@ The Heir is a "Super-Unit" that combines the best of its parents.
 
 Baldness counts as a hairstyle. Bald heirs have no hair color. If only one parent has hair, a non-bald heir inherits that parent’s color with the usual 5% mutation chance. If two bald parents produce an heir with hair through a hairstyle mutation, the game picks a random hair color.
 
-*Note: Traits that were previously gender-locked (like IronLungs or WaterWitch) can now be "crossed over" via the Heir.*
+Heirs of either gender can inherit traits from both draft pools, such as `IronLungs` and `WaterBender` together. The three-draw limit applies only to recruits.
 
 ---
 
@@ -177,7 +177,7 @@ Baldness counts as a hairstyle. Bald heirs have no hair color. If only one paren
 
 1.  **The Wait:** Older parents may shorten the wait for the next breeding cycle. Both parents continue to age while in the hut.
 2.  **Stat Min-Maxing:** By repeatedly breeding heirs with high-stat recruits from the Public Sauna, you can eventually create Ukkos that live for 150 years and have 90% Heat Resistance.
-3.  **Trait Stacking:** The goal of the mid-game is to create a "Perfect Heir" with 4-5 positive traits (e.g., `SteamHealer` + `IronLungs` + `SisuSpirit`).
+3.  **Trait Stacking:** The goal of the mid-game is to create a "Perfect Heir" with 4-5 positive traits (e.g., `SteamWhisperer` + `IronLungs` + `SisuSpirit` + `FastRecover`).
 
 ---
 
