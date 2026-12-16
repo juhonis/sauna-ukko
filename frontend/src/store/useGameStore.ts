@@ -1,8 +1,8 @@
+import { canMoveManually } from "../engine/manualMovement";
 import { syncBuildingAssignments } from "../engine/buildingAssignments";
 import {
 	getHeirSlotOccupant,
 	getHutParents,
-	isLockedParent,
 	parentSlot,
 } from "../engine/heritageHut";
 import { create } from "zustand";
@@ -296,7 +296,7 @@ export const useGameStore = create<GameState>()(
 						const origin = state.specialBuildings.find(
 							(b) => b.id === current.locationId,
 						);
-						if (isLockedParent(current, origin)) return state;
+						if (!canMoveManually(current, origin)) return state;
 						const target = state.specialBuildings.find(
 							(b) => b.id === next.locationId,
 						);

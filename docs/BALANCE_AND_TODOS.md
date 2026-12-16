@@ -185,8 +185,8 @@ const damageThreshold = 70 + (heatResistTotal * 100);
 
 ### 4.3 Stubborn Trait Logic
 
-**Manual Movement (App.tsx lines 156-161):**
-- Blocks drag from hot seat unless already in that slot
+**Manual movement**
+- The drag handler and store share [the same movement rules](technical/dnd-architecture.md#4-interaction-rules--constraints) in `engine/manualMovement.ts`.
 
 **Auto-Rest (tickEngine.ts lines 83-86):**
 - Finds ukkos with `!(traits.includes('Stubborn') && status !== 'fainted')`

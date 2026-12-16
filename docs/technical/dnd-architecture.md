@@ -65,7 +65,7 @@ The `handleDragEnd` function in `App.tsx` parses these strings to update the `us
 ## 4. Interaction Rules & Constraints
 The system enforces several gameplay rules during the `onDragEnd` phase:
 
-1. **The Stubborn Trait**: Ukkos with this trait cannot be dragged out of a "hot" seat unless they have fainted.
+1. **The Stubborn Trait**: Both `handleDragEnd` and `updateUkko` check `canMoveManually` against the worker’s current seat before accepting a move. An active Stubborn worker cannot leave a hot seat for any destination, including individual Yard cells and special buildings. Fainted workers and bodies can be moved. Heritage Hut parent and Soul-Bearer assignments use hot-slot indices but are exempt from Stubborn. The separate parent lock still applies after breeding.
 2. **Heritage Hut**: Parent slot 0 accepts a male Ukko and parent slot 1 accepts a female Akka. See [Heritage Hut drop rules](#heritage-hut-drop-rules).
 3. **Soul-Bearer Cabin**: Only a living Ukko in the cabin’s hot slot can make deliveries. Leaving the slot or dying clears the assignment. A rejected drop leaves the assignment intact. Changing Bearers preserves the delivery count and cooldown.
 4. **Yard Fallback**: If a user drops an Ukko onto a full building (via the Village Map), the system automatically finds the first empty cell in the Yard instead of canceling the drag.
