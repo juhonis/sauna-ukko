@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { getHeirSlotOccupant } from "../engine/heritageHut";
 import { type Sauna } from "../types/game";
 import { useGameStore } from "../store/useGameStore";
 import { UkkoAvatar } from "./UkkoAvatar";
@@ -9,7 +9,6 @@ interface HeritageHutPanelProps {
 
 export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 	const { ukkos, breedHeritageHutParents } = useGameStore();
-	const [showTooltip, setShowTooltip] = useState<string | null>(null);
 
 	const hutState = sauna.heritageHutState || {
 		parentMaleId: null,
@@ -19,14 +18,18 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 
 	const parentMale = ukkos.find((u) => u.id === hutState.parentMaleId);
 	const parentFemale = ukkos.find((u) => u.id === hutState.parentFemaleId);
-	const heir = ukkos.find(
-		(u) => u.locationId === sauna.id && u.coolSlotIndex === 0,
-	);
+	const heir = getHeirSlotOccupant(sauna, ukkos);
 
 	const hasBothParents = parentMale && parentFemale;
-	const canBreed = hasBothParents && !hutState.heirCreated;
+	const canBreed = hasBothParents && !hutState.heirCreated && !heir;
 
 	const getBreedButtonTooltip = () => {
+		if (hutState.heirCreated) {
+			return "Heir already created. Wait for parents to die naturally before breeding again.";
+		}
+		if (heir) {
+			return "Move the current occupant out of the heir slot before breeding.";
+		}
 		if (!parentMale && !parentFemale) {
 			return "Place Male Ukko and Female Akka in slots to breed";
 		}
@@ -35,9 +38,6 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 		}
 		if (!parentFemale) {
 			return "Place Female Akka in slot 1";
-		}
-		if (hutState.heirCreated) {
-			return "Heir already created. Wait for parents to die naturally before breeding again.";
 		}
 		return "Create a powerful Heir with inherited traits from both parents";
 	};
@@ -146,22 +146,19 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 				{(parentMale || parentFemale) && (
 					<div className="mb-3 p-2 bg-amber-900/20 border border-amber-800/30 rounded">
 						<p className="text-[8px] text-amber-400/80 text-center">
-							⚠️ Parents cannot leave until death
+							⚠️ After breeding, parents cannot leave until death
 						</p>
 					</div>
 				)}
 
-				{/* Breed Button */}
-				<div className="relative">
+				{/* Keep the tooltip available even when the button is disabled. */}
+				<div className="group/breed relative">
 					<button
 						onClick={() =>
 							canBreed && breedHeritageHutParents(sauna.id)
 						}
 						disabled={!canBreed}
-						onMouseEnter={() =>
-							setShowTooltip(getBreedButtonTooltip())
-						}
-						onMouseLeave={() => setShowTooltip(null)}
+						aria-description={getBreedButtonTooltip()}
 						className={`w-full py-2 px-3 rounded text-[10px] font-black uppercase tracking-wider transition-all ${
 							canBreed
 								? "bg-amber-600 hover:bg-amber-500 text-white border border-amber-400 shadow-lg"
@@ -172,12 +169,12 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 					</button>
 
 					{/* Tooltip */}
-					{showTooltip && (
-						<div className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-stone-900 border border-amber-700 rounded text-[8px] text-amber-200 whitespace-nowrap z-50 shadow-xl">
-							{showTooltip}
-							<div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-stone-900 border-t border-l border-amber-700 rotate-45" />
-						</div>
-					)}
+					<div
+						role="tooltip"
+						className="pointer-events-none absolute top-full mt-1 hidden w-full px-2 py-1 bg-stone-900 border border-amber-700 rounded text-[9px] text-amber-200 z-50 shadow-xl group-hover/breed:block group-focus-within/breed:block"
+					>
+						{getBreedButtonTooltip()}
+					</div>
 				</div>
 
 				{/* Heir Status */}
@@ -206,7 +203,7 @@ export function HeritageHutPanel({ sauna }: HeritageHutPanelProps) {
 				)}
 
 				{/* Locked Status */}
-				{(parentMale || parentFemale) && (
+				{hutState.heirCreated && (
 					<div className="mt-3 text-center">
 						<span className="inline-flex items-center gap-1 px-2 py-1 bg-stone-800 rounded text-[8px] font-black text-amber-500 uppercase">
 							🔒 LOCKED

@@ -1,11 +1,20 @@
-Cooling off is a "Job" an Ukko must do to prevent death. If an Ukko hits **0 Stamina**, they enter a "Faint" state and take 5x damage until moved to a cooling zone.
+# Cooling and fainting
 
-**Cool-Off Locations & Stats:**  
-| Type | Slots | Stamina Regen | Health Regen | Cost |  
-| :--- | :--- | :--- | :--- | :--- |  
-| **Porch Step** | 1 | 5/sec | 0 | Free |  
-| **Cold Shower** | 1 | 15/sec | 1/sec | 500 Löyly |  
-| **The Lake** | 3 | 25/sec | 2/sec | 5,000 Löyly |  
-| **Avanto (Ice)** | 2 | 60/sec | -1/sec (Risk!) | 20,000 Löyly |
+## Current gameplay
 
-- **Logic Note:** The Avanto (Ice Hole) is high-speed stamina recovery, but the shock actually hurts their Health slightly. However, maybe it grants a "Frost Buff" that makes them immune to heat for the next 30 seconds.
+An Ukko who runs out of stamina in a hot seat faints and stops contributing to Löyly. While fainted, the Ukko takes **×2 heat damage** whenever heat damage applies. The separate ×2 penalty for exceeding life expectancy stacks with fainting for **×4 heat damage**.
+
+Move the worker to an available sauna cooling slot manually or use Auto-Rest. Each sauna blueprint sets its own stamina and health recovery rates. The **Cooling Porch** upgrade adds a cooling slot to eligible saunas. The [Spa](../entities/special-buildings.md#1-the-spa-kylpylä) has its own cooling bench and shared recovery timer.
+
+## Tentative future ideas
+
+**None of the four standalone locations below are available in the game.** They may never be added. The figures are early design ideas, and the proposed Porch Step is separate from the existing Cooling Porch upgrade.
+
+| Location | Slots | Stamina per second | HP per second | Cost |
+| :--- | ---: | ---: | ---: | ---: |
+| Porch Step | 1 | +5 | 0 | Free |
+| Cold Shower | 1 | +15 | +1 | 500 Löyly |
+| The Lake | 3 | +25 | +2 | 5,000 Löyly |
+| Avanto (Ice Hole) | 2 | +60 | −1 | 20,000 Löyly |
+
+One idea for Avanto would trade health for rapid stamina recovery. A possible Frost Buff could also grant 30 seconds of heat immunity.

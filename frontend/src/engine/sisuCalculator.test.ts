@@ -1,6 +1,6 @@
-// Sisu Calculator Test Script
-// Run with: npx ts-node src/engine/sisuCalculator.test.ts
-// Or: node (after compiling)
+// Run with Node 24 from frontend: node src/engine/sisuCalculator.test.ts
+import { calculateSisuReward } from "./calculations.ts";
+import type { Rarity, UkkoTrait } from "../types/game";
 
 // ============================================
 // CONFIGURE THESE VARIABLES TO TEST
@@ -17,16 +17,16 @@ const TEST_CONFIG = {
 	lifeExpectancy: 70,
 
 	// Rarity affects multiplier: Common=1, Rare=2, Epic=5, Legendary=20
-	rarity: "Common",
+	rarity: "Common" as Rarity,
 
 	// Cause of death: 'heat' or 'age'
-	causeOfDeath: "age",
+	causeOfDeath: "age" as "heat" | "age",
 
-	trait: "SisuSpirit",
+	trait: "SisuSpirit" as UkkoTrait | null,
 };
 
 // ============================================
-// CALCULATION LOGIC (copied from calculations.ts)
+// RARITY VALUES FOR DISPLAY AND OLD FORMULA
 // ============================================
 
 const rarityMultipliers: Record<string, number> = {
@@ -35,43 +35,6 @@ const rarityMultipliers: Record<string, number> = {
 	Epic: 5,
 	Legendary: 20,
 };
-
-function calculateSisuReward(
-	totalLoylyGenerated: number,
-	age: number,
-	rarity: string,
-	causeOfDeath: string,
-	trait: string,
-): { ageMult: number; finalSisu: number; ageFactor: number } {
-	// === NEW AGE FACTOR FORMULA ===
-	// Age 40 and under: ageFactor = 1.0
-	// Age > 40: ageFactor = 1.0 + ((age - 40) * 0.02)
-	let ageFactor: number;
-	if (age <= 40) {
-		ageFactor = 1.0;
-	} else {
-		ageFactor = 1.0 + (age - 40) * 0.02;
-	}
-	const ageMult = ageFactor;
-
-	// Heat Multiplier
-	const heatMult = causeOfDeath === "heat" ? 1.5 : 1.0;
-
-	const baseSisu = Math.floor(totalLoylyGenerated / 100);
-	let finalSisu = Math.floor(
-		baseSisu * rarityMultipliers[rarity] * ageMult * heatMult,
-	);
-
-	if (trait === "SisuSpirit") {
-		finalSisu = finalSisu * 1.5;
-	}
-
-	return { ageMult, finalSisu: Math.max(1, finalSisu), ageFactor };
-}
-
-// ============================================
-// TEST RUNNER
-// ============================================
 
 function runTest() {
 	const cfg = TEST_CONFIG;
@@ -87,14 +50,17 @@ function runTest() {
 	else oldAgeMult = 0.5;
 
 	// === NEW FORMULA ===
-	const { ageMult, finalSisu, ageFactor } = calculateSisuReward(
-		cfg.totalLoylyGenerated,
-		cfg.age,
-		cfg.rarity,
+	const finalSisu = calculateSisuReward(
+		{
+			totalLoylyGenerated: cfg.totalLoylyGenerated,
+			ageInTicks,
+			rarity: cfg.rarity,
+			traits: cfg.trait ? [cfg.trait] : [],
+		},
 		cfg.causeOfDeath,
-		cfg.trait,
 	);
-
+	const ageMult = 1 + Math.max(0, cfg.age - 40) * 0.02;
+	const traitMult = cfg.trait === "SisuSpirit" ? 1.5 : 1;
 	const heatMult = cfg.causeOfDeath === "heat" ? 1.5 : 1.0;
 	const baseSisu = Math.floor(cfg.totalLoylyGenerated / 100);
 
@@ -126,10 +92,6 @@ function runTest() {
 	console.log("└─────────────────────────────────────────────────┘\n");
 
 	console.log("┌─ NEW FORMULA ────────────────────────────────────┐");
-	console.log(`│ Age ${cfg.age} <= 40: ageFactor = 1.0`);
-	console.log(
-		`│ Age ${cfg.age} > 40: ageFactor = 1.0 + ((${cfg.age} - 40) * 0.02) = ${ageFactor.toFixed(2)}`,
-	);
 	console.log(
 		`│   → Age Multiplier: ${ageMult.toFixed(2)}x${" ".repeat(19)}│`,
 	);
@@ -145,7 +107,7 @@ function runTest() {
 	console.log("┌─ RESULT ─────────────────────────────────────────┐");
 	console.log(`│ Final Sisu: ${finalSisu}${" ".repeat(28)}│`);
 	console.log(
-		`│   = ${baseSisu} × ${rarityMultipliers[cfg.rarity]} × ${ageMult.toFixed(2)} × ${heatMult}${" ".repeat(5)}│`,
+		`│ max(1, floor(${baseSisu} × ${rarityMultipliers[cfg.rarity]} × ${ageMult} × ${heatMult} × ${traitMult})) │`,
 	);
 	console.log("└─────────────────────────────────────────────────┘\n");
 

@@ -1,3 +1,4 @@
+import { getSpaMaineRate, SPA_COOLING_MS } from "../engine/spa";
 import { useGameStore } from "../store/useGameStore";
 
 interface SpaProcessorProps {
@@ -6,7 +7,7 @@ interface SpaProcessorProps {
 	coolingSlotCount: number;
 }
 
-export function SpaProcessor({ spaId, coolingSlotCount }: SpaProcessorProps) {
+export function SpaProcessor({ spaId }: SpaProcessorProps) {
 	const { ukkos, specialBuildings } = useGameStore();
 
 	// Get The Spa building
@@ -30,14 +31,14 @@ export function SpaProcessor({ spaId, coolingSlotCount }: SpaProcessorProps) {
 
 	if (coolingEndTime) {
 		const now = Date.now();
-		const totalTime = 5000; // 5 seconds
+		const totalTime = SPA_COOLING_MS;
 		const elapsed = now - (coolingEndTime - totalTime);
 		coolingProgress = Math.min((elapsed / totalTime) * 100, 100);
 		coolingTimeLeft = Math.max(0, Math.ceil((coolingEndTime - now) / 1000));
 	}
 
 	// Calculate Maine generation rate
-	const maineRate = hotUkkos.reduce((sum, u) => sum + u.social / 10, 0);
+	const maineRate = getSpaMaineRate(hotUkkos);
 
 	return (
 		<div className="absolute inset-0 pointer-events-none z-30">
@@ -85,14 +86,17 @@ export function SpaProcessor({ spaId, coolingSlotCount }: SpaProcessorProps) {
 						{/* ❄️ indicator */}
 						<div className="flex flex-col items-center">
 							<span className="text-2xl animate-pulse">❄️</span>
-							{coolingEndTime && (
-								<div className="w-6 h-1 bg-stone-800 rounded-full overflow-hidden mt-1">
-									<div
-										className="h-full bg-cyan-500 transition-all"
-										style={{ width: `${coolingProgress}%` }}
-									/>
-								</div>
-							)}
+							{coolingEndTime &&
+								!spa.spaState?.readyIds?.includes(ukko.id) && (
+									<div className="w-6 h-1 bg-stone-800 rounded-full overflow-hidden mt-1">
+										<div
+											className="h-full bg-cyan-500 transition-all"
+											style={{
+												width: `${coolingProgress}%`,
+											}}
+										/>
+									</div>
+								)}
 						</div>
 					</div>
 				);

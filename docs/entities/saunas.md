@@ -14,18 +14,18 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | **coolingSlots** | Integer | Current max Ukkos on the Porch (cooling area). |
 | **maxSlots** | Integer | Absolute max hot slots (upgrade limit). |
 | **maxCoolingSlots** | Integer | Absolute max cooling slots (upgrade limit). |
-| **minTemp** | Integer | Minimum achievable temperature. |
-| **maxTemp** | Integer | Maximum temperature (increases with Level). |
+| **minTemp** | Integer | Minimum selectable target temperature. |
+| **maxTemp** | Integer | Maximum selectable target temperature. |
 | **targetTemp** | Integer | The slider's current setting. |
 | **currentTemp** | Float | The actual temp (moves toward Target Temp via Heating Speed). |
 | **heatingSpeed** | Float | Degrees per second the sauna warms up/cools down. |
 | **baseLoylyBurst** | Integer | The "Burst" value produced when water is thrown. |
 | **loylyDecay** | Integer | The "+1" value produced during the steam ticks. |
-| **loylyTicksLeft** | Integer | Remaining ticks of steam after water throw (0-3). |
+| **loylyTicksLeft** | Number | Seconds of steam remaining, including half seconds. |
 | **lastWaterThrownAt** | Integer | Timestamp of last water throw (for cooldown). |
 | **staminaRegen** | Float | Stamina recovery per tick while cooling. |
 | **healthRegen** | Float | Health recovery per tick while cooling. |
-| **gridX, gridY** | Integer | Position on the 15x15 village map. |
+| **gridX, gridY** | Integer | Zero-based column and row of the top-left cell on the village map (12×6 initially, up to 30×6). |
 | **width, height** | Integer | Grid footprint of the sauna. |
 | **upgrades** | Object | Contains upgrade levels and toggle states. |
 
@@ -34,13 +34,13 @@ Every sauna in the game, regardless of tier, is defined by these core properties
 | :--- | :--- | :--- |
 | **benchLevel** | Integer | +1 Worker Slot per level |
 | **porchLevel** | Integer | +1 Cooling Slot per level |
-| **insulationLevel** | Integer | -10% heat damage per level (threshold system: +10°C per level) |
+| **insulationLevel** | Integer | Adds 0.5 seconds of steam per level. |
 | **stoneQuality** | Integer | +1 Löyly Decay per level |
 | **hasAutoBucket** | Boolean | Whether auto-bucket is owned |
 | **autoBucketOn** | Boolean | Whether auto-bucket is currently active |
 | **hasAutoRest** | Boolean | Whether auto-rest is purchased |
 | **autoRestOn** | Boolean | Whether auto-rest is currently active |
-| **autoRestThreshold** | Integer | Stamina threshold (0-100) to trigger auto-rest |
+| **autoRestThreshold** | Integer | Auto-Rest threshold in stamina points (1–100 inclusive, default 10) |
 
 ---
 
@@ -144,16 +144,18 @@ High-end large capacity sauna.
 | **5** | 50,000 | 170°C | 38 |
 
 ### F. SMOKE_SAUNA: "Traditional Savu"
-A traditional Finnish smoke sauna with high capacity but slow heating.
+The Smoke Sauna has the most hot slots of any sauna. It heats slowly, and workers need long cooling breaks to recover stamina.
 
 * **Purchase Cost:** 50,000 Löyly
 * **Type:** Smoke
 * **Tier:** 2
-* **Heating Speed:** 0.2°C / second (very slow!)
-* **Base Worker Slots:** 6
-* **Base Cooling Slots:** 3
+* **Heating Speed:** 0.4°C / second
+* **Worker slots:** 6 initially, up to 12
+* **Cooling slots:** 3 initially, up to 8
+* **Base recovery while cooling:** 1 stamina and 1.5 HP per second
 * **Size:** 3x2
-* **Special:** IronLungs trait prevents choke damage (not yet implemented)
+* **Heat damage:** Standard heat damage rules apply. Smoke causes no additional damage.
+* **IronLungs:** Workers with this trait take no heat damage in Smoke Saunas, even while fainted. They still lose stamina, can faint and can die of old age.
 
 | Level | XP Needed | Max Temp | Löyly Base | Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -185,49 +187,65 @@ Compact 1-person sauna with massive buffs.
 ---
 
 ## 3. Upgrade Shop (Structural Upgrades)
-Purchased using **Löyly**. Costs scale with current level.
+Base costs are in **Löyly** before Henki tier multipliers. Auto-Rest requires at least one cooling slot.
 
 | Upgrade | ID | Max Rank | Base Cost | Multiplier | Req. Level | Effect |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Auto-Löyly** | autoBucket | 1 | 50 | 1.0 | 1 | Auto-throws water when ready |
-| **Auto-Rest** | autoRest | 1 | 75 | 1.0 | 1 | Auto-moves ukkos between hot/cooling |
-| **Cooling Porch** | porch | Varies | 800 | 3.0 | 2 | +1 Cooling Slot per level |
+| **Auto-Löyly** | autoBucket | 1 | 100 | 1.0 | 1 | Auto-throws water when ready |
+| **Auto-Rest** | autoRest | 1 | 200 | 1.0 | 1 | Auto-moves ukkos between hot/cooling |
+| **Cooling Porch** | porch | Varies | 300 | 3.0 | 2 | +1 Cooling Slot per level |
 | **Extra Bench** | bench | Varies | 500 | 2.5 | 1 | +1 Worker Slot per level |
 | **Premium Stones** | stone | Varies | 300 | 1.8 | 1 | +1 Löyly Decay per level |
-| **Log Insulation** | insulation | Varies | 1,000 | 4.0 | 3 | +10°C damage threshold per level |
+| **Log Insulation** | insulation | Varies | 1,000 | 2.2 | 3 | +0.5 seconds of steam per level |
 
 **Note:** Max upgrade levels vary by sauna blueprint (see blueprint `limitSlots`, `limitCoolingSlots`, etc.)
 
 ### Cost Calculation Formula
 ```
-cost = floor(baseCost * (multiplier ^ currentLevel))
+cost = floor(baseCost * multiplier ^ purchasedLevels) * henkiMultiplier
 ```
-Except for autoBucket and autoRest which are always flat costs.
+Count only levels already purchased for that upgrade. Auto-Löyly and Auto-Rest are one-time purchases per sauna. The Henki multiplier applies to all upgrades (Tier 0 ×1, I ×5, II ×10, III ×20).
 
 ---
 
 ## 4. Heating & Cooling Logic
 * **Heating:** If `Target_Temp > Current_Temp`, `Current_Temp` increases by `Heating_Speed` per second.
 * **Ambient Cooling:** If the sauna is turned down, it cools at the same `Heating_Speed`.
-* **Steam Generation:** Steam (+1 ticks) only occurs if there is at least one non-fainted Ukko in a Worker Slot.
-* **Auto-Bucket Logic:** If Auto-Bucket is ON and Cooldown (5 seconds) is ready, the sauna automatically triggers `throwWater()` IF an active Ukko is present.
-* **Cooldown:** Fixed at 5 seconds (5000ms) for all saunas.
-* **Auto-Rest:** Moves Ukkos from hot to cooling when stamina drops below threshold, and back when fully recovered. Stubborn trait blocks manual movement but fainted Ukkos can still be moved by Auto-Rest.
+* **Steam Generation:** Steam produces Löyly only while at least one active worker occupies a hot slot. The timer continues to run even when the sauna is empty.
+* **Auto-Löyly:** When enabled, the sauna throws water on the first game tick when the cooldown has elapsed and at least one worker is active in a hot slot.
+* **WaterBender:** Manual and automatic throws share a 5-second cooldown. Each active WaterBender in this sauna reduces it by 1 second, up to two WaterBenders (3 seconds minimum). The Kiuas meter updates with the current hot-slot occupants. Cooling, fainted, dead, idle and off-site workers give no bonus.
+* **Auto-Rest:** When a cooling slot is free, Auto-Rest moves an Ukko there if their stamina is at or below the threshold. Stubborn Ukkos must also have fainted. Workers return to a free hot slot once their stamina is full.
 
 ### Löyly Generation Formula
 ```
 socialMult = avgSocial > 7 ? 1.2 : avgSocial < 3 ? 0.8 : 1.0
 heatMult = currentTemp / 50
-combinedMult = heatMult * socialMult
-totalUkkoPower = sum of (1 + ukko.wisdom * 0.03) for all active Ukkos
+combinedMult = heatMult * socialMult * jealousGhostPenalty
+steamDuration = 1.5 + 0.5 * insulationLevel
 
-burstLoyly = baseLoylyBurst * combinedMult * totalUkkoPower
-tickLoyly = loylyDecay * combinedMult * totalUkkoPower
+For each active worker:
+  power = (1 + worker.wisdom * 0.03) * combinedMult * masochistMult
+  burst = baseLoylyBurst * power * steamWhispererMult
+  steamPerSecond = loylyDecay * power * steamWhispererMult * stoneTenderMult
+  throwLoyly = burst + secondsLeft * steamPerSecond
+  tickLoyly = min(1, secondsLeft) * steamPerSecond
 ```
 
+The sauna earns the sum of all active workers’ contributions toward leveling. Each worker receives their own contribution as lifetime Löyly. Maine applies only to the village payout.
+
+### Log Insulation and residual steam
+
+Manual and automatic throws pay out the remaining steam once at the current production rate, then reset the timer to the full duration. Each game tick consumes up to one second of steam. A final half second produces half the normal amount. Insulation leaves heat damage unchanged.
+
+At level 10, each throw starts 6.5 seconds of steam. After five seconds at 20 Löyly/s, the next throw pays an extra 30 Löyly for the remaining 1.5 seconds. Premium Stones still add 1 to the base steam rate per level.
+
 ### Wisdom & Trait Modifiers
+- **SteamWhisperer** multiplies the bearer’s burst and steam production by 1.10.
+- **StoneTender** multiplies only the bearer’s steam production by 1.15, including residual steam paid on a new throw.
+- **Stacking** applies separately to each worker. A worker with both traits produces 10% more burst and 26.5% more steam (`1.10 × 1.15 = 1.265`). Each missing trait has a multiplier of 1.
+- **JealousGhost** halves sauna production when an active bearer shares the sauna with another active female worker. Otherwise the penalty multiplier is 1.
 - **Wisdom:** `BaseWisdom + Floor(AgeInTicks / 120)` (+1 per 10 years)
-- **Masochist Trait:** When Health < 50%, gains +6.67 wisdom (+20% Löyly)
+- **Masochist** multiplies the bearer’s burst and steam by 1.20 while health is strictly below 50%. At or above half health the multiplier is 1. With SteamWhisperer and StoneTender, the combined bonuses below half health are +32% burst and +51.8% steam.
 
 ---
 
@@ -240,20 +258,21 @@ tickLoyly = loylyDecay * combinedMult * totalUkkoPower
 | 4 | 10,000 |
 | 5 | 50,000 |
 
+Both temperature limits equal the corresponding blueprint value plus `(level − 1) × tempPerLevel + 50°C × Henki tier`. Leveling up and ascending preserve a target within the new range and move an out-of-range target to the nearest limit. Actual temperature moves toward the target at the normal heating speed. Loading a save also recalculates the limits and corrects outdated targets.
+
 ---
 
 ## 6. Heat Damage System
 
 ### Damage Threshold
-- **Base Threshold:** 70°C
-- **Bonus per 10% heatResist:** +10°C
-- **HeatLover Trait:** Additional +20% (+20°C)
-- **Insulation Upgrade:** +10°C per level
+Heat damage begins only when `currentTemp > 70 + 100 × totalHeatResist`. Each 10 percentage points of resistance raises the threshold by 10°C. HeatLover adds 20 percentage points of resistance, raising the threshold by another 20°C.
 
 ### Damage Formula
 ```
-damage = (currentTemp * 0.02) * (1 - totalHeatResist)
+damage = (currentTemp * 0.02) * max(0, 1 - totalHeatResist)
 ```
+
+At 100% total heat resistance or higher, heat deals zero damage. Excess resistance cannot restore HP. The stored resistance remains unchanged for inheritance.
 
 **Multipliers:**
 - Fainted: 2x damage
@@ -267,5 +286,5 @@ damage = (currentTemp * 0.02) * (1 - totalHeatResist)
 - The **Heating Speed** requires the `tick` function to use floats for `currentTemp`.
 - The **XP** (`lifetimeLoyly`) is updated every time Löyly is generated by that sauna.
 - **Level Up Notification:** When a sauna levels up, UI highlights "Max Temp" and "Löyly Base" increases.
-- **Stamina Loss:** Ukkos lose 1 stamina per tick when in a sauna at 50°C or above.
-- **Smoke Sauna:** Not yet implemented - will cause "Choke" damage to Ukkos without IronLungs trait.
+- **Stamina Loss:** Hot-seat workers start losing stamina when the sauna reaches **50°C**. The base drain is 1 per tick, reduced by up to 80% by [HeatKeeper](../systems/math-logic.md#2-ukko-vitality-stamina--aging).
+- **Smoke Sauna:** Implemented. The engine checks IronLungs only when the sauna type is `Smoke`.

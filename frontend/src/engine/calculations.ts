@@ -1,6 +1,46 @@
-import { type Ukko, type Sauna } from "../types/game";
+import type { Ukko, Sauna } from "../types/game";
+
+// Market Reach affects the village payout only, after XP and worker shares.
+export const getMaineBonusPercent = (maine: number) => maine * 0.01;
+
+export const getMaineMultiplier = (maine: number) =>
+	1 + getMaineBonusPercent(maine) / 100;
+
+export function getWaterThrowState(sauna: Sauna, ukkos: Ukko[], now: number) {
+	const activeUkkos = ukkos.filter(
+		(u) =>
+			u.locationId === sauna.id &&
+			u.status === "in_sauna" &&
+			u.hotSlotIndex !== null,
+	);
+	const waterBenders = activeUkkos.filter((u) =>
+		u.traits.includes("WaterBender"),
+	).length;
+	const cooldownMs = (5 - Math.min(waterBenders, 2)) * 1000;
+	const elapsed = Math.max(0, now - sauna.lastWaterThrownAt);
+
+	return {
+		activeUkkos,
+		isReady: elapsed >= cooldownMs,
+		cooldownPercent: Math.min(100, (elapsed / cooldownMs) * 100),
+	};
+}
+
+export const getSteamDuration = (insulationLevel: number) =>
+	1.5 + insulationLevel * 0.5;
+
+// Older saves can have up to 63 seconds left from the previous formula.
+export const getRemainingSteam = (sauna: Sauna) =>
+	Math.max(
+		0,
+		Math.min(
+			sauna.loylyTicksLeft,
+			getSteamDuration(sauna.upgrades.insulationLevel),
+		),
+	);
 
 export interface LoylyDistribution {
+	steamLeft: number;
 	totalLoyly: number;
 	perUkko: Map<string, number>; // ukkoId -> löyly amount
 }
@@ -8,9 +48,21 @@ export interface LoylyDistribution {
 export const calculateLoylyDistribution = (
 	sauna: Sauna,
 	activeUkkos: Ukko[],
+	event: "throw" | "tick",
 ): LoylyDistribution => {
+	// A throw pays out all remaining steam before starting a fresh timer.
+	const remaining = getRemainingSteam(sauna);
+	const seconds = event === "throw" ? remaining : Math.min(1, remaining);
+	const steamLeft =
+		event === "throw"
+			? getSteamDuration(sauna.upgrades.insulationLevel)
+			: remaining - seconds;
 	if (activeUkkos.length === 0) {
-		return { totalLoyly: 0, perUkko: new Map() };
+		return {
+			steamLeft: event === "throw" ? remaining : steamLeft,
+			totalLoyly: 0,
+			perUkko: new Map(),
+		};
 	}
 
 	// Calculate social multiplier
@@ -37,34 +89,50 @@ export const calculateLoylyDistribution = (
 				.some((u) => !u.traits.includes("JealousGhost")));
 	const jealousGhostPenalty = hasJealousGhost && hasOtherFemale ? 0.5 : 1.0;
 
-	// Calculate total ukko power
-	const totalPower = activeUkkos.reduce(
-		(acc, u) => acc + (1 + u.wisdom * 0.03),
-		0,
-	);
-
 	// Combined multiplier: heat * social * JealousGhost
 	const combinedMult =
 		(sauna.currentTemp / 50) * socialMult * jealousGhostPenalty;
 
-	// Total löyly for this burst/tick
-	const totalLoyly = sauna.baseLoylyBurst * combinedMult * totalPower;
+	const burst = event === "throw" ? sauna.baseLoylyBurst : 0;
+	const steam = seconds * sauna.loylyDecay;
 
-	// Distribute proportionally to each ukko based on their contribution
+	// Sauna production includes each worker's bonuses before Maine applies.
+	let totalLoyly = 0;
 	const perUkko = new Map<string, number>();
 	activeUkkos.forEach((u) => {
 		const ukkoPower = 1 + u.wisdom * 0.03;
-		const traitBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
+		const masochistBonus =
+			u.traits.includes("Masochist") && u.currentHealth < u.maxHealth / 2
+				? 1.2
+				: 1;
+		const steamWhispererBonus = u.traits.includes("SteamWhisperer") ? 1.1 : 1.0;
+		const stoneBonus = u.traits.includes("StoneTender") ? 1.15 : 1;
 		const ukkoShare =
-			sauna.baseLoylyBurst * combinedMult * ukkoPower * traitBonus;
+			(burst + steam * stoneBonus) *
+			combinedMult *
+			ukkoPower *
+			steamWhispererBonus *
+			masochistBonus;
 		perUkko.set(u.id, ukkoShare);
+		totalLoyly += ukkoShare;
 	});
 
-	return { totalLoyly, perUkko };
+	return { steamLeft, totalLoyly, perUkko };
 };
 
+// Older saves can still include Masochist's temporary Wisdom before the first tick.
+export function restoreSavedWisdom(u: Ukko): Ukko {
+	if (!u.traits.includes("Masochist")) return u;
+	// Wisdom was calculated just before the saved age advanced by one tick.
+	const wisdom = u.baseWisdom + Math.floor(Math.max(0, u.ageInTicks - 1) / 120);
+	return u.wisdom === wisdom + 6.67 ? { ...u, wisdom } : u;
+}
+
 export const calculateSisuReward = (
-	ukko: Ukko,
+	ukko: Pick<
+		Ukko,
+		"totalLoylyGenerated" | "ageInTicks" | "rarity" | "traits"
+	>,
 	causeOfDeath: "heat" | "age",
 ): number => {
 	const rarityMultipliers = {
@@ -74,27 +142,19 @@ export const calculateSisuReward = (
 		Legendary: 20,
 	};
 
-	// Age Multiplier: Age ≤ 40 = 1.0, Age > 40 = 1.0 + ((age - 40) * 0.02)
-	const ageInYears = ukko.ageInTicks / 12;
-	let ageFactor: number;
-	if (ageInYears <= 40) {
-		ageFactor = 1.0;
-	} else {
-		ageFactor = 1.0 + (ageInYears - 40) * 0.02;
-	}
-
-	// Heat Multiplier
-	const heatMult = causeOfDeath === "heat" ? 1.5 : 1.0;
-
 	const baseSisu = Math.floor(ukko.totalLoylyGenerated / 100);
-	let finalSisu = Math.floor(
-		baseSisu * rarityMultipliers[ukko.rarity] * ageFactor * heatMult,
-	);
+	const heatMult = causeOfDeath === "heat" ? 1.5 : 1;
+	const traitMult = ukko.traits.includes("SisuSpirit") ? 1.5 : 1;
 
-	// SisuSpirit trait
-	if (ukko.traits.includes("SisuSpirit")) {
-		finalSisu = finalSisu * 1.5;
-	}
-
-	return Math.max(1, finalSisu);
+	// +2% per year after 40 is +1/600 per month. Divide last to avoid
+	// rounding an exact whole reward down by one due to floating-point error.
+	const bonusMonths = Math.max(0, ukko.ageInTicks - 40 * 12);
+	const reward =
+		(baseSisu *
+			rarityMultipliers[ukko.rarity] *
+			heatMult *
+			traitMult *
+			(600 + bonusMonths)) /
+		600;
+	return Math.max(1, Math.floor(reward));
 };

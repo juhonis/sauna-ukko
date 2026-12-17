@@ -1,3 +1,5 @@
+import { canMoveManually } from "./engine/manualMovement";
+import { parentSlot } from "./engine/heritageHut";
 import { useState, useEffect } from "react";
 import {
 	DndContext,
@@ -38,6 +40,7 @@ function App() {
 	const hasHydrated = useGameStore((state) => state.hasHydrated);
 	const {
 		tick,
+		villageGridCols,
 		isPaused,
 		setPaused,
 		saunas,
@@ -45,7 +48,6 @@ function App() {
 		selectedSaunaId,
 		ukkos,
 		updateUkko,
-		updateSpecialBuilding,
 		versionMismatch,
 		setVersionMismatch,
 	} = useGameStore();
@@ -87,16 +89,6 @@ function App() {
 
 	// Helper function to handle yard fallback when no sauna slot available
 	const handleYardFallback = (ukkoId: string, ukko: Ukko) => {
-		// Stubborn trait check for moving from hot seat
-		const isCurrentlyInHotSeat =
-			ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
-		if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
-			console.log(
-				`[DND] Prevented yard drop: ${ukko.name} is Stubborn and in hot seat.`,
-			);
-			return;
-		}
-
 		const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 		const occupiedPositions = new Set(
 			ukkos
@@ -143,6 +135,9 @@ function App() {
 		const ukko = ukkos.find((u) => u.id === ukkoId);
 		if (!ukko) return;
 
+		const origin = specialBuildings.find((b) => b.id === ukko.locationId);
+		if (!canMoveManually(ukko, origin)) return;
+
 		const destination = over.id as string;
 
 		// Handle drops on VillageMap buildings (villagemap-sauna:{id})
@@ -165,62 +160,24 @@ function App() {
 
 			// Heritage Hut special handling
 			if (targetBuilding.blueprintKey === "THE_HERITAGE_HUT") {
-				const hutState = targetBuilding.heritageHutState || {
-					parentMaleId: null,
-					parentFemaleId: null,
-					heirCreated: false,
-				};
-
-				// Check gender requirements
-				const isMaleSlot = ukko.gender === "male";
-				const isFemaleSlot = ukko.gender === "female";
-
-				const maleOccupied = ukkosInBuilding.some(
-					(u) =>
-						u.id === hutState.parentMaleId && u.status !== "dead",
-				);
-				const femaleOccupied = ukkosInBuilding.some(
-					(u) =>
-						u.id === hutState.parentFemaleId && u.status !== "dead",
-				);
-
-				// Try to place in appropriate slot
-				if (isMaleSlot && !maleOccupied) {
-					const { updateSpecialBuilding } = useGameStore.getState();
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "in_sauna",
-						locationId: buildingId,
-						yardPosition: null,
-						hotSlotIndex: 0,
-						coolSlotIndex: null,
-					});
-					updateSpecialBuilding(buildingId, {
-						heritageHutState: {
-							...hutState,
-							parentMaleId: ukkoId,
-						},
-					});
-					return;
+				const slot = parentSlot(ukko);
+				if (
+					targetBuilding.heritageHutState?.heirCreated ||
+					ukko.status === "dead" ||
+					ukkosInBuilding.some(
+						(u) => u.hotSlotIndex === slot && u.status !== "dead",
+					)
+				) {
+					return handleYardFallback(ukkoId, ukko);
 				}
-				if (isFemaleSlot && !femaleOccupied) {
-					const { updateSpecialBuilding } = useGameStore.getState();
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "in_sauna",
-						locationId: buildingId,
-						yardPosition: null,
-						hotSlotIndex: 1,
-						coolSlotIndex: null,
-					});
-					updateSpecialBuilding(buildingId, {
-						heritageHutState: {
-							...hutState,
-							parentFemaleId: ukkoId,
-						},
-					});
-					return;
-				}
-				// No available slot - fallback to yard
-				return handleYardFallback(ukkoId, ukko);
+				updateUkko(ukkoId, {
+					status: "in_sauna",
+					locationId: buildingId,
+					yardPosition: null,
+					hotSlotIndex: slot,
+					coolSlotIndex: null,
+				});
+				return;
 			}
 
 			// Soul-Bearer Cabin handling (VillageMap drop)
@@ -260,17 +217,6 @@ function App() {
 					hotSlotIndex: 0,
 					coolSlotIndex: null,
 				});
-
-				// Update cabin state
-				const { updateSpecialBuilding } = useGameStore.getState();
-				const cabinState = targetBuilding.soulBearerCabinState || {
-					bearerId: null,
-					lastProcessTime: null,
-					processedCount: 0,
-				};
-				updateSpecialBuilding(buildingId, {
-					soulBearerCabinState: { ...cabinState, bearerId: ukkoId },
-				});
 				return;
 			}
 
@@ -286,16 +232,6 @@ function App() {
 			}
 
 			if (availableSlot !== null) {
-				// Stubborn trait check
-				const isCurrentlyInHotSeat =
-					ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
-				if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
-					console.log(
-						`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`,
-					);
-					return;
-				}
-
 				const status = ukko.status === "dead" ? "dead" : "in_sauna";
 				updateUkko(ukkoId, {
 					status,
@@ -311,55 +247,12 @@ function App() {
 			return;
 		}
 
-		// Destination format: "yard" OR "yard-cell:{index}" OR "sauna:{id}:hot" OR "sauna:{id}:cool"
+		// Remaining targets are yard, yard-cell:{index} and sauna:{id}:{hot|cool}:{index}.
 		if (destination.startsWith("yard-cell:")) {
 			const cellIndex = parseInt(destination.split(":")[1], 10);
 			const isValidCell = cellIndex >= 0 && cellIndex < 20;
 
 			if (!isValidCell) return;
-
-			// Check if ukko is a locked parent in Heritage Hut FIRST
-			const currentBuilding = [...saunas, ...specialBuildings].find(
-				(s) => s.id === ukko.locationId,
-			);
-			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
-				const hutState = currentBuilding.heritageHutState || {
-					parentMaleId: null,
-					parentFemaleId: null,
-					heirCreated: false,
-				};
-				const isLockedParent =
-					hutState.heirCreated &&
-					(ukko.id === hutState.parentMaleId ||
-						ukko.id === hutState.parentFemaleId) &&
-					ukko.status !== "dead";
-				if (isLockedParent) {
-					console.log(
-						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-					);
-					return;
-				}
-			}
-
-			// Check if ukko is being moved out of Soul-Bearer Cabin
-			if (ukko.locationId) {
-				const originBuilding = [...saunas, ...specialBuildings].find(
-					(s) => s.id === ukko.locationId,
-				);
-				if (
-					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-					originBuilding.soulBearerCabinState?.bearerId === ukkoId
-				) {
-					const cabinState = originBuilding.soulBearerCabinState || {
-						bearerId: null,
-						lastProcessTime: null,
-						processedCount: 0,
-					};
-					updateSpecialBuilding(originBuilding.id, {
-						soulBearerCabinState: { ...cabinState, bearerId: null },
-					});
-				}
-			}
 
 			const isOccupied = ukkos.some(
 				(u) => u.yardPosition === cellIndex && u.id !== ukkoId,
@@ -386,59 +279,6 @@ function App() {
 				coolSlotIndex: null,
 			});
 		} else if (destination === "yard") {
-			// Stubborn trait: cannot be moved from hot seat unless fainted
-			const isCurrentlyInHotSeat =
-				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
-			if (ukko.traits.includes("Stubborn") && isCurrentlyInHotSeat) {
-				console.log(
-					`[DND] Prevented drop: ${ukko.name} is Stubborn in hot seat.`,
-				);
-				return;
-			}
-
-			// Check if ukko is a locked parent in Heritage Hut
-			const currentBuilding = [...saunas, ...specialBuildings].find(
-				(s) => s.id === ukko.locationId,
-			);
-			if (currentBuilding?.blueprintKey === "THE_HERITAGE_HUT") {
-				const hutState = currentBuilding.heritageHutState || {
-					parentMaleId: null,
-					parentFemaleId: null,
-					heirCreated: false,
-				};
-				const isLockedParent =
-					hutState.heirCreated &&
-					(ukko.id === hutState.parentMaleId ||
-						ukko.id === hutState.parentFemaleId) &&
-					ukko.status !== "dead";
-				if (isLockedParent) {
-					console.log(
-						`[DND] Prevented drop: Living parent is locked in Heritage Hut after heir creation.`,
-					);
-					return;
-				}
-			}
-
-			// Check if ukko is being moved out of Soul-Bearer Cabin
-			if (ukko.locationId) {
-				const originBuilding = [...saunas, ...specialBuildings].find(
-					(s) => s.id === ukko.locationId,
-				);
-				if (
-					originBuilding?.blueprintKey === "SOUL_BEARER_CABIN" &&
-					originBuilding.soulBearerCabinState?.bearerId === ukkoId
-				) {
-					const cabinState = originBuilding.soulBearerCabinState || {
-						bearerId: null,
-						lastProcessTime: null,
-						processedCount: 0,
-					};
-					updateSpecialBuilding(originBuilding.id, {
-						soulBearerCabinState: { ...cabinState, bearerId: null },
-					});
-				}
-			}
-
 			const totalCells = YARD_CONFIG.COLS * YARD_CONFIG.ROWS;
 
 			const occupiedPositions = new Set(
@@ -545,134 +385,15 @@ function App() {
 
 			// Heritage Hut handling
 			if (targetBuilding.blueprintKey === "THE_HERITAGE_HUT") {
-				const hut = targetBuilding;
-				const hutState = hut.heritageHutState || {
-					parentMaleId: null,
-					parentFemaleId: null,
-					heirCreated: false,
-				};
-
-				const isHot = type === "hot";
-				const isCool = type === "cool";
-
-				// Hot slots: Check gender requirements and parent assignment
-				if (isHot) {
-					// Check if slot is already occupied by a living parent
-					const isSlotOccupied = ukkos.some(
-						(u) =>
-							u.locationId === saunaId &&
-							u.hotSlotIndex === slotIndex &&
-							u.status !== "dead",
-					);
-
-					if (isSlotOccupied) {
-						console.log(
-							`[DND] Prevented drop: Slot ${slotIndex} in Heritage Hut is occupied by a parent.`,
-						);
-						return;
-					}
-
-					// Check if this gender slot is already taken
-					const isMaleSlot = slotIndex === 0;
-					const isFemaleSlot = slotIndex === 1;
-
-					if (isMaleSlot && hutState.parentMaleId) {
-						const existingMale = ukkos.find(
-							(u) =>
-								u.id === hutState.parentMaleId &&
-								u.status !== "dead",
-						);
-						if (existingMale) {
-							console.log(
-								`[DND] Prevented drop: Male parent slot already occupied.`,
-							);
-							return;
-						}
-					}
-
-					if (isFemaleSlot && hutState.parentFemaleId) {
-						const existingFemale = ukkos.find(
-							(u) =>
-								u.id === hutState.parentFemaleId &&
-								u.status !== "dead",
-						);
-						if (existingFemale) {
-							console.log(
-								`[DND] Prevented drop: Female parent slot already occupied.`,
-							);
-							return;
-						}
-					}
-
-					// Check gender matches slot
-					if (isMaleSlot && ukko.gender !== "male") {
-						console.log(
-							`[DND] Prevented drop: Slot 0 requires Male Ukko.`,
-						);
-						return;
-					}
-					if (isFemaleSlot && ukko.gender !== "female") {
-						console.log(
-							`[DND] Prevented drop: Slot 1 requires Female Akka.`,
-						);
-						return;
-					}
-
-					// Place as parent - update both ukko AND hut state
-					// Preserve dead status - don't revive dead ukkos
-					const slotUpdate = isMaleSlot
-						? { hotSlotIndex: 0, coolSlotIndex: null }
-						: { hotSlotIndex: 1, coolSlotIndex: null };
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "in_sauna",
-						locationId: saunaId,
-						yardPosition: null,
-						...slotUpdate,
-					});
-
-					// Update hut state to track parent IDs
-					const { updateSpecialBuilding } = useGameStore.getState();
-					updateSpecialBuilding(saunaId, {
-						heritageHutState: {
-							...hutState,
-							parentMaleId: isMaleSlot
-								? ukkoId
-								: hutState.parentMaleId,
-							parentFemaleId: isFemaleSlot
-								? ukkoId
-								: hutState.parentFemaleId,
-						},
-					});
-					return;
-				}
-
-				// Cooling slot: Only for the heir (if one exists)
-				if (isCool) {
-					// Check if there's an heir in the hut
-					const heirInHut = ukkos.some(
-						(u) =>
-							u.locationId === saunaId && u.coolSlotIndex === 0,
-					);
-
-					if (heirInHut) {
-						console.log(
-							`[DND] Prevented drop: Heir slot in Heritage Hut is occupied.`,
-						);
-						return;
-					}
-
-					// Allow placing ukko in cooling slot (for the heir)
-					// Preserve dead status - don't revive dead ukkos
-					updateUkko(ukkoId, {
-						status: ukko.status === "dead" ? "dead" : "cooling_off",
-						locationId: saunaId,
-						yardPosition: null,
-						hotSlotIndex: null,
-						coolSlotIndex: 0,
-					});
-					return;
-				}
-
+				// Only breeding can place a newborn in the cooling slot.
+				if (type !== "hot" || slotIndex !== parentSlot(ukko)) return;
+				updateUkko(ukkoId, {
+					status: ukko.status === "dead" ? "dead" : "in_sauna",
+					locationId: saunaId,
+					yardPosition: null,
+					hotSlotIndex: slotIndex,
+					coolSlotIndex: null,
+				});
 				return;
 			}
 
@@ -681,7 +402,7 @@ function App() {
 				const isHot = type === "hot";
 
 				// Only allow hot slot drops (the bearer slot)
-				if (!isHot) {
+				if (!isHot || slotIndex !== 0) {
 					console.log(
 						`[DND] Prevented drop: Soul-Bearer Cabin only accepts hot slots.`,
 					);
@@ -724,27 +445,13 @@ function App() {
 					return;
 				}
 
-				// Place ukko as bearer and update cabin state
+				// Place ukko as bearer
 				updateUkko(ukkoId, {
 					status: "in_sauna",
 					locationId: saunaId,
 					yardPosition: null,
 					hotSlotIndex: slotIndex,
 					coolSlotIndex: null,
-				});
-
-				// Initialize or update cabin state with bearer ID
-				const { updateSpecialBuilding } = useGameStore.getState();
-				const cabinState = targetBuilding.soulBearerCabinState || {
-					bearerId: null,
-					lastProcessTime: null,
-					processedCount: 0,
-				};
-				updateSpecialBuilding(saunaId, {
-					soulBearerCabinState: {
-						...cabinState,
-						bearerId: ukkoId,
-					},
 				});
 				return;
 			}
@@ -787,20 +494,6 @@ function App() {
 			if (isSlotOccupied && !isAlreadyInSlot) {
 				console.log(
 					`[DND] Prevented drop: Slot ${slotIndex} in ${targetSauna.name} is occupied.`,
-				);
-				return;
-			}
-
-			// Stubborn trait: cannot be moved from hot seat unless fainted
-			const isCurrentlyInHotSeat =
-				ukko.hotSlotIndex !== null && ukko.status === "in_sauna";
-			if (
-				ukko.traits.includes("Stubborn") &&
-				isCurrentlyInHotSeat &&
-				!isAlreadyInSlot
-			) {
-				console.log(
-					`[DND] Prevented drop: ${ukko.name} is Stubborn and in hot seat.`,
 				);
 				return;
 			}
@@ -895,8 +588,7 @@ function App() {
 									Village Map
 								</h2>
 								<span className="text-[9px] text-stone-500 uppercase font-bold">
-									{VILLAGE_MAP_CONFIG.COLS}x
-									{VILLAGE_MAP_CONFIG.ROWS} GRID
+									{villageGridCols}×{VILLAGE_MAP_CONFIG.ROWS} GRID
 								</span>
 							</div>
 							<div className="flex-1 min-h-0">
@@ -929,14 +621,14 @@ function App() {
 
 						<div className="text-5xl mb-4">⚠️</div>
 						<h3 className="text-2xl font-black text-amber-500 uppercase mb-4 tracking-tighter">
-							Save Version Mismatch
+							Village Reset
 						</h3>
 						<p className="text-stone-300 mb-8 text-sm leading-relaxed font-bold uppercase">
-							Your save data was from an older version of the game
-							and has been reset to prevent crashes.
+							This update reset your progress. Your village is
+							starting fresh.
 							<br />
 							<br />
-							Enjoy the fresh start in the village!
+							Your new progress will save automatically.
 						</p>
 						<button
 							onClick={() => setVersionMismatch(false)}

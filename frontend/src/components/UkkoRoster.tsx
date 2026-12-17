@@ -103,18 +103,6 @@ export function UkkoRoster() {
 										saunas without taking damage.
 									</div>
 								</div>
-								<div className="flex flex-col group relative cursor-help">
-									<span className="text-[10px] font-black text-stone-600 uppercase leading-tight">
-										Alcohol
-									</span>
-									<span className="text-[10px] font-bold text-blue-200">
-										{selectedUkko.alcoholTolerance}
-									</span>
-									{/* Tooltip */}
-									<div className="absolute -bottom-8 left-0 w-32 px-2 py-1 bg-stone-900 border border-stone-700 rounded text-[9px] font-bold text-stone-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
-										Not implemented yet
-									</div>
-								</div>
 							</div>
 
 							{/* Center: Avatar */}

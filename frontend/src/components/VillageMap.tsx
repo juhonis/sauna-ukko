@@ -7,6 +7,7 @@ import {
 	SPECIAL_BUILDING_BLUEPRINTS,
 } from "../types/saunaBlueprints";
 import { SaunaBuilding } from "./SaunaBulding/SaunaBuilding";
+import { canPlaceBuilding } from "../engine/villagePlacement";
 import { VILLAGE_MAP_CONFIG } from "../constants/game";
 import { SpiritUuniProcessor } from "./SpiritUuniProcessor";
 import { SpaProcessor } from "./SpaProcessor";
@@ -218,22 +219,6 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 		const { x, y } = hoverPos;
 
-		if (
-			x + bp.visual.width > gridWidth ||
-			y + bp.visual.height > gridHeight
-		) {
-			return { isValid: false, bp };
-		}
-
-		const isBlocked = [...saunas, ...specialBuildings].some((s) => {
-			return (
-				x < s.gridX + s.visual.width &&
-				x + bp.visual.width > s.gridX &&
-				y < s.gridY + s.visual.height &&
-				y + bp.visual.height > s.gridY
-			);
-		});
-
 		if (SPECIAL_BUILDING_BLUEPRINTS[buildingBlueprint]) {
 			const alreadyExists = specialBuildings.some(
 				(sb) => sb.blueprintKey === buildingBlueprint,
@@ -241,7 +226,13 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 			if (alreadyExists) return { isValid: false, bp };
 		}
 
-		return { isValid: !isBlocked, bp };
+		return {
+			isValid: canPlaceBuilding(x, y, bp.visual, gridWidth, [
+				...saunas,
+				...specialBuildings,
+			]),
+			bp,
+		};
 	};
 
 	const { isValid, bp } = getGhostStatus();
@@ -431,21 +422,11 @@ export function VillageMap({ isDragging = false }: VillageMapProps) {
 
 						let hasAvailableSlot = false;
 						if (building.blueprintKey === "THE_HERITAGE_HUT") {
-							const hutState = building.heritageHutState || {
-								parentMaleId: null,
-								parentFemaleId: null,
-							};
-							const maleOccupied = ukkosInBuilding.some(
-								(u) =>
-									u.id === hutState.parentMaleId &&
-									u.status !== "dead",
-							);
-							const femaleOccupied = ukkosInBuilding.some(
-								(u) =>
-									u.id === hutState.parentFemaleId &&
-									u.status !== "dead",
-							);
-							hasAvailableSlot = !maleOccupied || !femaleOccupied;
+							const cycle = building.heritageHutState;
+							hasAvailableSlot =
+								!cycle?.heirCreated &&
+								(!cycle?.parentMaleId ||
+									!cycle?.parentFemaleId);
 						} else {
 							const occupiedHotSlots = new Set(
 								ukkosInBuilding

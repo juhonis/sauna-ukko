@@ -71,13 +71,6 @@ export function getAdjustedSaunaCost(
 	return Math.floor(baseCost * HENKI_TIER_MULTIPLIERS[henkiTier]);
 }
 
-export function getAdjustedSaunaTemp(
-	baseTemp: number,
-	henkiTier: number,
-): number {
-	return baseTemp + HENKI_TIER_TEMP_BONUS[henkiTier];
-}
-
 export const SAUNA_BLUEPRINTS: Record<string, SaunaBlueprint> = {
 	STARTER_ELECTRIC: {
 		id: "STARTER_ELECTRIC",
@@ -357,7 +350,7 @@ export const SPECIAL_BUILDING_BLUEPRINTS: Record<
 		name: "The Spa",
 		icon: "🧖‍♀️",
 		description:
-			"A luxurious wellness center. Ukkos generate Maine through social interaction while recovering health.",
+			"Ukkos earn Maine in hot seats. On the cooling bench, they regain stamina each tick and recover full HP when the shared timer ends.",
 		cost: 50000,
 		type: "Special",
 		tier: 5,
@@ -459,6 +452,38 @@ export const calculateSaunaLevel = (xp: number): number => {
 	return 1;
 };
 
+function temperatureRange(
+	bp: SaunaBlueprint,
+	level: number,
+	henkiTier: number,
+) {
+	const bonus =
+		(level - 1) * bp.tempPerLevel + HENKI_TIER_TEMP_BONUS[henkiTier];
+	return { minTemp: bp.baseMinTemp + bonus, maxTemp: bp.baseMaxTemp + bonus };
+}
+
+export function clampTargetTemp(
+	sauna: Pick<Sauna, "minTemp" | "maxTemp">,
+	target: number,
+) {
+	return Math.max(sauna.minTemp, Math.min(target, sauna.maxTemp));
+}
+
+// Derive limits from the blueprint so loading a save never stacks bonuses.
+export function refreshSaunaTemperatures(
+	sauna: Sauna,
+	henkiTier: number,
+): Sauna {
+	const bp = SAUNA_BLUEPRINTS[sauna.blueprintKey];
+	if (!bp || sauna.isSpecial) return sauna;
+	const range = temperatureRange(bp, sauna.level, henkiTier);
+	return {
+		...sauna,
+		...range,
+		targetTemp: clampTargetTemp(range, sauna.targetTemp),
+	};
+}
+
 export const createSaunaFromBlueprint = (
 	blueprintKey: string,
 	id: string,
@@ -467,8 +492,7 @@ export const createSaunaFromBlueprint = (
 	const bp = SAUNA_BLUEPRINTS[blueprintKey];
 	if (!bp) throw new Error(`Blueprint ${blueprintKey} not found`);
 
-	// Apply Henki tier temperature bonuses
-	const tempBonus = HENKI_TIER_TEMP_BONUS[henkiTier] || 0;
+	const { minTemp, maxTemp } = temperatureRange(bp, 1, henkiTier);
 
 	return {
 		id,
@@ -493,8 +517,8 @@ export const createSaunaFromBlueprint = (
 
 		staminaRegen: bp.staminaRegen,
 		healthRegen: bp.healthRegen,
-		targetTemp: bp.baseMinTemp + tempBonus,
-		currentTemp: bp.baseMinTemp + tempBonus,
+		targetTemp: minTemp,
+		currentTemp: minTemp,
 		heatingSpeed: bp.heatingSpeed,
 		baseLoylyBurst: bp.baseBurst,
 		loylyDecay: 1,
@@ -502,8 +526,8 @@ export const createSaunaFromBlueprint = (
 		lastWaterThrownAt: 0,
 		gridX: 0,
 		gridY: 0,
-		minTemp: bp.baseMinTemp + tempBonus,
-		maxTemp: bp.baseMaxTemp + tempBonus,
+		minTemp,
+		maxTemp,
 		upgrades: {
 			benchLevel: 0,
 			porchLevel: 0,

@@ -1,8 +1,10 @@
+import { getSpaMaineRate } from "../engine/spa";
 import { useState } from "react";
 import { type Sauna, type Ukko } from "../types/game";
 import { useGameStore } from "../store/useGameStore";
 import { DraggableUkko } from "./DraggableUkko";
 import { useDroppable } from "@dnd-kit/core";
+import { getWaterThrowState } from "../engine/calculations";
 import { Kiuas } from "./Kiuas";
 import { SaunaThermometer } from "./SaunaInterior/SaunaThermometer";
 import { SaunaThermometer2 } from "./SaunaInterior/SaunaThermometer2";
@@ -29,6 +31,7 @@ function SaunaSlot({
 	id,
 	ukko,
 	type = "hot",
+	dropDisabled = false,
 	showBorder = false,
 	onClick,
 	isometricTransform,
@@ -37,12 +40,13 @@ function SaunaSlot({
 	id: string;
 	ukko: Ukko | undefined;
 	type?: "hot" | "cool";
+	dropDisabled?: boolean;
 	showBorder?: boolean;
 	onClick?: () => void;
 	isometricTransform?: string;
 	scale?: number;
 }) {
-	const { setNodeRef, isOver } = useDroppable({ id });
+	const { setNodeRef, isOver } = useDroppable({ id, disabled: dropDisabled });
 	const isHot = type === "hot";
 	const overClass = isHot
 		? "bg-orange-500/15 border-orange-500/50"
@@ -176,10 +180,11 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 	const row2Width = row2Slots * SLOT_WIDTH + (row2Slots - 1) * SLOT_GAP;
 	const row3Width = row3Slots * SLOT_WIDTH + (row3Slots - 1) * SLOT_GAP;
 
-	const now = Date.now();
-	const timeSinceLast = now - sauna.lastWaterThrownAt;
-	const cooldownLeft = Math.max(0, (5000 - timeSinceLast) / 1000);
-	const isReady = cooldownLeft === 0;
+	const { activeUkkos, isReady, cooldownPercent } = getWaterThrowState(
+		sauna,
+		ukkos,
+		Date.now(),
+	);
 
 	const currentLevelIndex = sauna.level - 1;
 	const nextThreshold =
@@ -450,6 +455,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 													id={`sauna:${sauna.id}:cool:${i}`}
 													ukko={ukko}
 													type="cool"
+													dropDisabled={
+														sauna.blueprintKey ===
+														"THE_HERITAGE_HUT"
+													}
 													isometricTransform={
 														ukkoTransform
 													}
@@ -466,7 +475,10 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 												color: "rgba(40,120,140,0.5)",
 											}}
 										>
-											Lower Bench
+											{sauna.blueprintKey ===
+											"THE_HERITAGE_HUT"
+												? "Heir Slot"
+												: "Lower Bench"}
 										</div>
 									</div>
 								)}
@@ -508,11 +520,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 									/>
 									<Kiuas
 										isReady={isReady}
-										cooldownPercent={
-											(timeSinceLast / 5000) * 100
-										}
+										cooldownPercent={cooldownPercent}
 										onClick={() => throwWater(sauna.id)}
-										hasActiveUkkos={ukkosInHeat.length > 0}
+										hasActiveUkkos={activeUkkos.length > 0}
 									/>
 								</div>
 
@@ -608,13 +618,9 @@ export function SaunaCard({ sauna }: { sauna: Sauna }) {
 										</span>
 										<span className="text-[8px] font-black text-cyan-400">
 											+
-											{ukkosInHeat
-												.reduce(
-													(sum, u) =>
-														sum + u.social / 10,
-													0,
-												)
-												.toFixed(1)}
+											{getSpaMaineRate(
+												ukkosInHeat,
+											).toFixed(1)}
 											/s
 										</span>
 									</div>

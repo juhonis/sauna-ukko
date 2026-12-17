@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useGameStore } from "../store/useGameStore";
 import { UkkoAvatar } from "./UkkoAvatar";
 import {
-	DRAFT_COSTS,
+	DRAFT_REFRESH_MULTIPLIER,
+	getDraftCosts,
 	DRAFT_PRESTIGE_COST,
 	ROMAN_NUMERALS,
 } from "../constants/game";
@@ -29,17 +30,7 @@ export function PublicSauna() {
 		Legendary: "text-amber-500 font-black tracking-widest animate-pulse",
 	};
 
-	// Calculate prestiged costs
-	const getPrestigedCost = (baseCost: number) => {
-		return Math.floor(baseCost * Math.pow(3, draftPrestigeLevel));
-	};
-
-	const costs = {
-		Volunteer: getPrestigedCost(DRAFT_COSTS.Volunteer),
-		Hero: getPrestigedCost(DRAFT_COSTS.Hero),
-		Legend: getPrestigedCost(DRAFT_COSTS.Legend),
-		Grandmaster: getPrestigedCost(DRAFT_COSTS.Grandmaster),
-	};
+	const costs = getDraftCosts(draftPrestigeLevel);
 
 	// Get tier name with Roman numeral
 	const getTierName = (tier: string) => {
@@ -53,7 +44,7 @@ export function PublicSauna() {
 	const prestigeCost = DRAFT_PRESTIGE_COST + draftPrestigeLevel * 100000;
 	const canPrestige = sisu >= prestigeCost;
 
-	// Discovery logic: once sisu hits 1,000 (Grandmaster cost), it stays visible forever
+	// Discover prestige at 1,000 Sisu and keep it visible after spending.
 	useEffect(() => {
 		if (sisu >= 1000 && !hasDiscoveredPrestige) {
 			discoverPrestige();
@@ -273,14 +264,6 @@ export function PublicSauna() {
 													</span>
 												</div>
 												<div className="flex justify-between">
-													<span>Alcohol</span>
-													<span className="text-stone-300">
-														{ukko.alcoholTolerance.toFixed(
-															0,
-														)}
-													</span>
-												</div>
-												<div className="flex justify-between">
 													<span>Wisdom</span>
 													<span className="text-stone-300">
 														{ukko.wisdom}
@@ -355,7 +338,10 @@ export function PublicSauna() {
 										{prestigeCost.toLocaleString()} Sisu
 									</strong>
 								</li>
-								<li>• Draft costs will increase ×3</li>
+								<li>
+									• Paid draft refreshes will cost ×
+									{DRAFT_REFRESH_MULTIPLIER}
+								</li>
 								<li>
 									• All future Ukkos get{" "}
 									<strong className="text-amber-400">

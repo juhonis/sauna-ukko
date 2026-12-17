@@ -2,6 +2,7 @@ import type { UkkoAppearance } from "../types/game";
 import {
 	SKIN_PALETTES,
 	HAIR_COLORS,
+	HAIR_STYLES,
 	TOWEL_COLORS,
 } from "../engine/appearanceData";
 
@@ -21,7 +22,12 @@ function pick(rng: () => number, arr: string[]) {
 	return arr[Math.floor(rng() * arr.length)];
 }
 
-export function generateAppearance(seed: number): UkkoAppearance {
+const MUTATION_CHANCE = 0.05;
+
+export function generateAppearance(
+	seed: number,
+	parents?: [UkkoAppearance, UkkoAppearance],
+): UkkoAppearance {
 	const rng = splitmix32(seed);
 	const skinKey = pick(rng, Object.keys(SKIN_PALETTES));
 	const hairKey = pick(rng, [...Object.keys(HAIR_COLORS), "bald"]);
@@ -52,5 +58,50 @@ export function generateAppearance(seed: number): UkkoAppearance {
 										: r < 0.88
 											? "sweatband"
 											: "none";
-	return { seed, skinKey, hairKey, hairStyle, towelKey, bodyType, accessory };
+	const appearance = {
+		seed,
+		skinKey,
+		hairKey,
+		hairStyle,
+		towelKey,
+		bodyType,
+		accessory,
+	};
+	if (!parents) return appearance;
+
+	function inherit(a: string, b: string, options: string[]) {
+		const inherited = rng() < 0.5 ? a : b;
+		if (rng() >= MUTATION_CHANCE) return inherited;
+		return pick(
+			rng,
+			options.filter((value) => value !== inherited),
+		);
+	}
+
+	const [a, b] = parents;
+	appearance.skinKey = inherit(
+		a.skinKey,
+		b.skinKey,
+		Object.keys(SKIN_PALETTES),
+	);
+	appearance.bodyType = inherit(a.bodyType, b.bodyType, ["normal", "stocky"]);
+	appearance.hairStyle = inherit(
+		a.hairStyle,
+		b.hairStyle,
+		Object.keys(HAIR_STYLES),
+	);
+
+	// Baldness is a hairstyle. Only parents with hair can pass on a color.
+	if (appearance.hairStyle === "bald") {
+		appearance.hairKey = "bald";
+	} else {
+		const colors = Object.keys(HAIR_COLORS);
+		const available = [a.hairKey, b.hairKey].filter(
+			(color) => color !== "bald",
+		);
+		appearance.hairKey = available.length
+			? inherit(available[0], available[1] ?? available[0], colors)
+			: pick(rng, colors);
+	}
+	return appearance;
 }

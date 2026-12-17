@@ -47,22 +47,21 @@ export function SaunaThermometer({
 	const dynamicMin = Math.max(minTemp - 20, MIN_TEMP_FLOOR);
 	const dynamicMax = maxTemp + 20;
 
-	// Clamp display values to dynamic scale
-	const dispCurrent = Math.min(Math.max(current, dynamicMin), dynamicMax);
+	// The actual temperature can be below the scale while heating after ascension.
 	const dispTarget = Math.min(Math.max(target, minTemp), maxTemp);
 
-	const currentPct = toPercent(dispCurrent, dynamicMin, dynamicMax);
+	const currentPct = toPercent(current, dynamicMin, dynamicMax);
 	const targetPct = toPercent(dispTarget, dynamicMin, dynamicMax);
 	const maxTempPct = toPercent(maxTemp, dynamicMin, dynamicMax);
 	const minTempPct = toPercent(minTemp, dynamicMin, dynamicMax);
 
 	// Mercury color shifts with actual temperature
 	const mercuryColor =
-		dispCurrent < 60
+		current < 60
 			? "#3a70a8"
-			: dispCurrent < 100
+			: current < 100
 				? "#c05020"
-				: dispCurrent < 140
+				: current < 140
 					? "#d97706"
 					: "#dc2626";
 
@@ -441,7 +440,7 @@ export function SaunaThermometer({
 							transition: "color 1s",
 						}}
 					>
-						{Math.floor(dispCurrent)}°
+						{Math.floor(current)}°
 					</span>
 					<span
 						style={{
@@ -509,7 +508,7 @@ export function SaunaThermometer({
 										width: isMajor(t) ? 12 : 6,
 										height: isMajor(t) ? 3 : 2,
 										backgroundColor: inZone
-											? t <= dispCurrent
+											? t <= current
 												? mercuryColor
 												: "#c0a070"
 											: below
@@ -528,7 +527,7 @@ export function SaunaThermometer({
 											marginLeft: 5,
 											lineHeight: 1,
 											color: inZone
-												? t <= dispCurrent
+												? t <= current
 													? "#f0d090"
 													: "#b09070"
 												: below

@@ -1,3 +1,10 @@
+import { canMoveManually } from "../engine/manualMovement";
+import { syncBuildingAssignments } from "../engine/buildingAssignments";
+import {
+	getHeirSlotOccupant,
+	getHutParents,
+	parentSlot,
+} from "../engine/heritageHut";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { v4 as uuidv4 } from "uuid";
@@ -7,10 +14,13 @@ import {
 	type CoolingZone,
 	type SpecialBuilding,
 } from "../types/game";
+import { canPlaceBuilding } from "../engine/villagePlacement";
 import { runGameTick } from "../engine/tickEngine";
 import { generateHeir } from "../engine/heirGenerator";
 import { generateRandomUkko } from "../engine/ukkoGenerator";
 import {
+	clampTargetTemp,
+	refreshSaunaTemperatures,
 	createSaunaFromBlueprint,
 	SAUNA_BLUEPRINTS,
 	SPECIAL_BUILDING_BLUEPRINTS,
@@ -19,10 +29,15 @@ import {
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getMaineMultiplier,
+	getWaterThrowState,
+	restoreSavedWisdom,
 } from "../engine/calculations";
 import {
 	YARD_CONFIG,
-	DRAFT_COSTS,
+	VILLAGE_MAP_CONFIG,
+	getDraftCosts,
+	getLandExpansion,
 	DRAFT_PRESTIGE_COST,
 } from "../constants/game";
 
@@ -57,7 +72,6 @@ export interface GameState {
 	setBuildingBlueprint: (key: string | null) => void;
 
 	// Actions - Ukkos
-	//recruitUkko: (ukko: Partial<Ukko>) => void;
 	updateUkko: (id: string, updates: Partial<Ukko>) => void;
 	removeUkko: (id: string) => void;
 
@@ -103,12 +117,9 @@ export interface GameState {
 	setVersionMismatch: (value: boolean) => void;
 
 	// Löyly tracking
-	loylyHistory: number[]; // Last 10 seconds (120 ticks) of löyly gained per tick
+	loylyHistory: number[]; // Last 10 seconds (10 ticks)
 	loylyPerSecond: number;
-
-	// Maine multiplier tracking (for HUD display - rolling average)
-	maineMultiplierHistory: number[]; // Last second (12 ticks) of multipliers
-	maineMultiplierAverage: number; // Average multiplier over last second
+	pendingManualLoyly: number;
 
 	// Draft prestige
 	draftPrestigeLevel: number;
@@ -126,6 +137,8 @@ export interface GameState {
 	// Heritage Hut Breeding
 	breedHeritageHutParents: (hutId: string) => void;
 }
+
+const SAVE_VERSION = 4;
 
 export const useGameStore = create<GameState>()(
 	persist(
@@ -151,7 +164,7 @@ export const useGameStore = create<GameState>()(
 			henkiTier: 0,
 
 			// Village Grid
-			villageGridCols: 12, // Starting columns, can expand via Maine
+			villageGridCols: VILLAGE_MAP_CONFIG.COLS,
 
 			draftBoard: [
 				generateRandomUkko("Volunteer"),
@@ -164,13 +177,10 @@ export const useGameStore = create<GameState>()(
 			selectedUkkoId: null,
 			buildingBlueprint: null,
 
-			// Löyly tracking (5 second rolling window = 60 ticks)
+			// Löyly tracking (10-second rolling window)
 			loylyHistory: [],
 			loylyPerSecond: 0,
-
-			// Maine multiplier tracking (1 second rolling window = 12 ticks)
-			maineMultiplierHistory: [],
-			maineMultiplierAverage: 1,
+			pendingManualLoyly: 0,
 
 			// Draft prestige
 			draftPrestigeLevel: 0,
@@ -190,9 +200,13 @@ export const useGameStore = create<GameState>()(
 				set((state) => {
 					const UPGRADE_COST = 500;
 					if (state.henkiTier < 3 && state.henki >= UPGRADE_COST) {
+						const henkiTier = state.henkiTier + 1;
 						return {
 							henki: state.henki - UPGRADE_COST,
-							henkiTier: state.henkiTier + 1,
+							henkiTier,
+							saunas: state.saunas.map((sauna) =>
+								refreshSaunaTemperatures(sauna, henkiTier),
+							),
 						};
 					}
 					return {};
@@ -200,16 +214,15 @@ export const useGameStore = create<GameState>()(
 
 			expandVillageGrid: () =>
 				set((state) => {
-					const MAX_COLS = 30;
-					if (state.villageGridCols < MAX_COLS) {
-						return {
-							villageGridCols: Math.min(
-								state.villageGridCols + 2,
-								MAX_COLS,
-							),
-						};
-					}
-					return {};
+					const { cost, nextColumns } = getLandExpansion(
+						state.villageGridCols,
+					);
+					if (cost === null || state.maine < cost) return state;
+
+					return {
+						maine: state.maine - cost,
+						villageGridCols: nextColumns,
+					};
 				}),
 
 			// Heritage Hut Breeding
@@ -224,16 +237,20 @@ export const useGameStore = create<GameState>()(
 
 					const { parentMaleId, parentFemaleId, heirCreated } =
 						hut.heritageHutState;
-					if (heirCreated) return {}; // Already bred from these parents
+					if (heirCreated || getHeirSlotOccupant(hut, state.ukkos))
+						return state;
 
-					const parentMale = state.ukkos.find(
-						(u) => u.id === parentMaleId,
+					const { parentMale, parentFemale } = getHutParents(
+						hut,
+						state.ukkos,
 					);
-					const parentFemale = state.ukkos.find(
-						(u) => u.id === parentFemaleId,
-					);
-
-					if (!parentMale || !parentFemale) return {}; // Need both parents
+					if (
+						!parentMale ||
+						!parentFemale ||
+						parentMale.id !== parentMaleId ||
+						parentFemale.id !== parentFemaleId
+					)
+						return state;
 
 					// Generate the heir
 					const heir = generateHeir(parentMale, parentFemale);
@@ -250,7 +267,8 @@ export const useGameStore = create<GameState>()(
 								? {
 										...sb,
 										heritageHutState: {
-											...sb.heritageHutState,
+											parentMaleId,
+											parentFemaleId,
 											heirCreated: true,
 										},
 									}
@@ -265,22 +283,61 @@ export const useGameStore = create<GameState>()(
 			setBuildingBlueprint: (key) => set({ buildingBlueprint: key }),
 
 			updateUkko: (id, updates) =>
-				set((state) => ({
-					ukkos: state.ukkos.map((u) =>
-						u.id === id ? { ...u, ...updates } : u,
-					),
-				})),
+				set((state) => {
+					const current = state.ukkos.find((u) => u.id === id);
+					if (!current) return state;
+					const next = { ...current, ...updates };
+					const moved =
+						next.locationId !== current.locationId ||
+						next.hotSlotIndex !== current.hotSlotIndex ||
+						next.coolSlotIndex !== current.coolSlotIndex ||
+						next.yardPosition !== current.yardPosition;
+
+					if (moved) {
+						const origin = state.specialBuildings.find(
+							(b) => b.id === current.locationId,
+						);
+						if (!canMoveManually(current, origin)) return state;
+						const target = state.specialBuildings.find(
+							(b) => b.id === next.locationId,
+						);
+						if (target?.blueprintKey === "THE_HERITAGE_HUT") {
+							if (
+								next.coolSlotIndex !== null ||
+								target.heritageHutState?.heirCreated ||
+								current.status === "dead" ||
+								next.hotSlotIndex !== parentSlot(next) ||
+								state.ukkos.some(
+									(u) =>
+										u.id !== id &&
+										u.locationId === target.id &&
+										u.hotSlotIndex === next.hotSlotIndex &&
+										u.status !== "dead",
+								)
+							)
+								return state;
+						}
+					}
+
+					const ukkos = state.ukkos.map((u) =>
+						u === current ? next : u,
+					);
+					if (!moved && current.status === next.status)
+						return { ukkos };
+					return {
+						ukkos,
+						specialBuildings: syncBuildingAssignments(
+							state.specialBuildings,
+							ukkos,
+						),
+					};
+				}),
 
 			removeUkko: (id: string) =>
 				set((state) => {
 					const ukko = state.ukkos.find((u) => u.id === id);
 					if (ukko && ukko.status === "dead" && ukko.causeOfDeath) {
-						const sisuGain = calculateSisuReward(
-							ukko,
-							ukko.causeOfDeath,
-						);
 						return {
-							sisu: state.sisu + sisuGain,
 							ukkos: state.ukkos.filter((u) => u.id !== id),
 							buriedUkkos: [
 								...state.buriedUkkos,
@@ -311,31 +368,16 @@ export const useGameStore = create<GameState>()(
 						return state;
 					}
 
-					// Boundary check: inside the 15x15 grid
-					if (x + bp.visual.width > 15 || y + bp.visual.height > 15) {
-						console.error("Out of bounds!");
+					if (
+						!canPlaceBuilding(
+							x,
+							y,
+							bp.visual,
+							state.villageGridCols,
+							[...state.saunas, ...state.specialBuildings],
+						)
+					)
 						return state;
-					}
-
-					//Collision check
-					const isAreaBlocked = [
-						...state.saunas,
-						...state.specialBuildings,
-					].some((existing) => {
-						const eWidth = existing.visual?.width || 1;
-						const eHeight = existing.visual?.height || 1;
-						return (
-							x < existing.gridX + eWidth &&
-							x + bp.visual.width > existing.gridX &&
-							y < existing.gridY + eHeight &&
-							y + bp.visual.height > existing.gridY
-						);
-					});
-
-					if (isAreaBlocked) {
-						console.error("Area is blocked by another building!");
-						return state;
-					}
 
 					const id = uuidv4();
 					const newSauna = {
@@ -377,21 +419,16 @@ export const useGameStore = create<GameState>()(
 						return state;
 					}
 
-					const isAreaBlocked = [
-						...state.saunas,
-						...state.specialBuildings,
-					].some((existing) => {
-						const eWidth = existing.visual?.width || 1;
-						const eHeight = existing.visual?.height || 1;
-						return (
-							x < existing.gridX + eWidth &&
-							x + bp.visual.width > existing.gridX &&
-							y < existing.gridY + eHeight &&
-							y + bp.visual.height > existing.gridY
-						);
-					});
-
-					if (isAreaBlocked) return state;
+					if (
+						!canPlaceBuilding(
+							x,
+							y,
+							bp.visual,
+							state.villageGridCols,
+							[...state.saunas, ...state.specialBuildings],
+						)
+					)
+						return state;
 
 					const id = uuidv4();
 					const newBuilding: Sauna = {
@@ -472,7 +509,9 @@ export const useGameStore = create<GameState>()(
 			setSaunaHeat: (id, heat) =>
 				set((state) => ({
 					saunas: state.saunas.map((s) =>
-						s.id === id ? { ...s, targetTemp: heat } : s,
+						s.id === id
+							? { ...s, targetTemp: clampTargetTemp(s, heat) }
+							: s,
 					),
 				})),
 
@@ -484,36 +523,30 @@ export const useGameStore = create<GameState>()(
 					if (!s) return state;
 
 					const now = Date.now();
-					const waterBenderCount = state.ukkos.filter(
-						(u) =>
-							u.locationId === saunaId &&
-							u.status === "in_sauna" &&
-							u.traits.includes("WaterBender"),
-					).length;
-					const cooldownReduction =
-						Math.min(waterBenderCount, 4) * 1000;
-					const cooldownMs = 5000 - cooldownReduction;
-					const isReady = now - s.lastWaterThrownAt >= cooldownMs;
-					if (!isReady) return state;
-
-					const activeUkkos = state.ukkos.filter(
-						(u) =>
-							u.locationId === saunaId && u.status === "in_sauna",
+					const { activeUkkos, isReady } = getWaterThrowState(
+						s,
+						state.ukkos,
+						now,
 					);
-					if (activeUkkos.length === 0) return state;
+					if (!isReady || activeUkkos.length === 0) return state;
 
-					const { totalLoyly: burstAmount, perUkko } =
-						calculateLoylyDistribution(s, activeUkkos);
+					const {
+						totalLoyly: burstAmount,
+						perUkko,
+						steamLeft,
+					} = calculateLoylyDistribution(s, activeUkkos, "throw");
+					const payout =
+						burstAmount * getMaineMultiplier(state.maine);
 
 					return {
-						loyly: state.loyly + burstAmount,
+						loyly: state.loyly + payout,
+						pendingManualLoyly: state.pendingManualLoyly + payout,
 						saunas: state.saunas.map((sauna) =>
 							sauna.id === saunaId
 								? {
 										...sauna,
 										lastWaterThrownAt: now,
-										loylyTicksLeft:
-											3 + s.upgrades.insulationLevel * 6,
+										loylyTicksLeft: steamLeft,
 										lifetimeLoyly:
 											sauna.lifetimeLoyly + burstAmount,
 									}
@@ -622,7 +655,7 @@ export const useGameStore = create<GameState>()(
 							) {
 								up.insulationLevel += 1;
 							} else {
-								// If limit reached, refund the cost (or just don't subtract in the first place)
+								// The sauna stays unchanged, but the outer update still deducts the cost.
 								return s;
 							}
 
@@ -664,14 +697,11 @@ export const useGameStore = create<GameState>()(
 						ukkosInSauna.map((u) => u.id),
 					);
 
-					// Calculate sisu for ALL ukkos in the sauna (including already dead)
+					// Only living occupants earn a new death reward when the sauna burns.
 					let totalSisuGained = 0;
 					ukkosInSauna.forEach((u) => {
-						const sisuReward = calculateSisuReward(
-							u,
-							u.causeOfDeath || "heat",
-						);
-						totalSisuGained += sisuReward;
+						if (u.status === "dead") return;
+						totalSisuGained += calculateSisuReward(u, "heat");
 					});
 
 					// Prepare all ukkos for burial (set status to dead, clear location)
@@ -709,38 +739,18 @@ export const useGameStore = create<GameState>()(
 			// --- DRAFTING ACTIONS ---
 			refreshDraft: (tier) =>
 				set((state) => {
-					// Calculate base cost
-					let baseCost = 0;
-					if (
-						tier === "Volunteer" &&
-						state.freeVolunteerRolls === 0
-					) {
-						baseCost = DRAFT_COSTS.Volunteer;
-					} else if (tier === "Hero") {
-						baseCost = DRAFT_COSTS.Hero;
-					} else if (tier === "Legend") {
-						baseCost = DRAFT_COSTS.Legend;
-					} else if (tier === "Grandmaster") {
-						baseCost = DRAFT_COSTS.Grandmaster;
-					}
-
-					// Apply prestige multiplier: cost × (3 ^ prestigeLevel)
-					const cost = Math.floor(
-						baseCost * Math.pow(3, state.draftPrestigeLevel),
-					);
-
-					// Check if player can afford it
+					const useFreeRoll =
+						tier === "Volunteer" && state.freeVolunteerRolls > 0;
+					const cost = useFreeRoll
+						? 0
+						: getDraftCosts(state.draftPrestigeLevel)[tier];
 					if (state.sisu < cost) return state;
-
-					// Calculate remaining free rolls
-					const remainingFreeRolls =
-						tier === "Volunteer" && state.freeVolunteerRolls > 0
-							? state.freeVolunteerRolls - 1
-							: state.freeVolunteerRolls;
 
 					return {
 						sisu: state.sisu - cost,
-						freeVolunteerRolls: remainingFreeRolls,
+						freeVolunteerRolls: useFreeRoll
+							? state.freeVolunteerRolls - 1
+							: state.freeVolunteerRolls,
 						draftBoard: [
 							generateRandomUkko(tier, state.draftPrestigeLevel),
 							generateRandomUkko(tier, state.draftPrestigeLevel),
@@ -800,32 +810,24 @@ export const useGameStore = create<GameState>()(
 				const currentState = get();
 				const nextState = runGameTick(currentState);
 
-				// Track löyly for per-second calculation
-				const loylyGained = nextState.loyly - currentState.loyly;
+				// Manual throws already changed the balance between ticks.
+				const loylyGained =
+					nextState.loyly -
+					currentState.loyly +
+					currentState.pendingManualLoyly;
 				const newHistory = [
 					...currentState.loylyHistory,
 					loylyGained,
-				].slice(-60); // Keep last 60 ticks (5 sec)
+				].slice(-10);
 				const newLoylyPerSecond =
-					newHistory.reduce((sum, val) => sum + val, 0) / 5;
-
-				// Track Maine multiplier (rolling average over last second = 12 ticks)
-				const maineMultiplier = 1 + currentState.maine * 0.0001;
-				const newMultiplierHistory = [
-					...currentState.maineMultiplierHistory,
-					maineMultiplier,
-				].slice(-12); // Keep last 12 ticks (1 sec)
-				const newMultiplierAverage =
-					newMultiplierHistory.reduce((sum, val) => sum + val, 0) /
-					newMultiplierHistory.length;
+					newHistory.reduce((sum, val) => sum + val, 0) /
+					newHistory.length;
 
 				set({
 					...nextState,
+					pendingManualLoyly: 0,
 					loylyHistory: newHistory,
 					loylyPerSecond: Math.round(newLoylyPerSecond * 10) / 10, // Round to 1 decimal
-					maineMultiplierHistory: newMultiplierHistory,
-					maineMultiplierAverage:
-						Math.round(newMultiplierAverage * 1000) / 1000, // Round to 3 decimals
 				});
 			},
 
@@ -843,7 +845,7 @@ export const useGameStore = create<GameState>()(
 
 			hardReset: () => {
 				console.log("hardReset called in useGameStore");
-				// 1. Mark as resetting to prevent any further 'persist' calls from current store
+				// 1. Pause and have partialize return an empty save during reset.
 				set({ isResetting: true, isPaused: true });
 
 				// 2. Clear localStorage
@@ -863,13 +865,10 @@ export const useGameStore = create<GameState>()(
 		{
 			name: "sauna-ukko-storage",
 			storage: createJSONStorage(() => localStorage),
-			version: 3, // Version number, try to remember updating whenever Ukko/Sauna data model changes
+			version: SAVE_VERSION,
 			migrate: (persistedState: any, version: number) => {
-				if (version < 3) {
-					// If the save is old, we can either try to fix it or just clear it
-					console.log(
-						"Old save detected, resetting to prevent crash.",
-					);
+				if (version < SAVE_VERSION) {
+					console.log("Resetting save from version", version);
 					// Set a temporary flag to show a message after hydration
 					if (typeof window !== "undefined") {
 						(window as any).__SAVE_VERSION_MISMATCH__ = true;
@@ -877,6 +876,23 @@ export const useGameStore = create<GameState>()(
 					return undefined; // Returning undefined forces a reset to initial state
 				}
 				return persistedState;
+			},
+			merge: (persisted, current) => {
+				const state = {
+					...current,
+					...(persisted as Partial<GameState>),
+				};
+				state.ukkos = state.ukkos.map(restoreSavedWisdom);
+				return {
+					...state,
+					saunas: state.saunas.map((sauna) =>
+						refreshSaunaTemperatures(sauna, state.henkiTier),
+					),
+					specialBuildings: syncBuildingAssignments(
+						state.specialBuildings,
+						state.ukkos,
+					),
+				};
 			},
 			partialize: (state) => {
 				// If we are resetting, don't save anything to storage
@@ -886,6 +902,7 @@ export const useGameStore = create<GameState>()(
 					loyly: state.loyly,
 					sisu: state.sisu,
 					henki: state.henki,
+					henkiTier: state.henkiTier,
 					maine: state.maine,
 					ukkos: state.ukkos,
 					saunas: state.saunas,
@@ -903,7 +920,7 @@ export const useGameStore = create<GameState>()(
 					villageGridCols: state.villageGridCols,
 				};
 			},
-			// Ensure the game starts PAUSED when loading a save
+			// The merged state retains the saved pause setting.
 			onRehydrateStorage: () => {
 				console.log("Store rehydration started...");
 				return (state, error) => {

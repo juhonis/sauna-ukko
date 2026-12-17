@@ -1,3 +1,4 @@
+import { getMaineBonusPercent } from "../engine/calculations";
 import { useState } from "react";
 import { useGameStore } from "../store/useGameStore";
 
@@ -13,8 +14,8 @@ export function HUD() {
 		totalTicks,
 		hardReset,
 		loylyPerSecond,
-		maineMultiplierAverage,
 	} = useGameStore();
+	const maineBonus = Number(getMaineBonusPercent(maine).toFixed(4));
 	const [showSettings, setShowSettings] = useState(false);
 
 	// Calculate Year and Month
@@ -23,7 +24,7 @@ export function HUD() {
 
 	return (
 		<header className="relative flex justify-between items-center bg-stone-900 p-2 px-6 rounded-lg border-b-2 border-stone-700 shadow-xl mx-2 mt-2">
-			{/* Left: Löyly + Sisu + Henki + Calendar + Pause */}
+			{/* Balances, calendar and pause control */}
 			<div className="flex items-center gap-4">
 				<div className="flex items-center gap-3 group relative cursor-help">
 					<span className="text-xl">💨</span>
@@ -42,17 +43,12 @@ export function HUD() {
 							{maine > 0 && (
 								<div className="group/maine relative">
 									<span className="text-[10px] font-black text-cyan-400">
-										+
-										{(
-											(maineMultiplierAverage - 1) *
-											100
-										).toFixed(1)}
-										%
+										+{maineBonus}%
 									</span>
 									{/* Tooltip */}
 									<div className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 bg-stone-900 border border-cyan-700 rounded text-[9px] font-black text-cyan-400 whitespace-nowrap opacity-0 group-hover/maine:opacity-100 transition-opacity pointer-events-none z-50">
-										{maine} Maine = +
-										{(maine * 0.1).toFixed(1)}% Löyly
+										{Number(maine.toFixed(2))} Maine = +
+										{maineBonus}% Löyly
 									</div>
 								</div>
 							)}
@@ -80,7 +76,7 @@ export function HUD() {
 					</div>
 				</div>
 
-				{/* Henki - only show if Spirit Uuni is built */}
+				{/* Show Henki once any special building exists. */}
 				{specialBuildings.length > 0 && (
 					<div className="flex items-center gap-3 group relative cursor-help">
 						<span className="text-xl">🔥</span>
@@ -167,7 +163,7 @@ export function HUD() {
 					SAUNA-UKKO
 				</h1>
 				<p className="text-[8px] tracking-[0.3em] uppercase text-stone-500 font-bold leading-tight">
-					Steam Management Simulator (version: alpha.beta.sigma.00000000001)
+					Steam Management Simulator (version: alpha.beta.01)
 				</p>
 			</div>
 

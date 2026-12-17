@@ -7,42 +7,44 @@ export type UkkoStatus =
 	| "fainted"
 	| "dead";
 export type UkkoTrait =
-	// Male Ukko traits
+	// Ukko traits (seven draftable, one legacy)
 	| "HeatLover" // +20% Heat Resistance
 	| "SisuSpirit" // +50% Sisu value upon death
-	| "IronLungs" // Immune to smoke sauna damage
+	| "IronLungs" // Immune to heat damage in Smoke Saunas
 	| "FastRecover" // +50% Stamina regeneration while cooling off
-	| "Masochist" // 20% more Löyly generated when Health < 50%
+	| "Masochist" // +20% personal burst and steam production below 50% health
 	| "Fragile" // -50% Max Health
-	| "HeavyDrinker" // Must drink every 12 ticks or -50% Stamina
+	| "HeavyDrinker" // Inactive legacy trait, still inheritable from older workers
 	| "Stubborn" // Cannot be moved out of hot seat unless fainted
 	// Female Akka traits
-	| "SteamWhisperer" // +10% Löyly generation
-	| "StoneTender" // +15% Löyly decay value
-	| "HeatKeeper" // +20% heat retention
-	| "WaterBender" // Auto-throw cooldown -1s
-	| "SocialMist" // +1 Social to all Ukkos
-	| "FaintGuardian" // 50% faster auto-rest
-	| "RestlessSpirit" // Randomly switches saunas
-	| "JealousGhost" // -10% Löyly if another female present
+	| "SteamWhisperer" // +10% personal burst and steam production
+	| "StoneTender" // +15% personal steam production
+	| "HeatKeeper" // -20% sauna stamina drain per active bearer, capped at 80%
+	| "WaterBender" // Local water cooldown -1s, up to 2 active WaterBenders
+	| "SocialMist" // +1 effective Social per active bearer in the sauna
+	| "FaintGuardian" // +50% stamina recovery for cooling workers while active, non-stacking
+	| "RestlessSpirit" // Attempts to move to another cooling bench every 60 global ticks
+	| "JealousGhost" // -50% sauna Löyly with another active female
 	| "Melancholy"; // -50% Social, +50% Wisdom
 
 export const TRAIT_DESCRIPTIONS: Record<UkkoTrait, string> = {
 	// Male traits
 	HeatLover: "+20% Heat Resistance - withstand +20°C higher temps",
 	SisuSpirit: "+50% Sisu value upon death",
-	IronLungs: "Immune to smoke sauna damage",
+	IronLungs:
+		"Immune to heat damage in Smoke Saunas. Stamina drain, fainting and aging still apply.",
 	FastRecover: "+50% Stamina regen while cooling off",
 	Masochist: "20% more Löyly when Health < 50%",
 	Fragile: "-50% Max Health",
 	HeavyDrinker: "Drink every 12 ticks or -50% Stamina (not yet implemented)",
 	Stubborn: "Cannot be moved from hot seat unless fainted",
 	// Female traits
-	SteamWhisperer: "+10% Löyly generation in sauna",
-	StoneTender: "+15% steam tick löyly",
+	SteamWhisperer: "This worker produces 10% more Löyly from water bursts and steam.",
+	StoneTender: "This worker produces 15% more Löyly from steam, including steam left on the next throw.",
 	HeatKeeper:
 		"Reduces stamina drain for all ukkos in sauna by 20%. Stacks up to 80%.",
-	WaterBender: "Auto-throw cooldown -1 second",
+	WaterBender:
+		"Each active WaterBender cuts manual and automatic water cooldowns by 1s. Only 2 count per sauna (3s minimum).",
 	SocialMist: "All ukkos in sauna get +1 effective Social. Stacks.",
 	FaintGuardian:
 		"All ukkos in sauna recover stamina 50% faster while cooling. Does not stack.",
@@ -84,13 +86,14 @@ export interface Ukko {
 	drunkenness: number; // 0-100
 
 	// Social & Wisdom
-	social: number; // 1 - 10
-	baseWisdom: number; // 0 - 10
+	social: number; // Stored Social before sauna-wide effects
+	baseWisdom: number; // Wisdom before the age bonus
 	wisdom: number; // Current total (base + age bonus)
 
 	// State
 	status: UkkoStatus;
 	causeOfDeath?: "heat" | "age" | null;
+	deathTick?: number; // Absent for living Ukkos and deaths in older saves
 	locationId: string | null;
 	yardPosition: number | null;
 	hotSlotIndex: number | null;
@@ -105,10 +108,10 @@ export interface Ukko {
 export interface SaunaUpgrades {
 	benchLevel: number; // +1 Worker Slot
 	porchLevel: number; // +1 Cooling Slot
-	insulationLevel: number; // +6 steam ticks per level (max 60 at level 10)
-	stoneQuality: number; // +Loyly generation per level
-	hasAutoBucket: boolean; // Toggleable
-	autoBucketOn: boolean; // The actual toggle state
+	insulationLevel: number; // +0.5 seconds of steam per level
+	stoneQuality: number; // +1 base Löyly per second of steam per level
+	hasAutoBucket: boolean; // Auto-Bucket purchased
+	autoBucketOn: boolean; // Auto-Bucket enabled
 	hasAutoRest: boolean; // Auto-rest upgrade purchased
 	autoRestOn: boolean; // Auto-rest enabled
 	autoRestThreshold: number; // Stamina threshold to move to cooling (default 10)
@@ -143,10 +146,10 @@ export interface Sauna {
 	heatingSpeed: number; // Degrees per second
 
 	// Loyly Logic
-	baseLoylyBurst: number; // The +3 value
-	loylyDecay: number; // The +1 value
+	baseLoylyBurst: number; // Base Löyly per water throw
+	loylyDecay: number; // Base Löyly per second of steam
 
-	loylyTicksLeft: number;
+	loylyTicksLeft: number; // Remaining steam in seconds, including fractional ticks
 	lastWaterThrownAt: number;
 
 	// Grid Position
@@ -163,13 +166,14 @@ export interface Sauna {
 	// Spa-specific state (only used by THE_SPA)
 	spaState?: {
 		coolingEndTime: number | null;
+		readyIds?: string[]; // Recovered workers waiting for a hot seat
 		hasMassageTherapy?: boolean; // Reduces health drain from 2 to 1 HP/tick
 	};
 
 	// Heritage Hut-specific state (only used by THE_HERITAGE_HUT)
 	heritageHutState?: {
-		parentMaleId: string | null; // ID of male Ukko locked in hut
-		parentFemaleId: string | null; // ID of female Akka locked in hut
+		parentMaleId: string | null; // Male parent assigned to slot 0
+		parentFemaleId: string | null; // Female parent assigned to slot 1
 		heirCreated: boolean; // Whether heir has been bred from these parents
 	};
 

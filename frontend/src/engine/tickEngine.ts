@@ -1,21 +1,31 @@
+import { runSpaTick } from "./spa";
+import {
+	getCabinOccupant,
+	syncBuildingAssignments,
+} from "./buildingAssignments";
+import { moveRestlessSpirits } from "./restlessSpirit";
 import { type GameState } from "../store/useGameStore";
 import {
 	calculateSisuReward,
 	calculateLoylyDistribution,
+	getMaineMultiplier,
+	getWaterThrowState,
 } from "./calculations";
 import {
 	calculateSaunaLevel,
+	refreshSaunaTemperatures,
 	SAUNA_BLUEPRINTS,
 } from "../types/saunaBlueprints";
-import { type UkkoStatus } from "../types/game";
+import { type Ukko } from "../types/game";
 
 export const runGameTick = (state: GameState) => {
 	let extraLoyly = 0;
 	let sisuGainedThisTick = 0;
 	const now = Date.now();
+	const nextTick = state.totalTicks + 1;
 
 	// Accumulator for per-ukko löyly generated this tick
-	const perUkkoLoylyAccumulator: { id: string; amount: number }[] = [];
+	const perUkkoLoyly = new Map<string, number>();
 
 	// 1. UPDATE SAUNAS (Heat, Auto-bucket, Steam)
 	const updatedSaunas = state.saunas.map((sauna) => {
@@ -28,71 +38,36 @@ export const runGameTick = (state: GameState) => {
 			s.currentTemp += diff > 0 ? move : -move;
 		}
 
-		// --- 2. PRE-CALCULATE ACTIVE UKKOS ---
-		const activeUkkosInSauna = state.ukkos.filter(
-			(u) => u.locationId === s.id && u.status === "in_sauna",
+		const { activeUkkos, isReady } = getWaterThrowState(
+			s,
+			state.ukkos,
+			now,
 		);
 
-		// --- 3. AUTO-LÖYLY ---
-		if (s.upgrades.hasAutoBucket && s.upgrades.autoBucketOn) {
-			// waterBenderTrait
-			const waterBenderTrait = state.ukkos.filter((u) =>
-				u.traits.includes("WaterBender"),
-			).length;
-			const coolddownReduction = Math.min(waterBenderTrait, 4) * 1000;
-			const cooldownMs = 5000 - coolddownReduction;
-			const isReady = now - s.lastWaterThrownAt >= cooldownMs;
-
-			// Only fire if ready AND there are Ukkos to enjoy it
-			if (isReady && activeUkkosInSauna.length > 0) {
-				const { totalLoyly: burst, perUkko } =
-					calculateLoylyDistribution(s, activeUkkosInSauna);
-
-				extraLoyly += burst;
-				s.lifetimeLoyly += burst;
-				s.lastWaterThrownAt = now;
-				s.loylyTicksLeft = 3 + s.upgrades.insulationLevel * 6; // Base 3 ticks + 6 per insulation level
-
-				// Store per-ukko löyly for tracking in ukko updates
-				perUkkoLoylyAccumulator.push(
-					...Array.from(perUkko.entries()).map(([id, amount]) => ({
-						id,
-						amount,
-					})),
-				);
-			}
-		}
-
-		// --- 4. STEAM TICKS (Continuous generation) ---
-		if (s.loylyTicksLeft > 0) {
-			const { totalLoyly: tickLoyly, perUkko } =
-				calculateLoylyDistribution(s, activeUkkosInSauna);
-			const adjustedTickLoyly =
-				(s.loylyDecay / s.baseLoylyBurst) * tickLoyly;
-			extraLoyly += adjustedTickLoyly;
-			s.lifetimeLoyly += adjustedTickLoyly;
-			s.loylyTicksLeft -= 1;
-
-			// Store per-ukko löyly for tracking
-			const adjustedPerUkko = new Map<string, number>();
+		const applyLoyly = (event: "throw" | "tick") => {
+			const { totalLoyly, perUkko, steamLeft } =
+				calculateLoylyDistribution(s, activeUkkos, event);
+			s.loylyTicksLeft = steamLeft;
+			extraLoyly += totalLoyly;
+			s.lifetimeLoyly += totalLoyly;
 			perUkko.forEach((amount, id) => {
-				const ukko = state.ukkos.find((u) => u.id === id);
-				const stoneTenderBonus = ukko?.traits.includes("StoneTender")
-					? 1.15
-					: 1.0;
-				adjustedPerUkko.set(
-					id,
-					(s.loylyDecay / s.baseLoylyBurst) *
-						amount *
-						stoneTenderBonus,
-				);
+				perUkkoLoyly.set(id, (perUkkoLoyly.get(id) ?? 0) + amount);
 			});
-			perUkkoLoylyAccumulator.push(
-				...Array.from(adjustedPerUkko.entries()).map(
-					([id, amount]) => ({ id, amount }),
-				),
-			);
+		};
+
+		// --- 3. AUTO-LÖYLY ---
+		if (
+			s.upgrades.hasAutoBucket &&
+			s.upgrades.autoBucketOn &&
+			isReady &&
+			activeUkkos.length > 0
+		) {
+			applyLoyly("throw");
+			s.lastWaterThrownAt = now;
 		}
+
+		// --- 4. STEAM TICKS ---
+		if (s.loylyTicksLeft > 0) applyLoyly("tick");
 
 		// --- 4b. AUTO-REST ---
 		if (s.upgrades.hasAutoRest && s.upgrades.autoRestOn) {
@@ -177,227 +152,31 @@ export const runGameTick = (state: GameState) => {
 		const newLevel = calculateSaunaLevel(s.lifetimeLoyly);
 		if (newLevel !== s.level) {
 			s.level = newLevel;
-			// Scale stats based on actual sauna blueprint
-			const bp =
-				SAUNA_BLUEPRINTS[
-					s.blueprintKey as keyof typeof SAUNA_BLUEPRINTS
-				];
+			const bp = SAUNA_BLUEPRINTS[s.blueprintKey];
 			if (bp) {
 				s.baseLoylyBurst =
 					bp.baseBurst + (newLevel - 1) * bp.burstPerLevel;
-				s.minTemp = bp.baseMinTemp + (newLevel - 1) * bp.tempPerLevel;
-				s.maxTemp = bp.baseMaxTemp + (newLevel - 1) * bp.tempPerLevel;
+				return refreshSaunaTemperatures(s, state.henkiTier);
 			}
 		}
 
 		return s;
 	});
 
-	// --- SPA LOGIC FOR SPECIAL BUILDINGS ---
-	// The Spa is stored in specialBuildings, not saunas, so process it separately
-	state.specialBuildings.forEach((spa) => {
-		if (spa.blueprintKey === "THE_SPA") {
-			const ukkosInSpa = state.ukkos.filter(
-				(u) => u.locationId === spa.id,
-			);
-			const hotUkkos = ukkosInSpa.filter(
-				(u) => u.hotSlotIndex !== null && u.status === "in_sauna",
-			);
-			const coolingUkkos = ukkosInSpa.filter(
-				(u) => u.coolSlotIndex !== null && u.status === "cooling_off",
-			);
-
-			// 1. Generate Maine from hot seat Ukkos (Social / 10 per tick)
-			const socialMistCount = hotUkkos.filter((u) =>
-				u.traits.includes("SocialMist"),
-			).length;
-			const socialMistBonus = socialMistCount * hotUkkos.length * 0.1;
-			const totalMaine =
-				hotUkkos.reduce((sum, u) => sum + u.social / 10, 0) +
-				socialMistBonus;
-			if (totalMaine > 0) {
-				state.maine += totalMaine;
-			}
-
-			// 2. Health drain for hot seat Ukkos (2 HP per tick normally, 1 HP with massage therapy)
-			const healthDrain = spa.spaState?.hasMassageTherapy ? 1 : 2;
-			const healthUpdates: {
-				id: string;
-				currentHealth: number;
-				hotSlotIndex: number | null;
-				coolSlotIndex: number | null;
-				status: UkkoStatus;
-			}[] = [];
-
-			hotUkkos.forEach((ukko) => {
-				const newHealth = Math.max(0, ukko.currentHealth - healthDrain);
-
-				// Auto-eject at 10 HP to cooling bench
-				if (newHealth <= 10 && ukko.currentHealth > 10) {
-					const occupiedCoolSlots = new Set(
-						coolingUkkos.map((u) => u.coolSlotIndex),
-					);
-					const availableSlot = Array.from({
-						length: spa.coolingSlots,
-					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
-
-					if (availableSlot !== -1) {
-						healthUpdates.push({
-							id: ukko.id,
-							currentHealth: 10,
-							hotSlotIndex: null,
-							coolSlotIndex: availableSlot,
-							status: "cooling_off",
-						});
-					} else {
-						healthUpdates.push({
-							id: ukko.id,
-							currentHealth: newHealth,
-							hotSlotIndex: ukko.hotSlotIndex,
-							coolSlotIndex: null,
-							status: "in_sauna",
-						});
-					}
-				} else {
-					healthUpdates.push({
-						id: ukko.id,
-						currentHealth: newHealth,
-						hotSlotIndex: ukko.hotSlotIndex,
-						coolSlotIndex: null,
-						status: "in_sauna",
-					});
-				}
-			});
-
-			// Apply all health updates at once
-			if (healthUpdates.length > 0) {
-				state.ukkos = state.ukkos.map((u) => {
-					const update = healthUpdates.find((upd) => upd.id === u.id);
-					return update ? { ...u, ...update } : u;
-				});
-			}
-
-			// 3. Cooling timer logic (5-second global timer)
-			const spaState = spa.spaState || { coolingEndTime: null };
-			const now = Date.now();
-
-			if (coolingUkkos.length > 0) {
-				if (!spaState.coolingEndTime) {
-					spaState.coolingEndTime = now + 5000;
-				}
-
-				if (now >= spaState.coolingEndTime) {
-					const coolingUpdates: {
-						id: string;
-						currentHealth: number;
-						currnetStamina: number;
-						hotSlotIndex: number | null;
-						coolSlotIndex: number | null;
-						status: UkkoStatus;
-					}[] = [];
-
-					// Track occupied hot slots - start with current hot ukkos
-					const occupiedHotSlots = new Set(
-						hotUkkos.map((u) => u.hotSlotIndex),
-					);
-
-					coolingUkkos.forEach((ukko) => {
-						// Find first available slot not occupied by current hot ukkos OR already assigned ukkos
-						const availableSlot = Array.from({
-							length: spa.slots,
-						}).findIndex((_, i) => !occupiedHotSlots.has(i));
-
-						if (availableSlot !== -1) {
-							// Mark this slot as occupied for next iteration
-							occupiedHotSlots.add(availableSlot);
-
-							coolingUpdates.push({
-								id: ukko.id,
-								currentHealth: ukko.maxHealth,
-								currnetStamina: ukko.maxStamina,
-								hotSlotIndex: availableSlot,
-								coolSlotIndex: null,
-								status: "in_sauna",
-							});
-						}
-						// If no slot available, ukko stays in cooling (no update)
-					});
-
-					if (coolingUpdates.length > 0) {
-						state.ukkos = state.ukkos.map((u) => {
-							const update = coolingUpdates.find(
-								(upd) => upd.id === u.id,
-							);
-							return update ? { ...u, ...update } : u;
-						});
-					}
-
-					spaState.coolingEndTime = null;
-				}
-			} else {
-				spaState.coolingEndTime = null;
-			}
-
-			spa.spaState = spaState;
-		}
-	});
-
-	// --- HERITAGE HUT LOGIC FOR SPECIAL BUILDINGS ---
-	// The Heritage Hut is stored in specialBuildings, so process it separately
-	state.specialBuildings.forEach((hut) => {
-		if (hut.blueprintKey === "THE_HERITAGE_HUT") {
-			const hutState = hut.heritageHutState || {
-				parentMaleId: null,
-				parentFemaleId: null,
-				heirCreated: false,
-			};
-
-			// Find parents in the hut
-			const parentMale = state.ukkos.find(
-				(u) => u.id === hutState.parentMaleId && u.status !== "dead",
-			);
-			const parentFemale = state.ukkos.find(
-				(u) => u.id === hutState.parentFemaleId && u.status !== "dead",
-			);
-
-			// Age the parents (they still age even while locked)
-			if (parentMale) {
-				parentMale.ageInTicks += 1;
-			}
-			if (parentFemale) {
-				parentFemale.ageInTicks += 1;
-			}
-
-			// Check for natural death on parents (locked until death)
-			[parentMale, parentFemale].forEach((parent) => {
-				if (!parent) return;
-				const ageFactor =
-					parent.ageInTicks / (parent.lifeExpectancy * 12);
-				if (ageFactor > 0.8) {
-					const deathChance = (ageFactor - 0.8) * 0.05;
-					if (Math.random() < deathChance || ageFactor >= 1.1) {
-						parent.status = "dead";
-						parent.causeOfDeath = "age";
-					}
-				}
-			});
-
-			// Update hut state if parents died
-			if (parentMale?.status === "dead") {
-				hutState.parentMaleId = null;
-			}
-			if (parentFemale?.status === "dead") {
-				hutState.parentFemaleId = null;
-			}
-
-			// Reset heirCreated flag if both parents are gone (ready for next breeding)
-			if (!hutState.parentMaleId && !hutState.parentFemaleId) {
-				hutState.heirCreated = false;
-			}
-
-			hut.heritageHutState = hutState;
-		}
-	});
+	const spa = state.specialBuildings.find(
+		(b) => b.blueprintKey === "THE_SPA",
+	);
+	if (spa) {
+		const result = runSpaTick(spa, state.ukkos, now);
+		state = {
+			...state,
+			maine: state.maine + result.maine,
+			ukkos: result.ukkos,
+			specialBuildings: state.specialBuildings.map((b) =>
+				b === spa ? result.spa : b,
+			),
+		};
+	}
 
 	// --- SOUL-BEARER'S CABIN LOGIC FOR SPECIAL BUILDINGS ---
 	// The Soul-Bearer's Cabin automatically transports dead Ukkos to Spirit Uuni
@@ -409,12 +188,12 @@ export const runGameTick = (state: GameState) => {
 				processedCount: 0,
 			};
 
-			// Check if bearer exists and is alive
-			const bearer = state.ukkos.find(
-				(u) => u.id === cabinState.bearerId && u.status !== "dead",
-			);
-
-			if (bearer) {
+			const bearer = getCabinOccupant(cabin, state.ukkos);
+			if (
+				bearer &&
+				bearer.status !== "dead" &&
+				bearer.id === cabinState.bearerId
+			) {
 				const now = Date.now();
 				const lastProcess = cabinState.lastProcessTime || 0;
 				const cooldownMs = 5000;
@@ -446,14 +225,25 @@ export const runGameTick = (state: GameState) => {
 					// If Spirit Uuni is full, do nothing
 					if (availableSlot === -1) return;
 
-					// Find dead ukkos anywhere in the village (oldest first)
-					const deadUkkos = state.ukkos
-						.filter((u) => u.status === "dead" && u.causeOfDeath)
-						.sort((a, b) => a.ageInTicks - b.ageInTicks);
+					// Legacy deaths come first. Keep roster order for ties.
+					let ukkoToMove: Ukko | undefined;
+					for (const u of state.ukkos) {
+						if (
+							u.status !== "dead" ||
+							!u.causeOfDeath ||
+							u.locationId === spiritUuni.id
+						)
+							continue;
 
-					if (deadUkkos.length > 0) {
-						const ukkoToMove = deadUkkos[0];
+						if (
+							!ukkoToMove ||
+							(u.deathTick ?? 0) < (ukkoToMove.deathTick ?? 0)
+						) {
+							ukkoToMove = u;
+						}
+					}
 
+					if (ukkoToMove) {
 						// Calculate transport bonus (wisdom-based)
 						const transportBonus = Math.floor(
 							5 * (1 + bearer.wisdom * 0.1),
@@ -493,17 +283,12 @@ export const runGameTick = (state: GameState) => {
 		const u = { ...ukko };
 
 		// Apply accumulated löyly from auto-bucket and steam ticks
-		const ukkoLoyly = perUkkoLoylyAccumulator.find(
-			(entry) => entry.id === ukko.id,
-		);
-		if (ukkoLoyly) {
-			u.totalLoylyGenerated += ukkoLoyly.amount;
-		}
+		u.totalLoylyGenerated += perUkkoLoyly.get(u.id) ?? 0;
 
 		const sauna = [...updatedSaunas, ...state.specialBuildings].find(
 			(s) => s.id === u.locationId,
 		);
-		const agingFactor = u.ageInTicks / u.lifeExpectancy;
+		const agingFactor = u.ageInTicks / (u.lifeExpectancy * 12);
 
 		// A. Logic if associated with a Sauna (Heat or Cooling)
 		if (sauna) {
@@ -565,9 +350,11 @@ export const runGameTick = (state: GameState) => {
 					sauna.currentTemp > damageThreshold &&
 					!hasIronLungsImmunity
 				) {
-					// Damage calculation uses total heat resistance (base + trait)
+					// Resistance above 100% prevents damage without healing.
 					let damage =
-						sauna.currentTemp * 0.02 * (1 - heatResistTotal);
+						sauna.currentTemp *
+						0.02 *
+						Math.max(0, 1 - heatResistTotal);
 					if (u.status === "fainted") damage *= 2;
 					if (agingFactor > 1.0) damage *= 2;
 					u.currentHealth -= damage;
@@ -578,14 +365,7 @@ export const runGameTick = (state: GameState) => {
 		// --- WISDOM & DRUNK DECAY ---
 
 		// A. Wisdom
-		let wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
-		// Masochist trait adds +6.67 (20% more löyly when health < 50%)
-		if (
-			u.traits.includes("Masochist") &&
-			u.currentHealth < u.maxHealth * 0.5
-		)
-			wisdom += 6.67;
-		u.wisdom = wisdom;
+		u.wisdom = u.baseWisdom + Math.floor(u.ageInTicks / 120); // +1 per 10 years
 
 		u.drunkenness = Math.max(0, u.drunkenness - 1);
 
@@ -614,62 +394,36 @@ export const runGameTick = (state: GameState) => {
 		if (causeOfDeath) {
 			u.status = "dead";
 			u.causeOfDeath = causeOfDeath;
+			u.deathTick = nextTick;
 			u.yardPosition = null;
 			sisuGainedThisTick += calculateSisuReward(u, causeOfDeath);
-		}
-
-		// D. RestlessSpirit: Switch saunas every 60s (720 ticks)
-		if (
-			u.traits.includes("RestlessSpirit") &&
-			u.locationId &&
-			u.status !== "dead" &&
-			state.totalTicks % 720 === 0
-		) {
-			const otherSaunas = state.saunas.filter(
-				(s) => s.id !== u.locationId,
-			);
-			if (otherSaunas.length > 0) {
-				// Shuffle for randomness
-				const shuffledSaunas = otherSaunas.sort(
-					() => Math.random() - 0.5,
-				);
-				for (const sauna of shuffledSaunas) {
-					const ukkosInSauna = state.ukkos.filter(
-						(ukko) => ukko.locationId === sauna.id,
-					);
-					const occupiedCoolSlots = new Set(
-						ukkosInSauna
-							.filter((ukko) => ukko.coolSlotIndex !== null)
-							.map((ukko) => ukko.coolSlotIndex),
-					);
-					const availableCoolSlot = Array.from({
-						length: sauna.coolingSlots,
-					}).findIndex((_, i) => !occupiedCoolSlots.has(i));
-					if (availableCoolSlot !== -1) {
-						u.locationId = sauna.id;
-						u.hotSlotIndex = null;
-						u.coolSlotIndex = availableCoolSlot;
-						u.status = "cooling_off";
-						break;
-					}
-				}
-			}
 		}
 
 		return u;
 	});
 
-	// Apply Maine multiplier to löyly generation (every 1 Maine = +0.01%)
-	const maineMultiplier = 1 + state.maine * 0.0001;
-	const loylyAfterMultiplier = extraLoyly * maineMultiplier;
+	moveRestlessSpirits(
+		nextTick,
+		updatedUkkos,
+		updatedSaunas,
+		state.specialBuildings,
+	);
 
-	//console.log(state.totalTicks);
+	// Clear assignments after death or automatic movement.
+	const updatedSpecialBuildings = syncBuildingAssignments(
+		state.specialBuildings,
+		updatedUkkos,
+	);
+
+	const loylyAfterMultiplier = extraLoyly * getMaineMultiplier(state.maine);
+
 	return {
 		...state,
-		totalTicks: state.totalTicks + 1,
+		totalTicks: nextTick,
 		loyly: state.loyly + loylyAfterMultiplier,
 		sisu: state.sisu + sisuGainedThisTick,
 		saunas: updatedSaunas,
+		specialBuildings: updatedSpecialBuildings,
 		ukkos: updatedUkkos,
 	};
 };

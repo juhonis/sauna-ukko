@@ -1,54 +1,31 @@
-# SAUNA-UKKO: Balance Values & Development TODOs
+# Sauna-Ukko balance and development notes
 
-> **Last Updated:** March 19, 2026
-> **Purpose:** Track all balance values, TODOs, and known discrepancies between design docs and implementation
+## 1. Implemented features
 
----
-
-## 1. Recently Fixed/Implemented ✅
-
-### 1.1 Trait System (All Implemented)
-All 8 traits are now implemented and working:
-
-| Trait | Type | Effect | Status |
-|-------|------|--------|--------|
-| **HeatLover** | Positive | +20% Heat Resistance (+20°C threshold) | ✅ Done |
-| **SisuSpirit** | Positive | +50% Sisu value upon death | ✅ Done |
-| **IronLungs** | Positive | Immune to smoke sauna damage | ⏸️ Not yet (Smoke sauna not implemented) |
-| **FastRecover** | Positive | +50% Stamina regen while cooling off | ✅ Done |
-| **Masochist** | Neutral | +20% Löyly when Health < 50% | ✅ Done |
-| **Fragile** | Negative | -50% Max Health | ✅ Done |
-| **HeavyDrinker** | Negative | Must drink every 12 ticks or -50% Stamina | ⏸️ Not yet (Items not implemented) |
-| **Stubborn** | Negative | Cannot be moved unless fainted | ✅ Done |
-
-### 1.2 Auto-Rest Upgrade (Implemented)
-- **Cost:** 75 Löyly (flat)
-- **Effect:** Automatically moves ukkos between hot/cooling slots
-- **Logic:** In tickEngine.ts, respects Stubborn trait
-
-### 1.3 Löyly Per Second Counter (Implemented)
-- **Window:** 10 seconds (120 ticks)
-- **Location:** HUD next to total Löyly
-- **Formula:** Rolling average of last 120 ticks
-
----
+- **Draft Prestige** costs `50,000 + 100,000 × current level` Sisu. Each level adds 25% of the original maximum HP and heat resistance to future recruits. From level I, each new candidate has a 10% chance to be an Akka. Prestige leaves the current board and rarity probabilities unchanged.
+- **Heritage Hut** lets two parents produce one heir per breeding cycle. Each unique parental trait has a 50% chance of passing to the heir. See [parent and heir slots](technical/dnd-architecture.md#heritage-hut-drop-rules).
+- **Auto-Rest** requires a cooling seat. It moves eligible workers to cooling at or below the selected stamina threshold (1–100 points, default 10). Stubborn workers must faint first. Workers return at full stamina when a hot seat is available.
+- **Burn Sauna** costs 10,000 Löyly and requires all upgrades at their limits, including both automation purchases. It removes the sauna and buries everyone inside. Only workers who were alive earn a new heat-death Sisu reward.
+- **Löyly per second** in the HUD averages up to ten one-second ticks, rounded to one decimal place. The next sample includes manual payouts since the last tick. See [production tracking](technical/state-management.md#one-game-tick).
 
 ## 2. Current Balance Values
 
 ### 2.1 Sauna Upgrades
 
+Base costs are in Löyly before [Henki tier multipliers](entities/saunas.md#cost-calculation-formula).
+
 | Upgrade | Base Cost | Cost Multiplier | Max Level | Level Req | Notes |
 |---------|-----------|-----------------|-----------|-----------|-------|
-| Auto-Bucket | 50 Löyly | 1.0 (fixed) | 1 | Level 1 | Auto-throws water when ready |
-| **Auto-Rest** | **75 Löyly** | **1.0 (fixed)** | **1** | **Level 1** | **Auto-moves ukkos between hot/cooling** |
-| Bench Expansion | 500 Löyly | 2.5 | Blueprint defined | - | +1 Hot slot |
-| Porch (Cooling Slot) | 800 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot |
-| Stone Quality | 300 Löyly | 1.8 | Blueprint defined | - | +Löyly decay per tick |
-| Insulation | 1,000 Löyly | 4.0 | Blueprint defined | Level 3 | +10°C damage threshold per level |
+| Auto-Löyly | 100 Löyly | 1.0 (fixed) | 1 | Level 1 | Auto-throws water when ready |
+| **Auto-Rest** | **200 Löyly** | **1.0 (fixed)** | **1** | **Level 1** | Requires a cooling seat |
+| Extra Bench | 500 Löyly | 2.5 | Blueprint defined | - | +1 Hot slot |
+| Cooling Porch | 300 Löyly | 3.0 | Blueprint defined | Level 2 | +1 Cooling slot |
+| Premium Stones | 300 Löyly | 1.8 | Blueprint defined | - | +1 base Löyly per second of steam |
+| Log Insulation | 1,000 Löyly | 2.2 | Blueprint defined | Level 3 | +0.5 seconds of steam per level |
 
 ### 2.2 Sauna XP Thresholds
 
-| Level | XP Needed | Starter Electric Max Temp | Starter Löyly Base |
+| Level | XP Needed | Old Rusty Electric cap (Henki tier 0) | Base burst |
 |-------|-----------|---------------------------|-------------------|
 | 1 | 0 | 60°C | 3 |
 | 2 | 500 | 65°C | 5 |
@@ -65,63 +42,52 @@ All 8 traits are now implemented and working:
 | **Legend** | 500 Sisu | 0% | 40% | 45% | 15% |
 | **Grandmaster** | 1,000 Sisu | 0% | 10% | 60% | 30% |
 
-**Note:** Costs are in `constants/game.ts` as `DRAFT_COSTS`
+These are base refresh prices. Each paid refresh costs `base price × 2^prestigeLevel`. The first three Volunteer refreshes remain free. See the [draft system](systems/draft-system.md#draft-tiers).
 
 ### 2.4 Rarity Multipliers
 
-| Rarity | Stat Budget | Sisu Multiplier | Traits |
+The stat multiplier applies to maximum HP, heat resistance, maximum stamina and the unused alcohol tolerance field.
+
+| Rarity | Stat multiplier | Sisu Multiplier | Trait Draws |
 |--------|-------------|-----------------|--------|
 | Common | 100% | 1x | 1 |
 | Rare | 120% | 2x | 1 |
 | Epic | 150% | 5x | 2 |
 | Legendary | 250% | 20x | 3 |
 
-### 2.5 Trait Weights (Generation Probability)
+### 2.5 Trait Weights
+
+Male recruits draw from seven traits and one empty result without replacement. See [Akka trait weights](systems/draft-system.md#female-akka-trait-weights) for female recruits.
 
 | Trait | Weight | Effect |
 |-------|--------|--------|
 | **Positive** |||
 | HeatLover | 15 | +20% Heat Resistance |
 | SisuSpirit | 10 | +50% Sisu value upon death |
-| IronLungs | 12 | Immune to smoke sauna damage |
+| IronLungs | 12 | Immune to heat damage in Smoke Saunas |
 | FastRecover | 15 | +50% Stamina regen while cooling off |
 | **Neutral** |||
 | Masochist | 10 | +20% Löyly when Health < 50% |
+| **Empty draw** |||
+| No trait | 15 | Empty draw, at most once per male recruit |
 | **Negative** |||
 | Fragile | 20 | -50% Max Health |
-| HeavyDrinker | 15 | Must drink every 12 ticks or -50% Stamina |
-| Stubborn | 12 | Cannot be moved unless fainted |
+| Stubborn | 12 | Cannot leave a hot seat unless fainted |
 
 ### 2.6 Sisu Formula
 
-```
-Sisu = Floor(Total_Loyly_Generated / 100) × Rarity_Multiplier × Age_Multiplier × Death_Cause_Multiplier × Trait_Multiplier
-```
-
-**Age Multiplier:**
-- **≤ 40 years:** 1.0x
-- **> 40 years:** `1.0 + ((Age - 40) × 0.02)`
-
-**Death Cause Multiplier:**
-- Heatstroke: 1.5x
-- Old Age: 1.0x
-
-**Trait Multiplier:**
-- SisuSpirit: ×1.5
-
-**Minimum:** 1 Sisu per death
+The [death reward formula](systems/prestige-sisu.md#death-reward-formula) applies rarity, age, cause of death and SisuSpirit to each complete 100 lifetime Löyly. The game rounds the combined reward down to a whole number and awards at least 1 Sisu.
 
 ### 2.7 Heat & Damage
 
-**Damage Threshold:**
+Heat damage starts only when the current temperature exceeds the worker’s threshold. IronLungs prevents heat damage in Smoke saunas.
 - Base: 70°C
 - +10°C per 10% heatResist
 - HeatLover trait: +20°C
-- Insulation upgrade: +10°C per level
 
 **Damage Formula:**
 ```
-damage = (CurrentHeat × 0.02) × (1 - Total_HeatResist)
+damage = (currentTemp × 0.02) × max(0, 1 - Total_HeatResist)
 ```
 
 **Multipliers:**
@@ -131,111 +97,48 @@ damage = (CurrentHeat × 0.02) × (1 - Total_HeatResist)
 
 ### 2.8 Löyly Generation
 
-**Water Throw Burst:**
-```
-Burst = Base_Burst × (Current_Temp / 50) × Social_Multiplier × Total_Wisdom_Power
+[Sauna production](entities/saunas.md#löyly-generation-formula) sums individual contributions before Maine applies. Each active worker contributes according to Wisdom, temperature, the sauna’s Social multiplier and any JealousGhost penalty.
 
-Social Multiplier:
-- Avg Social < 3: 0.8x
-- Avg Social 3-7: 1.0x
-- Avg Social > 7: 1.2x
-```
-
-**Steam Ticks:**
-- Duration: 3 ticks after water throw
-- Per Tick: `Loyly_Decay × Heat_Multiplier × Social_Multiplier × Total_Wisdom_Power`
-
-**Wisdom & Trait Modifiers:**
-- Base: `1 + (wisdom × 0.03)` per Ukko
-- Masochist: When Health < 50%, +6.67 wisdom (+20% bonus)
+- **Wisdom** gives each worker a multiplier of `1 + wisdom × 0.03`.
+- **Masochist** multiplies the bearer’s burst and steam production by 1.20 below half health, after Wisdom and other trait bonuses.
+- **Social** multiplies production by 0.8 below an effective average of 3, by 1.2 above 7 and by 1 otherwise.
+- **SteamWhisperer** increases the bearer’s burst and steam by 10%.
+- **StoneTender** increases the bearer’s steam by 15%. Both traits together grant +26.5% steam and +10% burst.
+- **Log Insulation** gives `1.5 + 0.5 × insulationLevel` seconds of steam per throw. Partial ticks pay proportionally. A new throw pays any remaining steam with the same trait bonuses.
 
 ---
 
-## 3. TODOs
+## 3. Open work and design ideas
 
-### 3.1 Not Yet Implemented
+### Confirmed store issue
 
-- [ ] **Items System** - Beer, Vodka, Sausage consumables
-  - Beer: +3 Social, +15 Drunkenness
-  - Vodka: +20% Heat Resistance, +40 Drunkenness
-  - Crash handling when drunkenness > alcoholTolerance
-  
-- [ ] **Smoke Sauna Logic** - Implement "Choke" damage for Smoke Sauna type
-  - IronLungs trait should prevent this damage
-  
-- [ ] **Cooling Zones** - Implement Lake and Avanto (Ice Hole)
-  - Current: Only basic shower exists
-  - Lake: 3 slots, 25/s stamina, 2/s health
-  - Avanto: 2 slots, 60/s stamina, -1/s health (risk/reward)
+- [ ] **Prevent charges for rejected upgrades.** The [upgrade panel](../frontend/src/components/SaunaUpgradePanel.tsx) disables capped upgrades. Calling `purchaseSaunaUpgrade` directly for a maxed bench still deducts the price while leaving the seat count unchanged. A regression test should check both the balance and the seat count.
 
-- [ ] **HeavyDrinker Trait** - Must drink every 12 ticks
-  - Requires Items system to be implemented first
-  
-- [ ] **Auto-Drink Toggle** - Consumes alcohol automatically
-  - Exists in Ukko type but no logic
-  
-- [ ] **Sisu Upgrades** - Permanent meta-progression
-  - Thicker Ladles: +Base Burst
-  - Sisu Spirit: +Life Expectancy
-  - Iron Heart: Reduce fainted vulnerability
-  - Gene Editing: +Base Stats
+### Tentative ideas
 
-- [ ] **Zone Types** - Lake-side and Snow-field zones
-  - Different bonuses to cooling/recovery
+These concepts are outside current gameplay. Their scope and balance are undecided.
 
-- [ ] **Achievements/Stats** - Track total Ukkos, total Sisu earned
+- [Public Sauna upgrades](systems/prestige-sisu.md#public-sauna-upgrades) could unlock Saunahattu, Saunasukat and Saunakalja with Sisu and let players toggle them per roll. The [earlier Sisu Tree](systems/prestige-sisu.md#earlier-sisu-tree-ideas) remains a separate proposal.
+- [Consumables and alcohol](entities/items.md) cover the proposed Item Shop, drinking effects and Auto-Drink. HeavyDrinker is inactive and excluded from new drafts.
+- [Standalone cooling locations](systems/cool-off.md#tentative-future-ideas) include the Porch Step, Cold Shower, Lake and Avanto. The Cold Shower record in the store is unused.
+- Lake-side and snow-field terrain could affect heating or recovery.
+- Achievements and lifetime statistics could track workers recruited and total Sisu earned.
 
-- [ ] **Sauna-akka** - Similar to Ukkos, but different traits
-  - Breeding: maybe option in public sauna or something
-  - New Ukkos/Akkas
-    - Higher life-expectancy, possibility to mix traits
+## 4. Where to check balance values
 
-- [ ] **Sauna hattu** - Some kind of item, once added, cannot be removed
-  - Some buffs idk
+| System | Source |
+| --- | --- |
+| Draft prices and prestige | [Game constants](../frontend/src/constants/game.ts) and [store actions](../frontend/src/store/useGameStore.ts) |
+| Rarity rolls, trait weights and starting stats | [Worker generator](../frontend/src/engine/ukkoGenerator.ts) |
+| Trait descriptions | [TRAIT_DESCRIPTIONS](../frontend/src/types/game.ts) |
+| Sauna levels, limits and upgrade costs | [Blueprints](../frontend/src/types/saunaBlueprints.ts) and [upgrade definitions](../frontend/src/types/saunaUpgrades.ts) |
+| Löyly and Sisu | [Production and reward calculations](../frontend/src/engine/calculations.ts) |
+| Heat damage, aging and Auto-Rest | [Tick engine](../frontend/src/engine/tickEngine.ts) |
+| Stubborn and parent locks | [Manual movement](../frontend/src/engine/manualMovement.ts) and [drop rules](technical/dnd-architecture.md#4-interaction-rules--constraints) |
 
-- [x] **Burn saunas** - Unlock ability, maybe also rng chance
-  - Kills all the ukkos inside
+## 5. Historical change log
 
-- [ ] **Prestige Public Sauna** 
-  - all rolls upgrade to higher tier
-  - possible unlock Akkas 
----
-
-## 4. Implementation Notes
-
-### 4.1 Key Files
-
-| System | File |
-|--------|------|
-| Draft Costs | `constants/game.ts` - `DRAFT_COSTS` |
-| Trait Descriptions | `types/game.ts` - `TRAIT_DESCRIPTIONS` |
-| Trait Logic | `engine/tickEngine.ts`, `engine/calculations.ts`, `engine/ukkoGenerator.ts` |
-| Sauna Blueprints | `types/saunaBlueprints.ts` - `SAUNA_BLUEPRINTS` |
-| Löyly Calculation | `engine/calculations.ts` - `calculateLoylyDistribution()` |
-| Sisu Calculation | `engine/calculations.ts` - `calculateSisuReward()` |
-| Auto-Rest | `engine/tickEngine.ts` - Lines 64-108 |
-| Löyly/Sec | `store/useGameStore.ts` - `tick()` function |
-
-### 4.2 Heat Damage Threshold Logic
-
-Implemented in `tickEngine.ts` lines 154-155:
-```typescript
-const heatResistTotal = u.heatResist + (u.traits.includes('HeatLover') ? 0.2 : 0);
-const damageThreshold = 70 + (heatResistTotal * 100);
-```
-
-### 4.3 Stubborn Trait Logic
-
-**Manual Movement (App.tsx lines 156-161):**
-- Blocks drag from hot seat unless already in that slot
-
-**Auto-Rest (tickEngine.ts lines 83-86):**
-- Finds ukkos with `!(traits.includes('Stubborn') && status !== 'fainted')`
-- Fainted Stubborn ukkos CAN be moved by Auto-Rest
-
----
-
-## 5. Change Log
+These entries describe changes made in March 2026. Use the tables above for current values.
 
 | Date | Change | File |
 |------|--------|------|
@@ -253,8 +156,3 @@ const damageThreshold = 70 + (heatResistTotal * 100);
 | 2026-03-15 | Fixed aging death chance 0.005→0.05 | tickEngine.ts |
 | 2026-03-15 | Fixed Hero tier probabilities | ukkoGenerator.ts |
 | 2026-03-15 | Implemented trait system | ukkoGenerator.ts, game.ts |
-
----
-
-**Document Owner:** Development Team
-**Review Schedule:** After each major balance pass

@@ -24,7 +24,7 @@ const FEMALE_NAMES = [
 ];
 
 // Male Ukko traits
-const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait; weight: number }[] = [
+const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait | null; weight: number }[] = [
 	// Positive traits
 	{ trait: "HeatLover", weight: 15 },
 	{ trait: "SisuSpirit", weight: 10 },
@@ -34,7 +34,8 @@ const TRAIT_WEIGHTS_MALE: { trait: UkkoTrait; weight: number }[] = [
 	{ trait: "Masochist", weight: 10 },
 	// Negative traits
 	{ trait: "Fragile", weight: 20 },
-	{ trait: "HeavyDrinker", weight: 15 },
+	// HeavyDrinker’s former draw consumes one slot without granting a trait.
+	{ trait: null, weight: 15 },
 	{ trait: "Stubborn", weight: 12 },
 ];
 
@@ -67,8 +68,8 @@ function rollTraits(count: number, isFemale: boolean): UkkoTrait[] {
 		for (let j = 0; j < available.length; j++) {
 			roll -= available[j].weight;
 			if (roll <= 0) {
-				traits.push(available[j].trait);
-				available.splice(j, 1);
+				const [draw] = available.splice(j, 1);
+				if (draw.trait !== null) traits.push(draw.trait);
 				break;
 			}
 		}
@@ -129,9 +130,11 @@ export const generateRandomUkko = (
 	if (tier === "Grandmaster") {
 		if (roll > 70) rarity = "Legendary";
 		else if (roll > 10) rarity = "Epic";
+		else rarity = "Rare";
 	} else if (tier === "Legend") {
 		if (roll > 85) rarity = "Legendary";
 		else if (roll > 40) rarity = "Epic";
+		else rarity = "Rare";
 	} else if (tier === "Hero") {
 		if (roll > 95) rarity = "Legendary";
 		else if (roll > 80) rarity = "Epic";
@@ -142,8 +145,7 @@ export const generateRandomUkko = (
 	}
 
 	let isFemale = false;
-	// After prestige unlock female
-	// Roll gender (10% female)
+	// Draft Prestige I unlocks a 10% Akka chance per candidate.
 	if (prestigeLevel > 0) {
 		isFemale = Math.random() < 0.1;
 	}
@@ -167,7 +169,7 @@ export const generateRandomUkko = (
 		isFemale,
 	);
 
-	// Generate Stats with prestige bonus
+	// Only maximum HP and heat resistance use the prestige multiplier.
 	let socialBase =
 		Math.floor(Math.random() * (arch.social[1] - arch.social[0] + 1)) +
 		arch.social[0];
