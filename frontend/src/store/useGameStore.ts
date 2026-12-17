@@ -138,6 +138,8 @@ export interface GameState {
 	breedHeritageHutParents: (hutId: string) => void;
 }
 
+const SAVE_VERSION = 4;
+
 export const useGameStore = create<GameState>()(
 	persist(
 		(set, get) => ({
@@ -863,13 +865,10 @@ export const useGameStore = create<GameState>()(
 		{
 			name: "sauna-ukko-storage",
 			storage: createJSONStorage(() => localStorage),
-			version: 2, // Save format version used by migrate.
+			version: SAVE_VERSION,
 			migrate: (persistedState: any, version: number) => {
-				if (version < 2) {
-					// Saves older than version 2 reset to the initial state.
-					console.log(
-						"Old save detected, resetting to prevent crash.",
-					);
+				if (version < SAVE_VERSION) {
+					console.log("Resetting save from version", version);
 					// Set a temporary flag to show a message after hydration
 					if (typeof window !== "undefined") {
 						(window as any).__SAVE_VERSION_MISMATCH__ = true;

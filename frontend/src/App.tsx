@@ -621,14 +621,14 @@ function App() {
 
 						<div className="text-5xl mb-4">⚠️</div>
 						<h3 className="text-2xl font-black text-amber-500 uppercase mb-4 tracking-tighter">
-							Save Version Mismatch
+							Village Reset
 						</h3>
 						<p className="text-stone-300 mb-8 text-sm leading-relaxed font-bold uppercase">
-							Your save data was from an older version of the game
-							and has been reset to prevent crashes.
+							This update reset your progress. Your village is
+							starting fresh.
 							<br />
 							<br />
-							Enjoy the fresh start in the village!
+							Your new progress will save automatically.
 						</p>
 						<button
 							onClick={() => setVersionMismatch(false)}

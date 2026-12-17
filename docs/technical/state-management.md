@@ -46,11 +46,11 @@ Space and the [HUD](../../frontend/src/components/HUD.tsx) toggle `isPaused`. Pa
 
 ## Saves, loading and reset
 
-Zustand’s `persist` middleware writes JSON to the browser’s `localStorage` under `sauna-ukko-storage`. The current save version is **2**.
+Zustand’s `persist` middleware writes JSON to the browser’s `localStorage` under `sauna-ukko-storage`. The current save version is **4**.
 
 - **Saving.** `partialize` selects which fields survive a reload. These include balances, workers, buildings, draft progress, map size, selections, `totalTicks` and `isPaused`. The rolling production history, pending manual payout counter and placement preview are temporary.
 - **Loading.** `merge` overlays saved values on the initial store, removes the old Masochist Wisdom bonus where present, refreshes sauna temperature limits and reconciles building assignments. A new game starts running. An existing save restores its pause setting.
-- **Version handling.** When `migrate` receives a version below 2, it discards that save and flags a version mismatch. After hydration, `onRehydrateStorage` sets `hasHydrated` and passes the mismatch flag to the UI. `App` shows a loading screen until hydration completes and a reset notice if the flag is set.
+- **Version handling.** When `migrate` receives a version below 4, it discards that save and flags a version mismatch. After hydration, `onRehydrateStorage` sets `hasHydrated` and passes the mismatch flag to the UI. `App` shows a loading screen until hydration completes and a reset notice if the flag is set.
 - **Hard reset.** After HUD confirmation, `hardReset()` pauses the game and sets `isResetting`, making `partialize` return an empty object. It clears the game’s storage key and reloads the page with fresh defaults.
 
 When adding a persistent field, update `GameState`, provide a default and include the field in `partialize`. Check how `merge` handles older records, especially nested objects. The top-level spread replaces an entire saved collection, so new defaults on individual workers or buildings may need explicit handling.

@@ -163,7 +163,7 @@ export function HUD() {
 					SAUNA-UKKO
 				</h1>
 				<p className="text-[8px] tracking-[0.3em] uppercase text-stone-500 font-bold leading-tight">
-					Steam Management Simulator
+					Steam Management Simulator (version: alpha.beta.01)
 				</p>
 			</div>
 
